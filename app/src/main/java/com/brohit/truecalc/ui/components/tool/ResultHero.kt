@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.brohit.truecalc.ui.theme.Spacing
 import com.brohit.truecalc.ui.theme.TcTheme
+import com.brohit.truecalc.ui.theme.forValue
 import com.brohit.truecalc.ui.theme.numberDisplay
 
 /** Smallest size the readout number shrinks to before it ellipsizes. */
@@ -127,7 +128,7 @@ fun ResultHero(
                 ) { shown ->
                     ReadoutNumber(
                         text = shown,
-                        style = MaterialTheme.typography.numberDisplay,
+                        style = MaterialTheme.typography.numberDisplay.forValue(shown),
                     )
                 }
                 if (caption != null) {

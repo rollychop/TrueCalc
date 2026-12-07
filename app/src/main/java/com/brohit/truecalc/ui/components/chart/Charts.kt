@@ -42,6 +42,7 @@ import com.brohit.truecalc.ui.components.kit.TcSectionLabel
 import com.brohit.truecalc.ui.theme.Spacing
 import com.brohit.truecalc.ui.theme.TcTheme
 import com.brohit.truecalc.ui.theme.numberLarge
+import com.brohit.truecalc.ui.theme.forValue
 import com.brohit.truecalc.ui.theme.numberMedium
 import kotlin.math.PI
 import kotlin.math.min
@@ -232,9 +233,10 @@ fun ChartLegend(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                val shown = if (slice.value.isFinite()) valueFormatter(slice.value) else "-"
                 Text(
-                    text = if (slice.value.isFinite()) valueFormatter(slice.value) else "-",
-                    style = MaterialTheme.typography.numberMedium,
+                    text = shown,
+                    style = MaterialTheme.typography.numberMedium.forValue(shown),
                     color = scheme.onSurface,
                     textAlign = TextAlign.End,
                 )

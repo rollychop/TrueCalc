@@ -98,6 +98,7 @@ fun DiscountContent(
                             ChartSlice("You save", state.savedAmount, colors.chartSignal),
                         ),
                         valueFormatter = { it.toFixed2INR() },
+                        legendValues = false,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }

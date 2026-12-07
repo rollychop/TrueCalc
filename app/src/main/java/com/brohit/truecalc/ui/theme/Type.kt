@@ -94,3 +94,14 @@ val Typography.numberMedium: TextStyle get() = AppTextStyles.NumberMedium
 
 @Suppress("UnusedReceiverParameter")
 val Typography.numberSmall: TextStyle get() = AppTextStyles.NumberSmall
+
+/**
+ * Geist Mono is for figures. A value that is mostly words ("31 years", "Wednesday",
+ * "Mon, 15 Mar 2027") switches to Instrument Sans with tabular digits, so it reads as text,
+ * not code. Short unit suffixes ("kg", "cm") keep the mono face.
+ */
+fun TextStyle.forValue(text: String): TextStyle {
+    val letters = text.count { it.isLetter() }
+    return if (letters > 2) copy(fontFamily = InstrumentSans, letterSpacing = 0.sp, fontFeatureSettings = "tnum")
+    else this
+}

@@ -137,6 +137,7 @@ private fun percentageChart(state: PercentageResultState): (@Composable () -> Un
                         ChartSlice("Remainder", (whole - part).coerceAtLeast(0.0), colors.chartSage),
                     ),
                     valueFormatter = { CalcFormat.number(it, maxDecimals = 4) },
+                    legendValues = false,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }

@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.brohit.truecalc.ui.components.kit.TcDivider
 import com.brohit.truecalc.ui.components.kit.TcPanel
 import com.brohit.truecalc.ui.theme.Spacing
+import com.brohit.truecalc.ui.theme.forValue
 import com.brohit.truecalc.ui.theme.numberMedium
 
 /** One labelled value in a [BreakdownSection]. [emphasized] rows (totals) use stronger text. */
@@ -96,8 +97,8 @@ private fun BreakdownRowItem(row: BreakdownRow) {
         )
         Text(
             text = row.value,
-            style = if (row.emphasized) typography.numberMedium.copy(fontWeight = FontWeight.SemiBold)
-            else typography.numberMedium,
+            style = (if (row.emphasized) typography.numberMedium.copy(fontWeight = FontWeight.SemiBold)
+            else typography.numberMedium).forValue(row.value),
             color = scheme.onSurface,
             textAlign = TextAlign.End,
         )

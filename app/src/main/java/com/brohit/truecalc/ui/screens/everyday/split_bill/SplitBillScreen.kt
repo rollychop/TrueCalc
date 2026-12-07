@@ -89,6 +89,7 @@ fun SplitBillContent(
                             ChartSlice("Tip", state.tipAmount, colors.chartSignal),
                         ),
                         valueFormatter = { it.toFixed2INR() },
+                        legendValues = false,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
