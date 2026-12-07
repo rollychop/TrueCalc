@@ -28,8 +28,8 @@ android {
         minSdk = 26
         targetSdk = 37
         // CI overrides these for GitHub releases: -PversionCode=… -PversionName=…
-        versionCode = (project.findProperty("versionCode") as String?)?.toInt() ?: 5
-        versionName = (project.findProperty("versionName") as String?) ?: "1.0.5"
+        versionCode = (project.findProperty("versionCode") as String?)?.toInt() ?: 6
+        versionName = (project.findProperty("versionName") as String?) ?: "1.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
