@@ -93,6 +93,7 @@ fun CaloriesCalculatorContent(
                             ChartSlice("Activity", state.calories - state.bmr, colors.chartSage),
                         ),
                         valueFormatter = { "%.0f kcal".format(it) },
+                        legendValues = false,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
