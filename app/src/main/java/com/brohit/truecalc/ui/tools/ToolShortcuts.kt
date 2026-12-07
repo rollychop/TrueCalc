@@ -31,8 +31,14 @@ import com.brohit.truecalc.ui.MainActivity
  */
 object ToolShortcuts {
 
-    /** Seeded on first launch; afterwards the list follows the tools people open. */
-    val defaults = listOf("calculator", "emi", "gst", "unit_converter")
+    /**
+     * Seeded on first launch; afterwards the list follows the tools people open. Three, because
+     * launchers show about four shortcuts and the static Search shortcut comes first.
+     */
+    val defaults = listOf("calculator", "emi", "gst")
+
+    /** Dynamic tool shortcuts kept alongside the static Search one. */
+    const val MAX_TOOL_SHORTCUTS = 3
 
     // Shortcut icons use the light instrument-panel colours so they sit well on any launcher.
     private val IconBackground = Color(0xFFF6F6F2)
@@ -95,7 +101,15 @@ fun ReportToolUsed(tool: ToolSpec) {
     val context = LocalContext.current
     val icon = ToolShortcuts.rememberIcon(tool)
     LaunchedEffect(tool.id) {
-        runCatching { ShortcutManagerCompat.pushDynamicShortcut(context, ToolShortcuts.build(context, tool, icon())) }
+        runCatching {
+            val shortcut = ToolShortcuts.build(context, tool, icon())
+            // Keep the newest few: drop the oldest tool shortcut before adding a new one.
+            val current = ShortcutManagerCompat.getDynamicShortcuts(context).map { it.id }
+            if (shortcut.id !in current && current.size >= ToolShortcuts.MAX_TOOL_SHORTCUTS) {
+                ShortcutManagerCompat.removeDynamicShortcuts(context, listOf(current.last()))
+            }
+            ShortcutManagerCompat.pushDynamicShortcut(context, shortcut)
+        }
     }
 }
 
@@ -108,8 +122,7 @@ fun SeedDefaultShortcuts() {
     LaunchedEffect(Unit) {
         runCatching {
             if (ShortcutManagerCompat.getDynamicShortcuts(context).isNotEmpty()) return@runCatching
-            val max = ShortcutManagerCompat.getMaxShortcutCountPerActivity(context)
-            val shortcuts = tools.zip(icons).take(max).map { (tool, icon) ->
+            val shortcuts = tools.zip(icons).take(ToolShortcuts.MAX_TOOL_SHORTCUTS).map { (tool, icon) ->
                 ToolShortcuts.build(context, tool, icon())
             }
             ShortcutManagerCompat.setDynamicShortcuts(context, shortcuts)

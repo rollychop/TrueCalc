@@ -72,6 +72,14 @@ import com.brohit.truecalc.domain.calc.QuickAnswer
 import com.brohit.truecalc.ui.navigation.toRoute
 import com.brohit.truecalc.ui.theme.numberLarge
 import com.brohit.truecalc.ui.theme.forValue
+import com.brohit.truecalc.domain.calc.QuerySuggestion
+import com.brohit.truecalc.domain.calc.QuerySuggestions
+import com.brohit.truecalc.domain.calc.QuickAnswers
+import com.brohit.truecalc.ui.theme.numberMedium
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.font.FontWeight
 import com.brohit.truecalc.ui.theme.Sizes
 import com.brohit.truecalc.ui.theme.Spacing
 import com.brohit.truecalc.ui.theme.TcTheme
@@ -99,9 +107,13 @@ fun SearchScreen(
     val recentQueries by viewModel.recentQueries.collectAsStateWithLifecycle()
     val suggestedTools by viewModel.suggestedTools.collectAsStateWithLifecycle()
     val quickAnswer by viewModel.quickAnswer.collectAsStateWithLifecycle()
+    val suggestions by viewModel.suggestions.collectAsStateWithLifecycle()
+    val fillQuery: (String) -> Unit = { q -> viewModel.filter(TextFieldValue(q, TextRange(q.length))) }
 
     SearchScreenContent(
         quickAnswer = quickAnswer,
+        suggestions = suggestions,
+        onSuggestionClick = fillQuery,
         onQuickAnswerClick = { answer ->
             viewModel.addRecentQuery(query.text)
             val route = com.brohit.truecalc.core.ToolLink.Target(answer.toolId, answer.inputs).toRoute()
@@ -158,6 +170,8 @@ fun SearchScreenContent(
     onHistoryClick: (CalculationHistory) -> Unit,
     quickAnswer: QuickAnswer? = null,
     onQuickAnswerClick: (QuickAnswer) -> Unit = {},
+    suggestions: List<QuerySuggestion> = emptyList(),
+    onSuggestionClick: (String) -> Unit = {},
 ) {
     Column(
         modifier = Modifier
@@ -177,6 +191,17 @@ fun SearchScreenContent(
             contentPadding = PaddingValues(start = Spacing.l, end = Spacing.l, bottom = Spacing.l),
         ) {
             if (query.text.isBlank()) {
+                item(key = "try_header") { TcSectionLabel("Try") }
+                item(key = "try_chips") {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.s),
+                    ) {
+                        QuerySuggestions.examples.forEach { example ->
+                            ExampleChip(text = example, onClick = { onSuggestionClick(example) })
+                        }
+                    }
+                }
                 if (recentQueries.isNotEmpty()) {
                     item(key = "recent_header") {
                         TcSectionLabel(
@@ -216,6 +241,23 @@ fun SearchScreenContent(
                         )
                     }
                 }
+                if (suggestions.isNotEmpty()) {
+                    item(key = "suggestions_header") {
+                        TcSectionLabel(if (quickAnswer == null) "Did you mean" else "More like this", Modifier.padding(top = Spacing.s))
+                    }
+                    item(key = "suggestions_panel") {
+                        TcPanel(modifier = Modifier.fillMaxWidth()) {
+                            suggestions.forEachIndexed { index, suggestion ->
+                                if (index > 0) TcDivider(inset = Spacing.l)
+                                SuggestionRow(
+                                    suggestion = suggestion,
+                                    typed = QuickAnswers.normalize(query.text),
+                                    onClick = { onSuggestionClick(suggestion.query) },
+                                )
+                            }
+                        }
+                    }
+                }
                 toolSection("Tools", "tools", filteredTools, onToolClick)
 
                 if (filteredHistory.isNotEmpty()) {
@@ -230,7 +272,7 @@ fun SearchScreenContent(
                     }
                 }
 
-                if (quickAnswer == null && filteredTools.isEmpty() && filteredHistory.isEmpty()) {
+                if (quickAnswer == null && suggestions.isEmpty() && filteredTools.isEmpty() && filteredHistory.isEmpty()) {
                     item(key = "no_results") {
                         Box(
                             Modifier
@@ -249,6 +291,68 @@ fun SearchScreenContent(
                 }
             }
         }
+    }
+}
+
+/** One suggested query: the part already typed in ink, the completion muted, its answer on the right. */
+@Composable
+private fun SuggestionRow(suggestion: QuerySuggestion, typed: String, onClick: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    val text = remember(suggestion.query, typed) {
+        buildAnnotatedString {
+            val q = suggestion.query
+            val start = if (typed.isEmpty()) -1 else q.indexOf(typed)
+            if (start < 0) {
+                withStyle(SpanStyle(color = scheme.onSurface)) { append(q) }
+            } else {
+                withStyle(SpanStyle(color = scheme.onSurfaceVariant)) { append(q.substring(0, start)) }
+                withStyle(SpanStyle(color = scheme.onSurface, fontWeight = FontWeight.SemiBold)) {
+                    append(q.substring(start, start + typed.length))
+                }
+                withStyle(SpanStyle(color = scheme.onSurfaceVariant)) { append(q.substring(start + typed.length)) }
+            }
+        }
+    }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = Sizes.row)
+            .clickable(onClickLabel = "Use this search", onClick = onClick)
+            .padding(horizontal = Spacing.l, vertical = Spacing.s),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyLarge,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            text = suggestion.answer.answer,
+            style = MaterialTheme.typography.numberMedium.forValue(suggestion.answer.answer),
+            color = scheme.onSurface,
+            maxLines = 1,
+        )
+    }
+}
+
+/** A tappable example query for the empty search screen. */
+@Composable
+private fun ExampleChip(text: String, onClick: () -> Unit) {
+    val shape = MaterialTheme.shapes.small
+    Box(
+        modifier = Modifier
+            .heightIn(min = RecentChipHeight)
+            .clip(shape)
+            .background(TcTheme.colors.panel)
+            .border(Sizes.hairline, TcTheme.colors.hairline, shape)
+            .clickable(onClickLabel = "Try this search", role = Role.Button, onClick = onClick)
+            .padding(horizontal = Spacing.m),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text = text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
     }
 }
 
@@ -370,7 +474,7 @@ fun SearchTopBar(
                     Box(Modifier.weight(1f)) {
                         if (query.text.isEmpty()) {
                             Text(
-                                text = "Search ${ToolRegistry.all.size} tools",
+                                text = "Search tools or calculate",
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = scheme.onSurfaceVariant,
                                 maxLines = 1,

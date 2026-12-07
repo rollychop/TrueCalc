@@ -34,9 +34,19 @@ object QuickAnswers {
     private val hasOperatorBetweenNumbers = Regex("""\d\s*[)]*\s*[+\-−*/×÷^]\s*[(]*\s*\d""")
 
     fun answer(query: String): QuickAnswer? {
-        val q = query.trim().lowercase().replace(",", "").replace(Regex("\\s+"), " ")
+        val q = normalize(query)
         if (q.isEmpty() || q.length > 60) return null
         return percent(q) ?: gst(q) ?: emi(q) ?: convert(q) ?: arithmetic(q)
+    }
+
+    /** Leading question words people type before the maths ("what is 5% of 100?"). */
+    private val filler = Regex("""^(?:what(?:'s| is)|whats|how much is|calculate|calc|find|convert|compute|tell me)\s+""")
+
+    /** Lower-cased, commas and question filler removed, single spaces: "What is 5% of 1,000?" → "5% of 1000". */
+    fun normalize(query: String): String {
+        var q = query.trim().lowercase().replace(",", "").replace(Regex("\\s+"), " ")
+        q = q.trimEnd('?', '=', '.', ' ').replace(filler, "").removePrefix("the ").trim()
+        return q
     }
 
     private val emiWord = Regex("""\b(?:emi|loan|mortgage)\b""")

@@ -8,4 +8,6 @@
     <color name="tc_hairline">#FFD3D4CD</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <!-- Launcher shortcut icons: the light panel colour, as in ToolShortcuts.kt -->
+    <color name="shortcut_icon_background">#F6F6F2</color>
 </resources>
