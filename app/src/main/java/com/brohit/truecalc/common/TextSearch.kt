@@ -59,8 +59,40 @@ object TextSearch {
             name.contains(token) -> 40
             keywords.any { it.contains(token) } -> 30
             description.contains(token) -> 10
+            isTypoOf(token, nameWords + keywords.flatMap { it.split(' ') }) -> 15
             else -> 0
         }
+    }
+
+    /**
+     * Whether [token] is a likely misspelling of one of [words] ("calculater", "intrest"): one
+     * edit for words up to 6 letters, two for longer ones. Short tokens never match fuzzily.
+     */
+    private fun isTypoOf(token: String, words: List<String>): Boolean {
+        if (token.length < 4) return false
+        val maxEdits = if (token.length <= 6) 1 else 2
+        return words.any { word ->
+            word.length >= 4 && kotlin.math.abs(word.length - token.length) <= maxEdits &&
+                editDistance(token, word, maxEdits) <= maxEdits
+        }
+    }
+
+    /** Levenshtein distance, giving up early once every path exceeds [limit]. */
+    private fun editDistance(a: String, b: String, limit: Int): Int {
+        var prev = IntArray(b.length + 1) { it }
+        var curr = IntArray(b.length + 1)
+        for (i in 1..a.length) {
+            curr[0] = i
+            var rowMin = curr[0]
+            for (j in 1..b.length) {
+                val cost = if (a[i - 1] == b[j - 1]) 0 else 1
+                curr[j] = minOf(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost)
+                rowMin = minOf(rowMin, curr[j])
+            }
+            if (rowMin > limit) return limit + 1
+            val t = prev; prev = curr; curr = t
+        }
+        return prev[b.length]
     }
 
     private fun normalize(s: String): String =
