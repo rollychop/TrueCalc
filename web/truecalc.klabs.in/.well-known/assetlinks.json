@@ -1,0 +1,18 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.brohit.truecalc",
+      "sha256_cert_fingerprints": ["E3:E1:C7:F5:FA:CE:F0:21:F4:64:88:9C:53:F4:9D:DB:4C:30:6E:9E:AF:B5:73:8C:FF:7A:06:FB:71:EB:C9:49"]
+    }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.brohit.truecalc.github",
+      "sha256_cert_fingerprints": ["E2:BA:C3:8E:E7:42:15:64:21:8F:34:40:C6:4E:DE:DC:F7:4C:BA:96:0E:CD:13:5C:E2:2E:FA:8B:2D:64:4D:C7", "E3:E1:C7:F5:FA:CE:F0:21:F4:64:88:9C:53:F4:9D:DB:4C:30:6E:9E:AF:B5:73:8C:FF:7A:06:FB:71:EB:C9:49"]
+    }
+  }
+]
