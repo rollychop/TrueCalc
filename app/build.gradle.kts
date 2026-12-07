@@ -40,14 +40,17 @@ android {
     }
 
     signingConfigs {
-        // Signs the GitHub distribution. Uses CI secrets when set, else the committed keystore.
+        // Signs the GitHub distribution. The key is never committed: CI reads it from secrets
+        // (SIGNING_* env vars, see release.yml); locally, point SIGNING_PROPERTIES (or the
+        // git-ignored keystore/github-keystore.properties) at a properties file outside the repo.
         create("github") {
             val props = Properties().apply {
-                val file = rootProject.file("keystore/github-keystore.properties")
+                val path = System.getenv("SIGNING_PROPERTIES") ?: "keystore/github-keystore.properties"
+                val file = rootProject.file(path)
                 if (file.exists()) file.inputStream().use { load(it) }
             }
             fun value(env: String, key: String): String? = System.getenv(env) ?: props.getProperty(key)
-            storeFile = rootProject.file(value("SIGNING_STORE_FILE", "storeFile") ?: "keystore/truecalc-github.jks")
+            value("SIGNING_STORE_FILE", "storeFile")?.let { storeFile = file(it) }
             storePassword = value("SIGNING_STORE_PASSWORD", "storePassword")
             keyAlias = value("SIGNING_KEY_ALIAS", "keyAlias")
             keyPassword = value("SIGNING_KEY_PASSWORD", "keyPassword")

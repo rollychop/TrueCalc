@@ -20,3 +20,8 @@ docs/smart-assistant/.venv/
 *.cact
 *.safetensors
 __pycache__/
+
+# Signing keys never go in git (CI uses secrets)
+/keystore/
+*.jks
+*.keystore
