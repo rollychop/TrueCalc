@@ -1,5 +1,13 @@
 package com.brohit.truecalc.ui.components.tool
 
+import androidx.compose.material.icons.rounded.Image
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.graphics.toArgb
+import kotlinx.coroutines.launch
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -89,6 +97,14 @@ fun ToolScaffold(
 ) {
     val context = LocalContext.current
     val scheme = MaterialTheme.colorScheme
+    val tc = TcTheme.colors
+    // Records the content column so "Share image" can export it, including the part scrolled off screen.
+    val captureLayer = rememberGraphicsLayer()
+    val scope = rememberCoroutineScope()
+    val capture = Modifier.drawWithContent {
+        captureLayer.record { this@drawWithContent.drawContent() }
+        drawLayer(captureLayer)
+    }
 
     Column(
         modifier = modifier
@@ -124,6 +140,26 @@ fun ToolScaffold(
                                 shareResult(context, title, if (link == null) shareText else "$shareText\n\n$link")
                             }
                         } else null,
+                        onShareImage = if (showShare && shareText != null) {
+                            {
+                                scope.launch {
+                                    val bitmap = captureLayer.toImageBitmap().asAndroidBitmap()
+                                    ShareImage.share(
+                                        context = context,
+                                        capture = bitmap,
+                                        title = title,
+                                        text = shareText,
+                                        link = shareLink(),
+                                        palette = ShareImage.Palette(
+                                            background = scheme.background.toArgb(),
+                                            text = scheme.onBackground.toArgb(),
+                                            muted = scheme.onSurfaceVariant.toArgb(),
+                                            accent = tc.signal.toArgb(),
+                                        ),
+                                    )
+                                }
+                            }
+                        } else null,
                         showShare = showShare,
                         onReset = onReset,
                     )
@@ -139,12 +175,14 @@ fun ToolScaffold(
                     .imePadding()
                     .verticalScroll(rememberScrollState())
                     .navigationBarsPadding()
+                    .then(capture)
                     .padding(ToolContentPadding)
             } else {
                 Modifier
                     .weight(1f)
                     .fillMaxWidth()
                     .navigationBarsPadding()
+                    .then(capture)
                     .padding(ToolContentPadding)
             },
             verticalArrangement = Arrangement.spacedBy(Spacing.m),
@@ -156,6 +194,7 @@ fun ToolScaffold(
 @Composable
 private fun ToolOverflowMenu(
     onShare: (() -> Unit)?,
+    onShareImage: (() -> Unit)?,
     showShare: Boolean,
     onReset: (() -> Unit)?,
 ) {
@@ -180,7 +219,7 @@ private fun ToolOverflowMenu(
         ) {
             if (showShare) {
                 DropdownMenuItem(
-                    text = { Text("Share result", style = MaterialTheme.typography.bodyLarge) },
+                    text = { Text("Share as text", style = MaterialTheme.typography.bodyLarge) },
                     leadingIcon = {
                         Icon(Icons.Rounded.Share, contentDescription = null, tint = scheme.onSurfaceVariant)
                     },
@@ -188,6 +227,17 @@ private fun ToolOverflowMenu(
                     onClick = {
                         expanded = false
                         onShare?.invoke()
+                    },
+                )
+                DropdownMenuItem(
+                    text = { Text("Share as image", style = MaterialTheme.typography.bodyLarge) },
+                    leadingIcon = {
+                        Icon(Icons.Rounded.Image, contentDescription = null, tint = scheme.onSurfaceVariant)
+                    },
+                    enabled = onShareImage != null,
+                    onClick = {
+                        expanded = false
+                        onShareImage?.invoke()
                     },
                 )
             }
