@@ -167,6 +167,8 @@ fun StackedBar(
     modifier: Modifier = Modifier,
     valueFormatter: (Double) -> String = { it.toString() },
     showLegend: Boolean = true,
+    /** Key only (dots + labels), for when the values are already listed in rows below. */
+    legendValues: Boolean = true,
 ) {
     val colors = TcTheme.colors
     val parts = slices.drawable()
@@ -196,8 +198,10 @@ fun StackedBar(
                 x += w + gap
             }
         }
-        // Compact key only: the values live in the breakdown rows beneath, so they are not repeated here.
-        if (showLegend) SeriesLegend(items = slices.filter { it.value > 0 }.map { it.label to it.color })
+        if (showLegend) {
+            if (legendValues) ChartLegend(slices = slices, valueFormatter = valueFormatter)
+            else SeriesLegend(items = slices.filter { it.value > 0 }.map { it.label to it.color })
+        }
     }
 }
 

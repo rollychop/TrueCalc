@@ -92,6 +92,7 @@ fun GstContent(
                             ChartSlice("SGST", sgst, colors.chartSage),
                         ),
                         valueFormatter = { it.toFixed2INR() },
+                        legendValues = false,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
