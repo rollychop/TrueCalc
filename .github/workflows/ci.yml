@@ -31,14 +31,9 @@ jobs:
       - name: Unit tests
         run: ./gradlew :app:testPlayDebugUnitTest
 
-      - name: Build GitHub APK
-        run: ./gradlew :app:assembleGithubRelease
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: truecalc-github-apk
-          path: app/build/outputs/apk/github/release/*.apk
-          retention-days: 14
+      # Debug build only: signed APKs are built by release.yml from repository secrets.
+      - name: Build
+        run: ./gradlew :app:assemblePlayDebug
 
       - uses: actions/upload-artifact@v4
         if: failure()

@@ -5,7 +5,7 @@ TrueCalc has two distribution flavors:
 | Flavor | Package | App name | Signed by | Updates |
 |---|---|---|---|---|
 | `play` | `com.brohit.truecalc` | True Calc | Your Play upload key (not in this repo) | Play in-app updates |
-| `github` | `com.brohit.truecalc.github` | True Calc GH | `keystore/truecalc-github.jks` (public) or a secret keystore | "Check for updates" opens GitHub Releases |
+| `github` | `com.brohit.truecalc.github` | True Calc GH | Private keystore from repository secrets | "Check for updates" opens GitHub Releases |
 
 The two packages differ, so both builds install side by side and the GitHub build can never
 replace or update the Play app.
@@ -25,33 +25,29 @@ git push origin v1.1.0
 2. builds `assembleGithubRelease` with `versionName = 1.1.0` and `versionCode = 1000 + run number`
 3. publishes a GitHub Release with `TrueCalc-1.1.0.apk`, `SHA256SUMS.txt` and auto-generated notes
 
-`.github/workflows/ci.yml` runs the tests and builds the GitHub APK on every push to `master` and
-on every PR. The APK is uploaded as a workflow artifact.
+`.github/workflows/ci.yml` runs the tests and a debug build on every push to `master` and on every
+PR. It never builds or uploads a signed APK.
 
-## Signing: current setup and the better option
+## Signing
 
-**Now:** the GitHub build is signed with `keystore/truecalc-github.jks`, which is committed along
-with its passwords (`keystore/github-keystore.properties`). That makes builds reproducible with
-zero setup, but **anyone can sign an APK as "True Calc GH"**. Someone could publish a malicious
-APK that Android accepts as an update to a sideloaded GitHub build. The Play app is not affected,
-because it has a different package and key.
+The GitHub signing key is **not** in the repo. (An earlier public key was committed in
+`keystore/`; it was never used for a release and has been retired. It is still in git history,
+so never trust it.)
 
-**Better, and the workflow already supports it:** use a private keystore stored in repository
-secrets. No code changes are needed.
-```sh
-keytool -genkeypair -keystore private-github.jks -storetype PKCS12 -alias truecalc \
-  -keyalg RSA -keysize 4096 -validity 10000
-base64 -w0 private-github.jks   # paste into the secret below
-```
-Under **Settings → Secrets and variables → Actions**, add `SIGNING_KEYSTORE_BASE64`,
-`SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS` and `SIGNING_KEY_PASSWORD`. Once those are set,
-release builds use the private key automatically. Then delete `keystore/` from the repo.
+- **CI:** `release.yml` reads the key from repository secrets and fails if any is missing:
+  `SIGNING_KEYSTORE_BASE64` (`base64 -w0 truecalc-github.jks`), `SIGNING_STORE_PASSWORD`,
+  `SIGNING_KEY_ALIAS`, `SIGNING_KEY_PASSWORD`. Set them under **Settings → Secrets and variables →
+  Actions**, or with `gh secret set NAME < file`.
+- **Locally:** keep the keystore outside the repo and point `keystore/github-keystore.properties`
+  (git-ignored) or the `SIGNING_PROPERTIES` env var at a properties file with `storeFile`,
+  `storePassword`, `keyAlias` and `keyPassword`.
+- Back the keystore and passwords up somewhere safe (a password manager). Losing them means
+  GitHub-build users must uninstall and reinstall to get updates.
+- App Links: the key's SHA-256 is listed for `com.brohit.truecalc.github` in
+  `web/truecalc.klabs.in/.well-known/assetlinks.json`; update it if the key ever changes.
 
-Switch **before** many people install the GitHub build. Android refuses an update signed with a
-different key, so anyone on the public-key build has to uninstall and reinstall once.
-
-Never use either keystore for the Play build. Keep the Play upload key outside the repo, or use
-Play App Signing.
+Never use this keystore for the Play build. The Play upload key stays outside the repo, managed
+by hand, with Play App Signing.
 
 ## Firebase for the GitHub flavor
 
