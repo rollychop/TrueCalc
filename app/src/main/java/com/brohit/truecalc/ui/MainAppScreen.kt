@@ -81,6 +81,8 @@ fun MainAppScreen(
         val navBackStackEntry by navController.currentBackStackEntryAsState()
         val currentDestination = navBackStackEntry?.destination
 
+        com.brohit.truecalc.ui.tools.SeedDefaultShortcuts()
+
         // Shared links and launcher shortcuts open their tool on top of Home.
         val externalRoute by ExternalRoutes.pending.collectAsStateWithLifecycle()
         LaunchedEffect(externalRoute) {

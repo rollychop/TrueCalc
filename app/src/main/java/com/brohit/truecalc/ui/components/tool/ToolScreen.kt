@@ -37,6 +37,9 @@ fun ToolScreen(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val route: Route = tool.route
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val shortcutIcon = com.brohit.truecalc.ui.tools.ToolShortcuts.rememberIcon(tool)
+    com.brohit.truecalc.ui.tools.ReportToolUsed(tool)
     val isFavorite by remember(route) { favoritesViewModel.isFavorite(route) }
         .collectAsStateWithLifecycle(initialValue = false)
 
@@ -64,6 +67,7 @@ fun ToolScreen(
         shareText = shareText,
         // The link reopens this tool with the same inputs (or the web page when the app isn't installed).
         shareLink = { shareLinkViewModel.linkFor(tool) },
+        onAddToHome = { com.brohit.truecalc.ui.tools.ToolShortcuts.requestPin(context, tool, shortcutIcon()) },
         scrollable = scrollable,
         content = content,
     )

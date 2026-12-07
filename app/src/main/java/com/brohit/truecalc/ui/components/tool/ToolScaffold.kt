@@ -1,6 +1,7 @@
 package com.brohit.truecalc.ui.components.tool
 
 import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.AddToHomeScreen
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -91,6 +92,7 @@ fun ToolScaffold(
     onReset: (() -> Unit)? = null,
     shareText: String? = null,
     shareLink: () -> String? = { null },
+    onAddToHome: (() -> Unit)? = null,
     showShare: Boolean = true,
     scrollable: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
@@ -132,7 +134,7 @@ fun ToolScaffold(
                         tint = scheme.onSurfaceVariant,
                     )
                 }
-                if (showShare || onReset != null) {
+                if (showShare || onReset != null || onAddToHome != null) {
                     ToolOverflowMenu(
                         onShare = if (showShare && shareText != null) {
                             {
@@ -161,6 +163,7 @@ fun ToolScaffold(
                             }
                         } else null,
                         showShare = showShare,
+                        onAddToHome = onAddToHome,
                         onReset = onReset,
                     )
                 }
@@ -196,6 +199,7 @@ private fun ToolOverflowMenu(
     onShare: (() -> Unit)?,
     onShareImage: (() -> Unit)?,
     showShare: Boolean,
+    onAddToHome: (() -> Unit)?,
     onReset: (() -> Unit)?,
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -238,6 +242,18 @@ private fun ToolOverflowMenu(
                     onClick = {
                         expanded = false
                         onShareImage?.invoke()
+                    },
+                )
+            }
+            if (onAddToHome != null) {
+                DropdownMenuItem(
+                    text = { Text("Add to home screen", style = MaterialTheme.typography.bodyLarge) },
+                    leadingIcon = {
+                        Icon(Icons.Rounded.AddToHomeScreen, contentDescription = null, tint = scheme.onSurfaceVariant)
+                    },
+                    onClick = {
+                        expanded = false
+                        onAddToHome()
                     },
                 )
             }
