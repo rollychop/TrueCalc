@@ -2,13 +2,23 @@ package com.brohit.truecalc.ui.screens.recurring_deposit
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.text.input.ImeAction
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.brohit.truecalc.core.TextUtils.toFixed2INR
+import com.brohit.truecalc.domain.calc.CalcFormat
 import com.brohit.truecalc.domain.calc.CompoundingFrequency
+import com.brohit.truecalc.domain.calc.RecurringDepositCalc
 import com.brohit.truecalc.domain.calc.RecurringInterval
 import com.brohit.truecalc.domain.model.InvestmentResultState
-import com.brohit.truecalc.ui.components.InvestmentBreakdownChart
+import com.brohit.truecalc.ui.components.chart.ChartData
+import com.brohit.truecalc.ui.components.chart.ChartFormat
+import com.brohit.truecalc.ui.components.chart.ChartSection
+import com.brohit.truecalc.ui.components.chart.ChartSlice
+import com.brohit.truecalc.ui.components.chart.DataTable
+import com.brohit.truecalc.ui.components.chart.StackedBar
+import com.brohit.truecalc.ui.components.chart.StackedColumnChart
 import com.brohit.truecalc.ui.components.tool.BreakdownRow
 import com.brohit.truecalc.ui.components.tool.BreakdownSection
 import com.brohit.truecalc.ui.components.tool.InputSection
@@ -25,6 +35,7 @@ import com.brohit.truecalc.ui.navigation.AppNavigator
 import com.brohit.truecalc.ui.navigation.Route
 import com.brohit.truecalc.ui.screens.compund_interest.CalculationType
 import com.brohit.truecalc.ui.screens.compund_interest.getLabelFor
+import com.brohit.truecalc.ui.theme.TcTheme
 import com.brohit.truecalc.ui.tools.ToolRegistry
 
 @Composable
@@ -103,21 +114,20 @@ fun RecurringDepositContent(
     )
 
     if (state.hasResult) {
+        val colors = TcTheme.colors
         BreakdownSection(
-            rows = listOf(
-                BreakdownRow("Total invested", state.totalInvestment),
-                BreakdownRow("Interest earned", state.interestEarned),
-                BreakdownRow("Maturity amount", state.finalAmount, emphasized = true),
-            ),
+            rows = listOf(BreakdownRow("Maturity amount", state.finalAmount, emphasized = true)),
             chart = {
-                InvestmentBreakdownChart(
-                    totalAmount = state.amount,
-                    interest = state.interest,
-                    principal = state.principal,
-                    title = null,
+                StackedBar(
+                    slices = listOf(
+                        ChartSlice("Total invested", state.principal, colors.chartInk),
+                        ChartSlice("Interest earned", state.interest, colors.chartSignal),
+                    ),
+                    valueFormatter = { it.toFixed2INR() },
                 )
             },
         )
+        DepositGrowth(state)
     }
 
     ToolInfo(
@@ -126,6 +136,43 @@ fun RecurringDepositContent(
                 "p the installments per year and T the time in years. Each installment earns " +
                 "compound interest until maturity.",
     )
+}
+
+/** Invested vs interest per year and the year-by-year table. */
+@Composable
+private fun DepositGrowth(state: InvestmentResultState) {
+    if (state.growth.isEmpty()) return
+    val colors = TcTheme.colors
+
+    val columns = remember(state.growth) {
+        val sampled = ChartData.sample(state.growth, 30)
+        Pair(
+            sampled.map { listOf(it.invested, it.interest) },
+            sampled.map { CalcFormat.number(it.years, 1) + "y" },
+        )
+    }
+    ChartSection(title = "Invested and interest") {
+        StackedColumnChart(
+            columns = columns.first,
+            colors = listOf(colors.chartInk, colors.chartSignal),
+            xLabels = columns.second,
+            seriesLabels = listOf("Invested", "Interest"),
+        )
+    }
+
+    val rows = remember(state.growth) {
+        state.growth.map {
+            listOf(
+                CalcFormat.number(it.years, 2),
+                ChartFormat.amount(it.invested),
+                ChartFormat.amount(it.interest),
+                ChartFormat.amount(it.balance),
+            )
+        }
+    }
+    ChartSection(title = "Year by year") {
+        DataTable(headers = listOf("Year", "Invested", "Interest", "Balance"), rows = rows)
+    }
 }
 
 @ToolPreviews
@@ -139,7 +186,14 @@ private fun RecurringDepositContentPreview() {
     ToolPreviewColumn {
         RecurringDepositContent(
             inputState = inputState,
-            state = InvestmentResultState(amount = 12498.0, interest = 498.0, principal = 12000.0),
+            state = InvestmentResultState(
+                amount = 12498.0,
+                interest = 498.0,
+                principal = 12000.0,
+                growth = RecurringDepositCalc.yearlyGrowth(
+                    1000.0, 7.5, 5.0, RecurringInterval.MONTHLY, CompoundingFrequency.Quarterly
+                ),
+            ),
         )
     }
 }

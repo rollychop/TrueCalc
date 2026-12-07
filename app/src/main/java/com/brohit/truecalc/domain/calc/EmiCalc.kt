@@ -23,6 +23,23 @@ data class EmiResult(
     }
 }
 
+/** One month of an amortization schedule. [balance] is the outstanding loan after this payment. */
+data class EmiMonthRow(
+    val month: Int,
+    val emi: Double,
+    val principalPart: Double,
+    val interestPart: Double,
+    val balance: Double,
+)
+
+/** One year of an amortization schedule (sums of that year's months; closing [balance]). */
+data class EmiYearRow(
+    val year: Int,
+    val principalPart: Double,
+    val interestPart: Double,
+    val balance: Double,
+)
+
 /**
  * EMI (equated monthly installment) maths, extracted verbatim from `EmiCalculatorViewModel`.
  *
@@ -95,4 +112,55 @@ object EmiCalc {
             ?: return EmiResult.Empty
         return calculate(p, r, months, charges)
     }
+
+    /**
+     * Month-by-month amortization of [loanAmount] (pass principal + charges, as [calculate] uses)
+     * at the same installment [calculate] gives. Empty when inputs can't produce a finite EMI.
+     * The last row's balance is exactly 0 (absorbs floating-point drift).
+     */
+    fun schedule(loanAmount: Double, annualRatePercent: Double, termMonths: Int): List<EmiMonthRow> {
+        if (termMonths <= 0 || !loanAmount.isFinite() || loanAmount <= 0.0) return emptyList()
+        if (!annualRatePercent.isFinite() || annualRatePercent < 0.0) return emptyList()
+        val r = annualRatePercent / 12 / 100
+        val emi = if (r == 0.0) {
+            loanAmount / termMonths
+        } else {
+            val growth = (1 + r).pow(termMonths.toDouble())
+            (loanAmount * r * growth) / (growth - 1)
+        }
+        if (!emi.isFinite() || emi <= 0.0) return emptyList()
+
+        val rows = ArrayList<EmiMonthRow>(termMonths)
+        var balance = loanAmount
+        for (month in 1..termMonths) {
+            val interest = balance * r
+            val principalPart = emi - interest
+            balance -= principalPart
+            rows.add(
+                EmiMonthRow(
+                    month = month,
+                    emi = emi,
+                    principalPart = principalPart,
+                    interestPart = interest,
+                    balance = if (month == termMonths) 0.0 else balance.coerceAtLeast(0.0),
+                )
+            )
+        }
+        return rows
+    }
+
+    /** Groups a monthly [schedule] into years (months 1-12 = year 1, ...). */
+    fun yearlySchedule(months: List<EmiMonthRow>): List<EmiYearRow> =
+        months.groupBy { (it.month - 1) / 12 + 1 }.map { (year, rows) ->
+            EmiYearRow(
+                year = year,
+                principalPart = rows.sumOf { it.principalPart },
+                interestPart = rows.sumOf { it.interestPart },
+                balance = rows.last().balance,
+            )
+        }
+
+    /** Yearly amortization of [loanAmount]; see [schedule]. */
+    fun yearlySchedule(loanAmount: Double, annualRatePercent: Double, termMonths: Int): List<EmiYearRow> =
+        yearlySchedule(schedule(loanAmount, annualRatePercent, termMonths))
 }

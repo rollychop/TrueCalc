@@ -2,28 +2,22 @@ package com.brohit.truecalc.ui.screens.home
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyGridScope
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -35,16 +29,23 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.brohit.truecalc.ui.components.CategorySectionHeader
 import com.brohit.truecalc.ui.components.CompactToolCard
 import com.brohit.truecalc.ui.components.PersistentSearchBar
 import com.brohit.truecalc.ui.components.ToolChip
+import com.brohit.truecalc.ui.components.kit.TcIconButton
+import com.brohit.truecalc.ui.components.kit.TcPanel
+import com.brohit.truecalc.ui.components.kit.TcSectionLabel
 import com.brohit.truecalc.ui.components.tool.ToolPreviews
 import com.brohit.truecalc.ui.navigation.AppNavigator
 import com.brohit.truecalc.ui.navigation.Route
 import com.brohit.truecalc.ui.screens.favorites.FavoritesViewModel
+import com.brohit.truecalc.ui.theme.Sizes
 import com.brohit.truecalc.ui.theme.Spacing
 import com.brohit.truecalc.ui.theme.TrueCalcTheme
 import com.brohit.truecalc.ui.tools.ToolCategory
@@ -52,9 +53,13 @@ import com.brohit.truecalc.ui.tools.ToolRegistry
 import com.brohit.truecalc.ui.tools.ToolSpec
 import com.brohit.truecalc.ui.utils.MoreIcon
 import com.brohit.truecalc.ui.utils.toIntent
-import java.time.LocalTime
 
-private const val APP_NAME = "True Calc"
+private const val APP_NAME = "TrueCalc"
+
+/** Narrowest a tool key may get before the grid drops a column. */
+private val KeyMinWidth = 80.dp
+private const val MIN_COLUMNS = 3
+private const val MAX_COLUMNS = 6
 
 @Composable
 fun HomeScreen(
@@ -79,8 +84,8 @@ fun HomeScreen(
 }
 
 /**
- * Stateless Home: title and greeting, search, Pinned and Recent rows (each hidden when empty),
- * then every category as a header plus a two-column grid of tool tiles.
+ * Stateless Home: wordmark header, search field, Pinned and Recent pill rows, then every
+ * category as a quiet label plus one panel of evenly spaced tool keys.
  */
 @Composable
 fun HomeContent(
@@ -91,120 +96,79 @@ fun HomeContent(
     onTogglePin: (ToolSpec) -> Unit,
     onOpenCategory: (ToolCategory) -> Unit,
     modifier: Modifier = Modifier,
-    greeting: String = rememberGreeting(),
     actions: @Composable () -> Unit = {},
 ) {
     val pinnedIds = remember(pinned) { pinned.mapTo(HashSet()) { it.id } }
+    val recentUnpinned = remember(recent, pinnedIds) { recent.filter { it.id !in pinnedIds } }
     val categories = remember { ToolRegistry.byCategory() }
+    val gutter = Modifier.padding(horizontal = Spacing.l)
 
-    LazyVerticalGrid(
-        columns = GridCells.Fixed(2),
+    LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(
-            start = Spacing.l,
-            end = Spacing.l,
-            top = Spacing.xl,
-            bottom = Spacing.xl,
-        ),
-        verticalArrangement = Arrangement.spacedBy(Spacing.m),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+        contentPadding = PaddingValues(bottom = Spacing.xl),
     ) {
-        fullWidth("title") {
-            HomeTitle(greeting = greeting, actions = actions)
-        }
-        fullWidth("search") {
+        item(key = "header") { HomeHeader(actions = actions) }
+        item(key = "search") {
             PersistentSearchBar(
                 onClick = onSearch,
-                placeholder = "Search ${ToolRegistry.all.size} tools…",
-                modifier = Modifier.padding(bottom = Spacing.s),
+                placeholder = "Search ${ToolRegistry.all.size} tools",
+                modifier = gutter.padding(bottom = Spacing.s),
             )
         }
 
         if (pinned.isNotEmpty()) {
-            fullWidth("pinned") {
-                ToolRow(title = "Pinned", tools = pinned, onOpenTool = onOpenTool)
-            }
+            pillRow(key = "pinned", title = "Pinned", tools = pinned, onOpenTool = onOpenTool)
         } else {
-            fullWidth("pin_hint") { PinHint() }
-        }
-
-        if (recent.isNotEmpty()) {
-            fullWidth("recent") {
-                ToolRow(title = "Recent", tools = recent, onOpenTool = onOpenTool)
+            item(key = "pin_hint") {
+                Text(
+                    text = "Long-press a tool to pin it here",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = gutter.padding(top = Spacing.s, bottom = Spacing.xs),
+                )
             }
         }
 
-        fullWidth("all_tools") {
-            SectionTitle(text = "All tools", modifier = Modifier.padding(top = Spacing.s))
+        if (recentUnpinned.isNotEmpty()) {
+            pillRow(key = "recent", title = "Recent", tools = recentUnpinned, onOpenTool = onOpenTool)
         }
+
         categories.forEach { (category, tools) ->
-            fullWidth("category_${category.name}") {
+            item(key = "category_${category.name}") {
                 CategorySectionHeader(
                     category = category,
                     toolCount = tools.size,
                     onClick = { onOpenCategory(category) },
+                    modifier = gutter.padding(top = Spacing.s),
                 )
             }
-            items(tools, key = { "tool_${it.id}" }) { tool ->
-                CompactToolCard(
-                    tool = tool,
-                    isPinned = tool.id in pinnedIds,
-                    onClick = { onOpenTool(tool) },
-                    onTogglePin = { onTogglePin(tool) },
+            item(key = "keys_${category.name}") {
+                ToolKeyPanel(
+                    tools = tools,
+                    pinnedIds = pinnedIds,
+                    onOpenTool = onOpenTool,
+                    onTogglePin = onTogglePin,
+                    modifier = gutter,
                 )
             }
         }
     }
 }
 
-private fun LazyGridScope.fullWidth(key: String, content: @Composable () -> Unit) {
-    item(key = key, span = { GridItemSpan(maxLineSpan) }) { content() }
-}
-
-@Composable
-private fun HomeTitle(greeting: String, actions: @Composable () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(bottom = Spacing.s),
-        verticalAlignment = Alignment.Top,
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = greeting,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                text = APP_NAME,
-                style = MaterialTheme.typography.displaySmall,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-        }
-        actions()
-    }
-}
-
-@Composable
-private fun SectionTitle(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text = text,
-        modifier = modifier,
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-}
-
-/** Titled horizontal row of tool chips. */
-@Composable
-private fun ToolRow(
+private fun LazyListScope.pillRow(
+    key: String,
     title: String,
     tools: List<ToolSpec>,
     onOpenTool: (ToolSpec) -> Unit,
 ) {
-    Column {
-        SectionTitle(text = title, modifier = Modifier.padding(bottom = Spacing.s))
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+    item(key = "${key}_label") {
+        TcSectionLabel(text = title, modifier = Modifier.padding(horizontal = Spacing.l))
+    }
+    item(key = "${key}_row") {
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = Spacing.l),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+        ) {
             items(tools, key = { it.id }) { tool ->
                 ToolChip(tool = tool, onClick = { onOpenTool(tool) })
             }
@@ -212,33 +176,59 @@ private fun ToolRow(
     }
 }
 
-/** Shown instead of the Pinned row while nothing is pinned. */
+/** One flat panel of tool keys; the column count follows the width and font scale. */
 @Composable
-private fun PinHint() {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(
-            imageVector = Icons.Rounded.StarBorder,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.width(Spacing.s))
-        Text(
-            text = "Tap ☆ on any tool to pin it here",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+private fun ToolKeyPanel(
+    tools: List<ToolSpec>,
+    pinnedIds: Set<String>,
+    onOpenTool: (ToolSpec) -> Unit,
+    onTogglePin: (ToolSpec) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
+        val columns = (maxWidth / (KeyMinWidth * fontScale)).toInt().coerceIn(MIN_COLUMNS, MAX_COLUMNS)
+        TcPanel(
+            modifier = Modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(Spacing.xs),
+        ) {
+            tools.chunked(columns).forEach { rowTools ->
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    rowTools.forEach { tool ->
+                        CompactToolCard(
+                            tool = tool,
+                            isPinned = tool.id in pinnedIds,
+                            onClick = { onOpenTool(tool) },
+                            onTogglePin = { onTogglePin(tool) },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    repeat(columns - rowTools.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+        }
     }
 }
 
+/** Compact header: wordmark and overflow. No greeting, no display title. */
 @Composable
-private fun rememberGreeting(): String = remember { greetingFor(LocalTime.now().hour) }
-
-/** Short time-of-day greeting for [hour] (0–23). */
-internal fun greetingFor(hour: Int): String = when (hour) {
-    in 5..11 -> "Good morning"
-    in 12..16 -> "Good afternoon"
-    in 17..21 -> "Good evening"
-    else -> "Hello"
+private fun HomeHeader(actions: @Composable () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(Sizes.topBar)
+            .padding(start = Spacing.l, end = Spacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = APP_NAME,
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.weight(1f),
+        )
+        actions()
+    }
 }
 
 /** Overflow menu with feedback, share and update links. */
@@ -247,9 +237,12 @@ private fun MoreMenuIconButton() {
     var isShown by remember { mutableStateOf(false) }
     val context = LocalContext.current
     Box(contentAlignment = Alignment.Center) {
-        IconButton(onClick = { isShown = true }) {
-            Icon(Icons.Rounded.MoreVert, contentDescription = "More options")
-        }
+        TcIconButton(
+            icon = Icons.Rounded.MoreVert,
+            contentDescription = "More options",
+            onClick = { isShown = true },
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         DropdownMenu(
             expanded = isShown,
             onDismissRequest = { isShown = false }
@@ -271,7 +264,7 @@ private fun MoreMenuIconButton() {
 @Composable
 private fun HomeContentPreview() {
     TrueCalcTheme {
-        Surface(color = MaterialTheme.colorScheme.surface) {
+        Surface(color = MaterialTheme.colorScheme.background) {
             HomeContent(
                 pinned = ToolRegistry.all.take(2),
                 recent = ToolRegistry.all.drop(4).take(3),
@@ -279,7 +272,6 @@ private fun HomeContentPreview() {
                 onOpenTool = {},
                 onTogglePin = {},
                 onOpenCategory = {},
-                greeting = "Good morning",
             )
         }
     }
@@ -289,7 +281,7 @@ private fun HomeContentPreview() {
 @Composable
 private fun HomeContentEmptyPreview() {
     TrueCalcTheme {
-        Surface(color = MaterialTheme.colorScheme.surface) {
+        Surface(color = MaterialTheme.colorScheme.background) {
             HomeContent(
                 pinned = emptyList(),
                 recent = emptyList(),
@@ -297,7 +289,6 @@ private fun HomeContentEmptyPreview() {
                 onOpenTool = {},
                 onTogglePin = {},
                 onOpenCategory = {},
-                greeting = "Hello",
             )
         }
     }

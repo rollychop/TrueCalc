@@ -2,8 +2,13 @@ package com.brohit.truecalc.ui.screens.everyday.split_bill
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.brohit.truecalc.core.TextUtils.toFixed2INR
+import com.brohit.truecalc.ui.components.chart.ChartSlice
+import com.brohit.truecalc.ui.components.chart.StackedBar
 import com.brohit.truecalc.ui.components.tool.BreakdownRow
 import com.brohit.truecalc.ui.components.tool.BreakdownSection
 import com.brohit.truecalc.ui.components.tool.ChipSelector
@@ -18,6 +23,7 @@ import com.brohit.truecalc.ui.components.tool.ToolPreviews
 import com.brohit.truecalc.ui.components.tool.ToolScreen
 import com.brohit.truecalc.ui.navigation.AppNavigator
 import com.brohit.truecalc.ui.navigation.Route
+import com.brohit.truecalc.ui.theme.TcTheme
 import com.brohit.truecalc.ui.tools.ToolRegistry
 
 @Composable
@@ -71,7 +77,24 @@ fun SplitBillContent(
     )
 
     if (state.perPerson != null) {
-        BreakdownSection(rows = state.rows)
+        val colors = TcTheme.colors
+        BreakdownSection(
+            rows = state.rows,
+            // Only worth a bar when there is a tip to compare against the bill.
+            chart = if (state.tipAmount > 0.0 && state.billAmount > 0.0) {
+                {
+                    StackedBar(
+                        slices = listOf(
+                            ChartSlice("Bill", state.billAmount, colors.chartInk),
+                            ChartSlice("Tip", state.tipAmount, colors.chartSignal),
+                        ),
+                        valueFormatter = { it.toFixed2INR() },
+                        legendValues = false,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            } else null,
+        )
     }
 
     ToolInfo(
@@ -101,6 +124,8 @@ private fun SplitBillContentPreview() {
                     BreakdownRow("Tip (10%)", "₹200.00"),
                     BreakdownRow("Each person pays", "₹550.00", emphasized = true),
                 ),
+                billAmount = 2000.0,
+                tipAmount = 200.0,
             ),
         )
     }

@@ -1,5 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.TrueCalc" parent="Theme.Material3.DayNight.NoActionBar" />
+    <!-- Material3 parent kept for the View-based Material Snackbar used by MainActivity. -->
+    <style name="Theme.TrueCalc" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/tc_background</item>
+        <item name="colorPrimary">@color/tc_ink</item>
+    </style>
+
+    <!-- Launch theme for the androidx splash screen; swapped for Theme.TrueCalc after launch. -->
+    <style name="Theme.TrueCalc.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/tc_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/ic_launcher_background</item>
+        <item name="postSplashScreenTheme">@style/Theme.TrueCalc</item>
+    </style>
 </resources>

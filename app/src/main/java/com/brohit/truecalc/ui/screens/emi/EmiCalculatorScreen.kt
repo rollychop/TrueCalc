@@ -4,22 +4,34 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.brohit.truecalc.core.TextUtils.toFixed2INR
 import com.brohit.truecalc.data.data_source.local.room.entity.FixedCharge
-import com.brohit.truecalc.ui.components.EMIPieChart
+import com.brohit.truecalc.domain.calc.CalcFormat
+import com.brohit.truecalc.domain.calc.EmiCalc
+import com.brohit.truecalc.ui.components.chart.ChartData
+import com.brohit.truecalc.ui.components.chart.ChartFormat
+import com.brohit.truecalc.ui.components.chart.ChartLegend
+import com.brohit.truecalc.ui.components.chart.ChartSection
+import com.brohit.truecalc.ui.components.chart.ChartSlice
+import com.brohit.truecalc.ui.components.chart.DataTable
+import com.brohit.truecalc.ui.components.chart.DonutChart
+import com.brohit.truecalc.ui.components.chart.LineChart
+import com.brohit.truecalc.ui.components.chart.LineSeries
+import com.brohit.truecalc.ui.components.chart.StackedColumnChart
+import com.brohit.truecalc.ui.components.kit.TcButton
+import com.brohit.truecalc.ui.components.kit.TcButtonStyle
 import com.brohit.truecalc.ui.components.tool.BreakdownRow
 import com.brohit.truecalc.ui.components.tool.BreakdownSection
 import com.brohit.truecalc.ui.components.tool.InputSection
@@ -34,6 +46,7 @@ import com.brohit.truecalc.ui.components.tool.UnitToggle
 import com.brohit.truecalc.ui.navigation.AppNavigator
 import com.brohit.truecalc.ui.navigation.Route
 import com.brohit.truecalc.ui.theme.Spacing
+import com.brohit.truecalc.ui.theme.TcTheme
 import com.brohit.truecalc.ui.tools.ToolRegistry
 
 @Composable
@@ -125,10 +138,13 @@ fun EmiCalculatorContent(
                 }
             }
         }
-        TextButton(onClick = onManageCharges, modifier = Modifier.align(Alignment.End)) {
-            Icon(Icons.Rounded.Tune, contentDescription = null)
-            Text("Manage charges", modifier = Modifier.padding(start = Spacing.s))
-        }
+        TcButton(
+            text = "Manage charges",
+            onClick = onManageCharges,
+            style = TcButtonStyle.Quiet,
+            icon = Icons.Rounded.Tune,
+            modifier = Modifier.align(Alignment.End),
+        )
     }
 
     ResultHero(
@@ -139,18 +155,36 @@ fun EmiCalculatorContent(
     )
 
     if (state.hasResult) {
+        val colors = TcTheme.colors
+        val slices = buildList {
+            add(ChartSlice("Principal", state.principalAmount, colors.chartInk))
+            add(ChartSlice("Interest", state.ti, colors.chartSignal))
+            if (state.tc > 0) add(ChartSlice("Charges", state.tc, colors.chartSage))
+        }
         val rows = buildList {
-            add(BreakdownRow("Total interest", state.totalInterest))
             if (fixedCharges.isNotEmpty()) {
-                add(BreakdownRow("Total charges", state.totalCharges))
                 add(BreakdownRow("Effective interest rate", state.effectiveInterestRate))
             }
             add(BreakdownRow("Total payment", state.totalPaid, emphasized = true))
         }
         BreakdownSection(
             rows = rows,
-            chart = { EMIPieChart(state = state, title = null) },
+            chart = {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(Spacing.l),
+                ) {
+                    DonutChart(
+                        slices = slices,
+                        centerLabel = "Interest",
+                        centerValue = sharePercent(state.ti, state.tp),
+                    )
+                    ChartLegend(slices = slices, valueFormatter = { it.toFixed2INR() })
+                }
+            },
         )
+        EmiSchedule(state)
     }
 
     ToolInfo(
@@ -159,6 +193,73 @@ fun EmiCalculatorContent(
                 "and n the tenure in months. The effective interest rate is the rate at which " +
                 "this EMI would repay only the amount you receive.",
     )
+}
+
+/** [part] as a percentage of [whole], e.g. "56.8%". */
+private fun sharePercent(part: Double, whole: Double): String =
+    if (whole > 0 && part.isFinite()) CalcFormat.number(part / whole * 100, 1) + "%" else "-"
+
+/** Balance line, yearly principal/interest split and the amortization table. */
+@Composable
+private fun EmiSchedule(state: EmiCalculatorState) {
+    if (state.yearly.isEmpty()) return
+    val colors = TcTheme.colors
+    val loan = state.principalAmount + state.tc
+
+    val balance = remember(state.yearly, state.monthly, loan) {
+        if (state.monthly.isNotEmpty()) {
+            Pair(
+                listOf(loan) + state.monthly.map { it.balance },
+                listOf("0m") + state.monthly.map { "${it.month}m" },
+            )
+        } else {
+            val sampled = ChartData.sample(state.yearly, 60)
+            Pair(
+                listOf(loan) + sampled.map { it.balance },
+                listOf("0y") + sampled.map { "${it.year}y" },
+            )
+        }
+    }
+    ChartSection(title = "Balance over time") {
+        LineChart(
+            series = listOf(LineSeries("Balance", balance.first, colors.chartInk, fill = true)),
+            xLabels = balance.second,
+            yFormatter = ChartFormat::rupeesCompact,
+        )
+    }
+
+    val split = remember(state.yearly) {
+        val buckets = ChartData.buckets(state.yearly, 30)
+        Pair(
+            buckets.map { year -> listOf(year.sumOf { it.principalPart }, year.sumOf { it.interestPart }) },
+            buckets.map { "${it.last().year}y" },
+        )
+    }
+    ChartSection(title = "Yearly split") {
+        StackedColumnChart(
+            columns = split.first,
+            colors = listOf(colors.chartInk, colors.chartSignal),
+            xLabels = split.second,
+            seriesLabels = listOf("Principal", "Interest"),
+        )
+    }
+
+    val tableRows = remember(state.yearly) {
+        state.yearly.map {
+            listOf(
+                "${it.year}",
+                ChartFormat.amount(it.principalPart),
+                ChartFormat.amount(it.interestPart),
+                ChartFormat.amount(it.balance),
+            )
+        }
+    }
+    ChartSection(title = "Amortization") {
+        DataTable(
+            headers = listOf("Year", "Principal", "Interest", "Balance"),
+            rows = tableRows,
+        )
+    }
 }
 
 @ToolPreviews
@@ -172,7 +273,14 @@ private fun EmiCalculatorContentPreview() {
     ToolPreviewColumn {
         EmiCalculatorContent(
             inputState = inputState,
-            state = EmiCalculatorState(mp = 9650.22, tp = 2316052.74, ti = 1316052.74, eir = 10.0),
+            state = EmiCalculatorState(
+                mp = 9652.15,
+                tp = 2316516.0,
+                ti = 1316316.0,
+                tc = 200.0,
+                eir = 10.0,
+                yearly = EmiCalc.yearlySchedule(1_000_200.0, 10.0, 240),
+            ),
             fixedCharges = listOf(FixedCharge(0, "Stamp duty", 200.0, false)),
             onManageCharges = {},
         )

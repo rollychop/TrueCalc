@@ -5,12 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -19,6 +14,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import com.brohit.truecalc.domain.model.TextFieldState
+import com.brohit.truecalc.ui.components.kit.TcChip
 import com.brohit.truecalc.ui.theme.Spacing
 
 /**
@@ -53,30 +49,24 @@ fun ChipSelector(
             (customChosen && state.isFocused)
 
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        ToolFieldLabel(label)
         FlowRow(
+            modifier = Modifier.selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(Spacing.s),
             verticalArrangement = Arrangement.spacedBy(Spacing.s),
         ) {
             presets.forEach { preset ->
-                val selected = !isCustom && preset == matchingPreset
-                FilterChip(
-                    selected = selected,
+                TcChip(
+                    text = presetLabel(preset),
+                    selected = !isCustom && preset == matchingPreset,
                     onClick = {
                         customChosen = false
                         state.updateText(preset)
                     },
-                    label = { Text(presetLabel(preset)) },
-                    leadingIcon = if (selected) {
-                        { Icon(Icons.Rounded.Check, contentDescription = null) }
-                    } else null,
                 )
             }
-            FilterChip(
+            TcChip(
+                text = customLabel,
                 selected = isCustom,
                 onClick = {
                     if (!isCustom) {
@@ -85,10 +75,6 @@ fun ChipSelector(
                         state.updateText("")
                     }
                 },
-                label = { Text(customLabel) },
-                leadingIcon = if (isCustom) {
-                    { Icon(Icons.Rounded.Check, contentDescription = null) }
-                } else null,
             )
         }
         if (isCustom) {

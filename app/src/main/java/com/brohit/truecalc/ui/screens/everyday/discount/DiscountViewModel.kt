@@ -95,6 +95,8 @@ class DiscountViewModel @Inject constructor(
             rows = rows,
             shareText = "${r.originalPrice.toFixed2INR()} with ${pct(r.effectivePercent)} off is " +
                     "$finalText (save ${r.saved.toFixed2INR()}) — via TrueCalc",
+            finalAmount = r.finalPrice,
+            savedAmount = r.saved,
         )
     }
 

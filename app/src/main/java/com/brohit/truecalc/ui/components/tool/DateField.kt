@@ -1,34 +1,39 @@
 package com.brohit.truecalc.ui.components.tool
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import com.brohit.truecalc.common.Constant
+import com.brohit.truecalc.ui.components.kit.TcButton
+import com.brohit.truecalc.ui.components.kit.TcButtonStyle
+import com.brohit.truecalc.ui.theme.Sizes
 import com.brohit.truecalc.ui.theme.Spacing
+import com.brohit.truecalc.ui.theme.TcTheme
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -53,7 +58,7 @@ internal fun pickerMillisToDate(millis: Long): LocalDate =
 
 /**
  * A field-like row showing [date] (or [placeholder] when null); tapping it opens an M3
- * [DatePickerDialog]. Styled like [NumberField] / [OptionPicker] so forms line up.
+ * [DatePickerDialog] tinted to the palette. Styled like [NumberField] / [OptionPicker] so forms line up.
  *
  * @param yearRange years the picker offers.
  */
@@ -71,48 +76,35 @@ fun DateField(
     var showDialog by rememberSaveable { mutableStateOf(false) }
     val valueText = date?.toToolText(withWeekday = true) ?: placeholder
 
+    val scheme = MaterialTheme.colorScheme
+    val colors = TcTheme.colors
+
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-        Surface(
-            onClick = { showDialog = true },
+        ToolFieldLabel(label)
+        ToolFieldFrame(
             modifier = Modifier
-                .fillMaxWidth()
+                .clip(MaterialTheme.shapes.small)
+                .clickable(role = Role.Button, onClickLabel = "Change $label") { showDialog = true }
                 .semantics { contentDescription = "$label: $valueText. Tap to change" },
-            shape = MaterialTheme.shapes.medium,
-            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+            endPadding = Spacing.m,
         ) {
-            Row(
-                modifier = Modifier
-                    .heightIn(min = TextFieldDefaults.MinHeight)
-                    .padding(horizontal = Spacing.l, vertical = Spacing.s),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Text(
-                        text = valueText,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = if (date != null) MaterialTheme.colorScheme.onSurface
-                        else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                Icon(
-                    Icons.Rounded.CalendarMonth,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            Text(
+                text = valueText,
+                style = MaterialTheme.typography.bodyLarge,
+                color = if (date != null) scheme.onSurface else scheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            Icon(
+                Icons.Rounded.CalendarMonth,
+                contentDescription = null,
+                tint = scheme.onSurfaceVariant,
+                modifier = Modifier.size(Sizes.icon),
+            )
         }
         if (supportingText != null) {
-            Text(
-                text = supportingText,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = Spacing.l),
-            )
+            ToolFieldHelper(supportingText)
         }
     }
 
@@ -121,22 +113,45 @@ fun DateField(
             initialSelectedDateMillis = (date ?: LocalDate.now()).toPickerMillis(),
             yearRange = yearRange,
         )
+        val pickerColors = DatePickerDefaults.colors(
+            containerColor = colors.panel,
+            titleContentColor = scheme.onSurfaceVariant,
+            headlineContentColor = scheme.onSurface,
+            weekdayContentColor = scheme.onSurfaceVariant,
+            subheadContentColor = scheme.onSurfaceVariant,
+            navigationContentColor = scheme.onSurface,
+            yearContentColor = scheme.onSurface,
+            currentYearContentColor = scheme.primary,
+            selectedYearContentColor = scheme.onPrimary,
+            selectedYearContainerColor = scheme.primary,
+            dayContentColor = scheme.onSurface,
+            selectedDayContentColor = scheme.onPrimary,
+            selectedDayContainerColor = scheme.primary,
+            todayContentColor = scheme.primary,
+            todayDateBorderColor = scheme.primary,
+            dividerColor = colors.hairline,
+        )
         DatePickerDialog(
             onDismissRequest = { showDialog = false },
             confirmButton = {
-                TextButton(
+                TcButton(
+                    text = "OK",
                     onClick = {
                         pickerState.selectedDateMillis?.let { onDateChange(pickerMillisToDate(it)) }
                         showDialog = false
                     },
                     enabled = pickerState.selectedDateMillis != null,
-                ) { Text("OK") }
+                    modifier = Modifier.padding(end = Spacing.s),
+                )
             },
             dismissButton = {
-                TextButton(onClick = { showDialog = false }) { Text("Cancel") }
+                TcButton(text = "Cancel", onClick = { showDialog = false }, style = TcButtonStyle.Quiet)
             },
+            shape = MaterialTheme.shapes.large,
+            tonalElevation = 0.dp,
+            colors = pickerColors,
         ) {
-            DatePicker(state = pickerState)
+            DatePicker(state = pickerState, colors = pickerColors)
         }
     }
 }

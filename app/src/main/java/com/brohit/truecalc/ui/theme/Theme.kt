@@ -1,7 +1,11 @@
 package com.brohit.truecalc.ui.theme
 
-import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.os.Build
+import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
@@ -11,10 +15,9 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
-import androidx.core.view.WindowInsetsControllerCompat
 
 internal val LightColorScheme: ColorScheme = lightColorScheme(
     primary = LightPrimary,
@@ -95,7 +98,7 @@ internal val DarkColorScheme: ColorScheme = darkColorScheme(
 )
 
 /**
- * App theme. The brand scheme (seed #2563EB) is the default; [dynamicColor] switches to the
+ * App theme. The custom "instrument panel" scheme is the default; [dynamicColor] switches to the
  * wallpaper-based scheme on Android 12+. Also provides [AppShapes], [AppTypography] and
  * [LocalExtendedColors].
  */
@@ -116,18 +119,25 @@ fun TrueCalcTheme(
     }
     val extendedColors = if (darkTheme) DarkExtendedColors else LightExtendedColors
 
+    // Status / navigation bar icons follow the app theme setting, not just the system mode.
     val view = LocalView.current
     if (!view.isInEditMode) {
-        SideEffect {
-            (view.context as? Activity)?.let { activity ->
-                WindowInsetsControllerCompat(activity.window, view).apply {
-                    isAppearanceLightStatusBars = !darkTheme
-                }
-            }
+        DisposableEffect(darkTheme) {
+            view.context.findComponentActivity()?.enableEdgeToEdge(
+                statusBarStyle = SystemBarStyle.auto(
+                    android.graphics.Color.TRANSPARENT,
+                    android.graphics.Color.TRANSPARENT,
+                ) { darkTheme },
+                navigationBarStyle = SystemBarStyle.auto(LightNavigationScrim, DarkNavigationScrim) { darkTheme },
+            )
+            onDispose { }
         }
     }
 
-    CompositionLocalProvider(LocalExtendedColors provides extendedColors) {
+    CompositionLocalProvider(
+        LocalExtendedColors provides extendedColors,
+        LocalTcColors provides if (darkTheme) DarkTcColors else LightTcColors,
+    ) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = AppTypography,
@@ -135,4 +145,20 @@ fun TrueCalcTheme(
             content = content
         )
     }
+}
+
+/** Shorthand accessors for the custom roles. */
+object TcTheme {
+    val colors: TcColors
+        @Composable get() = LocalTcColors.current
+}
+
+/** Scrims used only for 3-button navigation on older APIs (same as androidx.activity defaults). */
+private val LightNavigationScrim = android.graphics.Color.argb(0xE6, 0xFF, 0xFF, 0xFF)
+private val DarkNavigationScrim = android.graphics.Color.argb(0x80, 0x1B, 0x1B, 0x1B)
+
+private tailrec fun Context.findComponentActivity(): ComponentActivity? = when (this) {
+    is ComponentActivity -> this
+    is ContextWrapper -> baseContext.findComponentActivity()
+    else -> null
 }

@@ -1,20 +1,23 @@
 package com.brohit.truecalc.ui.screens.convert.unit_converter
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.SwapVert
-import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.input.ImeAction
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.brohit.truecalc.domain.calc.UnitCategory
 import com.brohit.truecalc.domain.calc.UnitConverter
+import com.brohit.truecalc.ui.components.kit.TcIconButton
 import com.brohit.truecalc.ui.components.tool.BreakdownRow
 import com.brohit.truecalc.ui.components.tool.BreakdownSection
 import com.brohit.truecalc.ui.components.tool.InputSection
@@ -27,6 +30,8 @@ import com.brohit.truecalc.ui.components.tool.ToolPreviews
 import com.brohit.truecalc.ui.components.tool.ToolScreen
 import com.brohit.truecalc.ui.navigation.AppNavigator
 import com.brohit.truecalc.ui.navigation.Route
+import com.brohit.truecalc.ui.theme.Sizes
+import com.brohit.truecalc.ui.theme.TcTheme
 import com.brohit.truecalc.ui.tools.ToolRegistry
 
 @Composable
@@ -76,8 +81,18 @@ fun UnitConverterContent(
             chipThreshold = 0,
         )
         Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            FilledTonalIconButton(onClick = inputState::swap) {
-                Icon(Icons.Rounded.SwapVert, contentDescription = "Swap units")
+            Box(
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .border(Sizes.hairline, TcTheme.colors.hairline, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                TcIconButton(
+                    icon = Icons.Rounded.SwapVert,
+                    contentDescription = "Swap units",
+                    onClick = inputState::swap,
+                    tint = MaterialTheme.colorScheme.onSurface,
+                )
             }
         }
         OptionPicker(
@@ -93,7 +108,7 @@ fun UnitConverterContent(
     ResultHero(
         label = state.label,
         value = state.value,
-        caption = state.caption,
+        caption = listOfNotNull(state.caption, unitReference(inputState)).joinToString(". "),
         emptyText = "Enter a value to convert",
     )
 
@@ -109,6 +124,16 @@ fun UnitConverterContent(
         },
         notes = categoryNotes(category),
     )
+}
+
+/** "1 km = 0.62137119 mi" for the selected pair; null while the pair is mid-switch or identical. */
+private fun unitReference(inputState: UnitConverterInputState): String? {
+    val from = inputState.from
+    val to = inputState.to
+    val units = inputState.category.units
+    if (from == to || from !in units || to !in units) return null
+    val one = UnitConverter.convert(1.0, from, to)
+    return "1 ${from.symbol} = ${UnitConverter.format(one)} ${to.symbol}"
 }
 
 private fun baseUnitName(category: UnitCategory): String = when (category) {

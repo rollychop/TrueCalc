@@ -122,7 +122,9 @@ class CaloriesCalculatorViewModel @Inject constructor(
             caloriesNeeded = calories,
             activityFactor = activity.factor,
             shareText = "I need about $calories kcal a day to maintain my weight " +
-                    "(${activity.label.lowercase()}) — via TrueCalc"
+                    "(${activity.label.lowercase()}) — via TrueCalc",
+            bmr = result.bmr,
+            calories = result.calories,
         )
     }
 }

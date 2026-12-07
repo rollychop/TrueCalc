@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="tc_background">#FF17191A</color>
+    <color name="tc_panel">#FF1F2122</color>
+    <color name="tc_ink">#FFECECE6</color>
+    <color name="tc_hairline">#FF2E3133</color>
+</resources>

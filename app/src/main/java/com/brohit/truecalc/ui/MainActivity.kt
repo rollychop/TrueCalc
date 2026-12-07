@@ -1,7 +1,7 @@
 package com.brohit.truecalc.ui
 
+import android.app.Activity
 import android.content.IntentSender
-import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.View
@@ -11,9 +11,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.ui.platform.LocalView
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.brohit.truecalc.BuildConfig
-import com.brohit.truecalc.ui.utils.showAllowNotificationSnackbar
 import com.brohit.truecalc.ui.utils.showSnackBar
 import com.google.android.play.core.appupdate.AppUpdateManager
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
@@ -34,21 +33,16 @@ class MainActivity : ComponentActivity() {
     }
 
     private lateinit var appUpdateManager: AppUpdateManager
-    private lateinit var view: View
+
+    /** Root view for Material snackbars; always available once the activity has a window. */
+    private val rootView: View
+        get() = findViewById(android.R.id.content)
+
     private val updateLauncher = registerForActivityResult(
         ActivityResultContracts.StartIntentSenderForResult(),
     ) { result ->
-        if (result.data == null) return@registerForActivityResult
-        if (result.resultCode == UPDATE_REQUEST_CODE) {
-            Toast.makeText(this, "Downloading started", Toast.LENGTH_SHORT).show()
-        }
-    }
-
-    private val notificationPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { isGranted ->
-        if (!isGranted) {
-            view.showAllowNotificationSnackbar()
+        if (result.resultCode == Activity.RESULT_OK) {
+            Toast.makeText(this, "Downloading update", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -70,19 +64,18 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
+        // TrueCalcTheme re-applies the bar style once the app theme setting is known.
         enableEdgeToEdge()
 
         appUpdateManager = AppUpdateManagerFactory.create(this)
         appUpdateManager.registerListener(appUpdateListener)
         setContent {
-            view = LocalView.current
             MainAppScreen()
         }
         checkForAppUpdate()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            notificationPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-        }
+        // No notification prompt at launch: users allow notifications from Settings.
     }
 
     override fun onResume() {
@@ -125,8 +118,9 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun notifyUpdateDownloaded() {
-        view.showSnackBar(
-            message = "Update Downloaded",
+        if (isFinishing || isDestroyed) return
+        rootView.showSnackBar(
+            message = "Update downloaded",
             actionLabel = "Restart",
             onAction = {
                 appUpdateManager.completeUpdate()

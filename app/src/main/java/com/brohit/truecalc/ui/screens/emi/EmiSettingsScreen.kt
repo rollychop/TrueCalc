@@ -1,6 +1,10 @@
 package com.brohit.truecalc.ui.screens.emi
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -8,51 +12,57 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.capitalize
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.brohit.truecalc.core.TextUtils.toFixed2INR
 import com.brohit.truecalc.data.data_source.local.room.entity.FixedCharge
 import com.brohit.truecalc.domain.model.TextFieldState
 import com.brohit.truecalc.domain.model.rememberTextFieldState
-import com.brohit.truecalc.ui.components.BackIconButton
-import com.brohit.truecalc.ui.navigation.AppNavigator
+import com.brohit.truecalc.ui.components.kit.TcButton
+import com.brohit.truecalc.ui.components.kit.TcButtonStyle
+import com.brohit.truecalc.ui.components.kit.TcDivider
+import com.brohit.truecalc.ui.components.kit.TcIconButton
+import com.brohit.truecalc.ui.components.kit.TcPanel
+import com.brohit.truecalc.ui.components.kit.TcRow
+import com.brohit.truecalc.ui.components.kit.TcSectionLabel
+import com.brohit.truecalc.ui.components.kit.TcTopBar
 import com.brohit.truecalc.ui.components.tool.InputSection
 import com.brohit.truecalc.ui.components.tool.NumberField
+import com.brohit.truecalc.ui.components.tool.ToolFieldFrame
+import com.brohit.truecalc.ui.components.tool.ToolFieldLabel
 import com.brohit.truecalc.ui.components.tool.UnitToggle
+import com.brohit.truecalc.ui.navigation.AppNavigator
 import com.brohit.truecalc.ui.theme.Spacing
+import com.brohit.truecalc.ui.theme.numberMedium
+import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EmiSettingsScreen(
     navigator: AppNavigator,
@@ -62,25 +72,43 @@ fun EmiSettingsScreen(
     val chargeName = rememberTextFieldState()
     val chargeAmount = rememberTextFieldState()
     var isPercentage by rememberSaveable { mutableStateOf(false) }
-    var editingCharge by remember { mutableStateOf<FixedCharge?>(null) }
+    // Only the id is saved; the charge itself comes from the (restored) list.
+    var editingChargeId by rememberSaveable { mutableStateOf<Int?>(null) }
+    val editingCharge = editingChargeId?.let { id -> fixedCharges.firstOrNull { it.id == id } }
+
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
 
     fun clearForm() {
-        editingCharge = null
+        editingChargeId = null
         chargeName.reset()
         chargeAmount.reset()
         isPercentage = false
     }
 
+    fun deleteWithUndo(charge: FixedCharge) {
+        if (editingChargeId == charge.id) clearForm()
+        viewModel.deleteFixedCharge(charge)
+        scope.launch {
+            snackbarHostState.currentSnackbarData?.dismiss()
+            val result = snackbarHostState.showSnackbar(
+                message = "${charge.name} deleted",
+                actionLabel = "Undo",
+            )
+            // Upsert with the same id puts it back where it was.
+            if (result == SnackbarResult.ActionPerformed) viewModel.insertFixedCharges(charge)
+        }
+    }
+
     val amount = chargeAmount.text.toDoubleOrNull()
     val canSave = chargeName.text.isNotBlank() && amount != null
+    val isEditing = editingChargeId != null
 
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
-            TopAppBar(
-                title = { Text("EMI charges") },
-                navigationIcon = { BackIconButton(onClick = { navigator.navigateUp() }) }
-            )
+            TcTopBar(title = "EMI charges", onBack = { navigator.navigateUp() })
         }
     ) { paddingValues ->
         LazyColumn(
@@ -88,11 +116,11 @@ fun EmiSettingsScreen(
                 .padding(paddingValues)
                 .fillMaxSize()
                 .imePadding(),
-            contentPadding = PaddingValues(Spacing.l),
-            verticalArrangement = Arrangement.spacedBy(Spacing.m)
+            contentPadding = PaddingValues(start = Spacing.l, end = Spacing.l, top = Spacing.xs, bottom = Spacing.xl),
+            verticalArrangement = Arrangement.spacedBy(Spacing.s)
         ) {
             item(key = "form") {
-                InputSection(title = if (editingCharge == null) "Add a charge" else "Edit charge") {
+                InputSection(title = if (isEditing) "Edit charge" else "Add a charge") {
                     ChargeNameField(state = chargeName)
 
                     UnitToggle(
@@ -105,7 +133,7 @@ fun EmiSettingsScreen(
                     NumberField(
                         state = chargeAmount,
                         label = if (isPercentage) "Rate" else "Amount",
-                        prefix = if (isPercentage) null else "₹",
+                        currency = !isPercentage,
                         suffix = if (isPercentage) "%" else null,
                         imeAction = ImeAction.Done,
                     )
@@ -115,15 +143,14 @@ fun EmiSettingsScreen(
                         horizontalArrangement = Arrangement.spacedBy(Spacing.s, Alignment.End),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        if (editingCharge != null) {
-                            TextButton(onClick = ::clearForm) {
-                                Text("Cancel")
-                            }
+                        if (isEditing) {
+                            TcButton(text = "Cancel", onClick = ::clearForm, style = TcButtonStyle.Quiet)
                         }
-                        Button(
+                        TcButton(
+                            text = if (isEditing) "Update charge" else "Add charge",
                             enabled = canSave,
                             onClick = {
-                                val value = amount ?: return@Button
+                                val value = amount ?: return@TcButton
                                 val name = chargeName.text.trim().capitalize(LocaleList.current)
                                 val editing = editingCharge
                                 if (editing == null) {
@@ -137,60 +164,78 @@ fun EmiSettingsScreen(
                                 }
                                 clearForm()
                             }
-                        ) {
-                            Text(if (editingCharge == null) "Add charge" else "Update charge")
-                        }
+                        )
                     }
                 }
             }
 
-            item(key = "list_header") {
-                Text(
-                    text = if (fixedCharges.isEmpty()) "No charges added yet" else "Added charges",
-                    modifier = Modifier.padding(top = Spacing.s, start = Spacing.xs),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-
-            items(fixedCharges, key = { it.id }) { charge ->
-                FixedChargeItem(
-                    charge = charge,
-                    onEdit = {
-                        chargeName.updateText(it.name)
-                        chargeAmount.updateText(formatAmountForEditing(it.amount))
-                        isPercentage = it.isPercentage
-                        editingCharge = it
-                    },
-                    onDelete = { viewModel.deleteFixedCharge(it) }
-                )
+            item(key = "list") {
+                Column(Modifier.fillMaxWidth()) {
+                    TcSectionLabel(text = if (fixedCharges.isEmpty()) "No charges added yet" else "Added charges")
+                    if (fixedCharges.isNotEmpty()) {
+                        TcPanel(modifier = Modifier.fillMaxWidth()) {
+                            fixedCharges.forEachIndexed { index, charge ->
+                                if (index > 0) TcDivider()
+                                FixedChargeItem(
+                                    charge = charge,
+                                    onEdit = {
+                                        chargeName.updateText(it.name)
+                                        chargeAmount.updateText(formatAmountForEditing(it.amount))
+                                        isPercentage = it.isPercentage
+                                        editingChargeId = it.id
+                                    },
+                                    onDelete = ::deleteWithUndo,
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
     }
 }
 
-/** Free-text field for the charge name, styled like [NumberField]. */
+/** Free-text field for the charge name, drawn in the same well as [NumberField]. */
 @Composable
 private fun ChargeNameField(state: TextFieldState) {
-    TextField(
-        value = state.text,
-        onValueChange = { state.updateText(it) },
+    val scheme = MaterialTheme.colorScheme
+    val interactionSource = remember { MutableInteractionSource() }
+    val focused by interactionSource.collectIsFocusedAsState()
+    Column(
         modifier = Modifier.fillMaxWidth(),
-        singleLine = true,
-        label = { Text("Charge name") },
-        placeholder = { Text("e.g. Processing fee") },
-        keyboardOptions = KeyboardOptions(
-            capitalization = KeyboardCapitalization.Words,
-            imeAction = ImeAction.Next,
-        ),
-        shape = MaterialTheme.shapes.medium,
-        colors = TextFieldDefaults.colors(
-            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-            focusedIndicatorColor = Color.Transparent,
-            unfocusedIndicatorColor = Color.Transparent,
-        ),
-    )
+        verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+    ) {
+        ToolFieldLabel("Charge name")
+        BasicTextField(
+            value = state.text,
+            onValueChange = { state.updateText(it) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .semantics { contentDescription = "Charge name" },
+            singleLine = true,
+            textStyle = MaterialTheme.typography.bodyLarge.copy(color = scheme.onSurface),
+            cursorBrush = SolidColor(scheme.primary),
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.Words,
+                imeAction = ImeAction.Next,
+            ),
+            interactionSource = interactionSource,
+            decorationBox = { innerTextField ->
+                ToolFieldFrame(focused = focused, endPadding = Spacing.m) {
+                    Box(Modifier.weight(1f)) {
+                        if (state.text.isEmpty()) {
+                            Text(
+                                text = "e.g. Processing fee",
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = scheme.onSurfaceVariant,
+                            )
+                        }
+                        innerTextField()
+                    }
+                }
+            },
+        )
+    }
 }
 
 /** "500.0" → "500", "2.5" → "2.5", so editing doesn't show a stray ".0". */
@@ -203,34 +248,28 @@ fun FixedChargeItem(
     onEdit: (FixedCharge) -> Unit,
     onDelete: (FixedCharge) -> Unit
 ) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-    ) {
-        ListItem(
-            headlineContent = { Text(charge.name) },
-            supportingContent = {
-                Text(
-                    text = if (charge.isPercentage) "${charge.amount}%" else "₹${charge.amount}",
-                    style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum")
-                )
-            },
-            trailingContent = {
-                Row {
-                    IconButton(onClick = { onEdit(charge) }) {
-                        Icon(Icons.Rounded.Edit, contentDescription = "Edit ${charge.name}")
-                    }
-                    IconButton(onClick = { onDelete(charge) }) {
-                        Icon(
-                            Icons.Rounded.DeleteOutline,
-                            contentDescription = "Delete ${charge.name}",
-                            tint = MaterialTheme.colorScheme.error
-                        )
-                    }
-                }
-            },
-            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        )
-    }
+    TcRow(
+        title = charge.name,
+        subtitle = if (charge.isPercentage) "Of loan amount" else "Fixed amount",
+        trailing = {
+            Text(
+                text = if (charge.isPercentage) "${formatAmountForEditing(charge.amount)}%"
+                else charge.amount.toFixed2INR(),
+                style = MaterialTheme.typography.numberMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            TcIconButton(
+                icon = Icons.Rounded.Edit,
+                contentDescription = "Edit ${charge.name}",
+                onClick = { onEdit(charge) },
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            TcIconButton(
+                icon = Icons.Rounded.DeleteOutline,
+                contentDescription = "Delete ${charge.name}",
+                onClick = { onDelete(charge) },
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        },
+    )
 }

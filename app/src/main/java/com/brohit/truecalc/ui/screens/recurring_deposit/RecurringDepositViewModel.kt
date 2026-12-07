@@ -7,6 +7,8 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.brohit.truecalc.domain.HistoryManager
 import com.brohit.truecalc.domain.calc.CompoundingFrequency
+import com.brohit.truecalc.domain.calc.GrowthRow
+import com.brohit.truecalc.domain.calc.InterestCalc
 import com.brohit.truecalc.domain.calc.RecurringDepositCalc
 import com.brohit.truecalc.domain.calc.RecurringInterval
 import com.brohit.truecalc.core.TextUtils.toFixed2INR
@@ -131,7 +133,23 @@ class RecurringDepositViewModel @Inject constructor(
             interest = result.interest,
             principal = result.principal
         )
-        return if (state.hasResult) state.copy(shareText = shareTextFor(input, state)) else state
+        return if (state.hasResult) {
+            state.copy(shareText = shareTextFor(input, state), growth = growthFor(input))
+        } else state
+    }
+
+    /** Year-by-year growth for the charts (runs on Dispatchers.Default with the rest of the flow). */
+    private fun growthFor(input: RecurringDepositInput): List<GrowthRow> {
+        val installment = input.principal.toDoubleOrNull() ?: return emptyList()
+        val r = input.rate.toDoubleOrNull() ?: return emptyList()
+        val t = input.time.toDoubleOrNull() ?: return emptyList()
+        return RecurringDepositCalc.yearlyGrowth(
+            installment = installment,
+            annualRatePercent = r,
+            years = InterestCalc.toYears(t, input.isTimeInYears),
+            interval = input.interval,
+            frequency = input.compoundingFrequency,
+        )
     }
 
     private fun shareTextFor(input: RecurringDepositInput, state: InvestmentResultState): String {

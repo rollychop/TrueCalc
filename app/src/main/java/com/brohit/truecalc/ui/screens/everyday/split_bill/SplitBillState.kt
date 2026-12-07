@@ -40,4 +40,7 @@ data class SplitBillResultState(
     val rows: List<BreakdownRow> = emptyList(),
     val emptyText: String = "Enter the bill amount to split it",
     val shareText: String? = null,
+    /** Raw values for the chart; 0 when there is no result. */
+    val billAmount: Double = 0.0,
+    val tipAmount: Double = 0.0,
 )

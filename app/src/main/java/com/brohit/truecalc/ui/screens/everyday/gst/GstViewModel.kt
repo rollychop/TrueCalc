@@ -87,6 +87,9 @@ class GstViewModel @Inject constructor(
             shareText = "Net ${r.net.toFixed2INR()} + GST $rateText ${r.gst.toFixed2INR()} " +
                     "(CGST ${r.cgst.toFixed2INR()} + SGST ${r.sgst.toFixed2INR()}) = " +
                     "${r.gross.toFixed2INR()} — via TrueCalc",
+            net = r.net,
+            cgst = r.cgst,
+            sgst = r.sgst,
         )
     }
 
@@ -99,7 +102,7 @@ class GstViewModel @Inject constructor(
                 "Amount" to "₹${inputs.amount}",
                 "GST rate" to "${inputs.rate}%",
             ),
-            results = result.rows.associate { it.label to it.value },
+            results = mapOf(result.heroLabel to result.heroValue.orEmpty()) + result.rows.associate { it.label to it.value },
             restorationInputs = mapOf(
                 "mode" to inputs.mode.key,
                 "amount" to inputs.amount,

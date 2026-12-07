@@ -26,11 +26,11 @@ import com.brohit.truecalc.ui.theme.TrueCalcTheme
 @Preview(name = "Font 200%", showBackground = true, fontScale = 2f)
 annotation class ToolPreviews
 
-/** Theme + surface wrapper for component previews. */
+/** Theme + background wrapper for component previews. */
 @Composable
 internal fun ToolPreviewSurface(content: @Composable () -> Unit) {
     TrueCalcTheme {
-        Surface(color = MaterialTheme.colorScheme.surface) {
+        Surface(color = MaterialTheme.colorScheme.background) {
             Box(Modifier.padding(Spacing.l)) {
                 content()
             }
@@ -39,18 +39,18 @@ internal fun ToolPreviewSurface(content: @Composable () -> Unit) {
 }
 
 /**
- * Theme + scrolling column laid out like [ToolScaffold]'s content, for previewing a tool's
- * content composable without the Hilt-backed [ToolScreen] frame.
+ * Theme + scrolling column laid out like [ToolScaffold]'s content (same padding and spacing),
+ * for previewing a tool's content composable without the Hilt-backed [ToolScreen] frame.
  */
 @Composable
 internal fun ToolPreviewColumn(content: @Composable ColumnScope.() -> Unit) {
     TrueCalcTheme {
-        Surface(color = MaterialTheme.colorScheme.surface) {
+        Surface(color = MaterialTheme.colorScheme.background) {
             Column(
                 modifier = Modifier
                     .verticalScroll(rememberScrollState())
-                    .padding(Spacing.l),
-                verticalArrangement = Arrangement.spacedBy(Spacing.l),
+                    .padding(ToolContentPadding),
+                verticalArrangement = Arrangement.spacedBy(Spacing.m),
                 content = content,
             )
         }

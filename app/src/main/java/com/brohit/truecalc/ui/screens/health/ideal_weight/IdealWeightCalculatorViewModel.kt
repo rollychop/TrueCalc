@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.brohit.truecalc.domain.HistoryManager
+import com.brohit.truecalc.domain.calc.BmiCalc
 import com.brohit.truecalc.domain.calc.Gender
 import com.brohit.truecalc.domain.calc.IdealWeightCalc
 import com.brohit.truecalc.ui.navigation.Route
@@ -86,12 +87,21 @@ class IdealWeightCalculatorViewModel @Inject constructor(
         heightText: String,
         gender: String
     ): IdealWeightResultState {
-        val idealWeight = IdealWeightCalc.calculate(heightText, Gender.fromLabel(gender))
+        val sex = Gender.fromLabel(gender)
+        val idealWeight = IdealWeightCalc.calculate(heightText, sex)
             ?: return IdealWeightResultState()
         val value = "%.2f".format(idealWeight)
+        val heightCm = heightText.toDoubleOrNull()
+        val formulas = heightCm?.let { cm ->
+            IdealWeightCalc.compare(cm, sex).map { (formula, kg) -> formula.label to "%.1f".format(kg) }
+        }.orEmpty()
+        val healthy = heightCm?.let { BmiCalc.healthyWeightRange(it) }
+            ?.let { "%.1f – %.1f".format(it.start, it.endInclusive) }
         return IdealWeightResultState(
             idealWeight = value,
-            shareText = "My ideal body weight is $value kg at $heightText cm — via TrueCalc"
+            shareText = "My ideal body weight is $value kg at $heightText cm — via TrueCalc",
+            formulas = formulas,
+            healthyRange = healthy,
         )
     }
 }

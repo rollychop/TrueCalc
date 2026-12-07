@@ -1,79 +1,86 @@
 package com.brohit.truecalc.ui.tools
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Accessibility
-import androidx.compose.material.icons.filled.AccountBalanceWallet
-import androidx.compose.material.icons.filled.AttachMoney
-import androidx.compose.material.icons.filled.Cake
-import androidx.compose.material.icons.filled.Calculate
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.Functions
-import androidx.compose.material.icons.filled.Groups
-import androidx.compose.material.icons.filled.LocalOffer
-import androidx.compose.material.icons.filled.MonetizationOn
-import androidx.compose.material.icons.filled.Money
-import androidx.compose.material.icons.filled.MonitorHeart
-import androidx.compose.material.icons.filled.Percent
-import androidx.compose.material.icons.filled.Receipt
-import androidx.compose.material.icons.filled.Restaurant
-import androidx.compose.material.icons.filled.Savings
-import androidx.compose.material.icons.filled.Scale
-import androidx.compose.material.icons.filled.Straighten
-import androidx.compose.material.icons.filled.SwapHoriz
-import androidx.compose.material.icons.filled.Timeline
+import androidx.compose.material.icons.rounded.Accessibility
+import androidx.compose.material.icons.rounded.AccountBalanceWallet
+import androidx.compose.material.icons.rounded.AttachMoney
+import androidx.compose.material.icons.rounded.Cake
+import androidx.compose.material.icons.rounded.Calculate
+import androidx.compose.material.icons.rounded.DateRange
+import androidx.compose.material.icons.rounded.Functions
+import androidx.compose.material.icons.rounded.Groups
+import androidx.compose.material.icons.rounded.LocalOffer
+import androidx.compose.material.icons.rounded.MonetizationOn
+import androidx.compose.material.icons.rounded.Money
+import androidx.compose.material.icons.rounded.MonitorHeart
+import androidx.compose.material.icons.rounded.Percent
+import androidx.compose.material.icons.rounded.Receipt
+import androidx.compose.material.icons.rounded.Restaurant
+import androidx.compose.material.icons.rounded.Savings
+import androidx.compose.material.icons.rounded.Scale
+import androidx.compose.material.icons.rounded.Straighten
+import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.material.icons.rounded.Timeline
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.brohit.truecalc.common.TextSearch
 import com.brohit.truecalc.ui.navigation.Route
 import com.brohit.truecalc.ui.screens.compund_interest.CalculationType
-import com.brohit.truecalc.ui.theme.LocalExtendedColors
+import com.brohit.truecalc.ui.theme.LocalTcColors
 import kotlinx.serialization.json.Json
 
-/** Which theme colour group tints a category's icons. */
-enum class CategoryAccent { Primary, Secondary, Tertiary, Extended }
+/** Which muted theme tint a category's glyph tiles use (see [categoryColors]). */
+enum class CategoryAccent { Ink, Sage, Neutral, Signal, Slate }
 
 enum class ToolCategory(val title: String, val icon: ImageVector, val accent: CategoryAccent) {
-    Finance("Finance", Icons.Filled.AccountBalanceWallet, CategoryAccent.Primary),
-    Health("Health", Icons.Filled.MonitorHeart, CategoryAccent.Tertiary),
-    Everyday("Everyday", Icons.Filled.Calculate, CategoryAccent.Secondary),
-    Convert("Convert", Icons.Filled.SwapHoriz, CategoryAccent.Extended),
-    Math("Math", Icons.Filled.Functions, CategoryAccent.Extended),
+    Finance("Finance", Icons.Rounded.AccountBalanceWallet, CategoryAccent.Ink),
+    Health("Health", Icons.Rounded.MonitorHeart, CategoryAccent.Sage),
+    Everyday("Everyday", Icons.Rounded.Calculate, CategoryAccent.Neutral),
+    Convert("Convert", Icons.Rounded.SwapHoriz, CategoryAccent.Signal),
+    Math("Math", Icons.Rounded.Functions, CategoryAccent.Slate),
 }
 
+/** Strength of a tint washed over the panel colour for a glyph tile container. */
+private const val TINT_ALPHA = 0.22f
+
 /**
- * Container and content colours for a category's icon tile, from the active theme
- * (brand, dynamic, light or dark). Returns `container to content`.
+ * Container and content colours for a category's glyph tile, from theme tokens. Muted on
+ * purpose: finance is an ink-ish container, health sage, everyday neutral, convert a pale signal
+ * wash. Returns `container to content`.
  */
 @Composable
 @ReadOnlyComposable
 fun categoryColors(category: ToolCategory): Pair<Color, Color> {
     val scheme = MaterialTheme.colorScheme
+    val tc = LocalTcColors.current
     return when (category.accent) {
-        CategoryAccent.Primary -> scheme.primaryContainer to scheme.onPrimaryContainer
-        CategoryAccent.Secondary -> scheme.secondaryContainer to scheme.onSecondaryContainer
-        CategoryAccent.Tertiary -> scheme.tertiaryContainer to scheme.onTertiaryContainer
-        CategoryAccent.Extended -> LocalExtendedColors.current.let {
-            it.accentContainer to it.onAccentContainer
-        }
+        CategoryAccent.Ink -> scheme.primaryContainer to scheme.onPrimaryContainer
+        CategoryAccent.Sage -> tc.chartSage.copy(alpha = TINT_ALPHA).compositeOver(tc.panel) to tc.chartSage
+        CategoryAccent.Neutral -> scheme.surfaceContainerHigh to scheme.onSurfaceVariant
+        CategoryAccent.Signal -> tc.signal.copy(alpha = TINT_ALPHA).compositeOver(tc.panel) to scheme.onSurface
+        CategoryAccent.Slate -> tc.chartSlate.copy(alpha = TINT_ALPHA).compositeOver(tc.panel) to tc.chartSlate
     }
 }
 
 /**
- * Strong accent and its "on" colour for a category (e.g. a filled icon circle), from the active
- * theme. Returns `accent to onAccent`.
+ * Stronger accent and its "on" colour for a category (e.g. a small category icon), from theme
+ * tokens. Returns `accent to onAccent`.
  */
 @Composable
 @ReadOnlyComposable
 fun categoryAccentColors(category: ToolCategory): Pair<Color, Color> {
     val scheme = MaterialTheme.colorScheme
+    val tc = LocalTcColors.current
     return when (category.accent) {
-        CategoryAccent.Primary -> scheme.primary to scheme.onPrimary
-        CategoryAccent.Secondary -> scheme.secondary to scheme.onSecondary
-        CategoryAccent.Tertiary -> scheme.tertiary to scheme.onTertiary
-        CategoryAccent.Extended -> LocalExtendedColors.current.let { it.accent to it.onAccent }
+        CategoryAccent.Ink -> scheme.primary to scheme.onPrimary
+        CategoryAccent.Sage -> tc.chartSage to tc.panel
+        CategoryAccent.Neutral -> scheme.onSurfaceVariant to scheme.surface
+        CategoryAccent.Signal -> tc.signal to tc.onSignal
+        CategoryAccent.Slate -> tc.chartSlate to tc.panel
     }
 }
 
@@ -123,7 +130,7 @@ object ToolRegistry {
             name = "EMI Calculator",
             description = "Monthly installment, total interest and payment for a loan",
             category = ToolCategory.Finance,
-            icon = Icons.Filled.AttachMoney,
+            icon = Icons.Rounded.AttachMoney,
             route = Route.Calculator.Emi(),
             keywords = listOf(
                 "loan", "home loan", "car loan", "personal loan", "mortgage", "installment",
@@ -135,7 +142,7 @@ object ToolRegistry {
             name = "Compound Interest",
             description = "Growth of a lump sum with interest compounded over time",
             category = ToolCategory.Finance,
-            icon = Icons.Filled.MonetizationOn,
+            icon = Icons.Rounded.MonetizationOn,
             route = Route.Calculator.CompoundInterest(calculationType = CalculationType.COMPOUND),
             keywords = listOf("ci", "investment", "growth", "lumpsum", "lump sum", "returns", "savings"),
         ),
@@ -144,7 +151,7 @@ object ToolRegistry {
             name = "Simple Interest",
             description = "Flat interest on a principal for a period",
             category = ToolCategory.Finance,
-            icon = Icons.Filled.Money,
+            icon = Icons.Rounded.Money,
             route = Route.Calculator.CompoundInterest(calculationType = CalculationType.SIMPLE),
             keywords = listOf("si", "flat interest", "principal rate time", "borrow", "lend"),
         ),
@@ -153,7 +160,7 @@ object ToolRegistry {
             name = "Fixed Deposit",
             description = "FD maturity amount and interest earned",
             category = ToolCategory.Finance,
-            icon = Icons.Filled.Savings,
+            icon = Icons.Rounded.Savings,
             route = Route.Calculator.CompoundInterest(calculationType = CalculationType.FIXED),
             keywords = listOf("fd", "bank deposit", "term deposit", "maturity", "savings", "bank"),
         ),
@@ -162,7 +169,7 @@ object ToolRegistry {
             name = "Recurring Deposit",
             description = "Maturity of regular monthly (or other) deposits",
             category = ToolCategory.Finance,
-            icon = Icons.Filled.Timeline,
+            icon = Icons.Rounded.Timeline,
             route = Route.Calculator.RecurringDeposit(),
             keywords = listOf("rd", "monthly deposit", "recurring", "maturity", "savings", "post office"),
         ),
@@ -171,7 +178,7 @@ object ToolRegistry {
             name = "BMI Calculator",
             description = "Body Mass Index from weight and height",
             category = ToolCategory.Health,
-            icon = Icons.Filled.Accessibility,
+            icon = Icons.Rounded.Accessibility,
             route = Route.Calculator.Bmi(),
             keywords = listOf("body mass index", "weight", "height", "obesity", "overweight", "fitness"),
         ),
@@ -180,7 +187,7 @@ object ToolRegistry {
             name = "Calorie Calculator",
             description = "Daily calorie needs (BMR and activity)",
             category = ToolCategory.Health,
-            icon = Icons.Filled.Restaurant,
+            icon = Icons.Rounded.Restaurant,
             route = Route.Calculator.Calorie(),
             keywords = listOf("calories", "kcal", "bmr", "tdee", "diet", "metabolism", "energy"),
         ),
@@ -189,7 +196,7 @@ object ToolRegistry {
             name = "Ideal Weight Calculator",
             description = "Healthy body weight for your height",
             category = ToolCategory.Health,
-            icon = Icons.Filled.Scale,
+            icon = Icons.Rounded.Scale,
             route = Route.Calculator.IdealWeight(),
             keywords = listOf("ideal body weight", "ibw", "healthy weight", "target weight", "devine"),
         ),
@@ -200,7 +207,7 @@ object ToolRegistry {
             name = "Calculator",
             description = "Basic and scientific calculator with a tape of recent results",
             category = ToolCategory.Everyday,
-            icon = Icons.Filled.Calculate,
+            icon = Icons.Rounded.Calculate,
             route = Route.Calculator.Basic(),
             keywords = listOf(
                 "basic calculator", "scientific calculator", "arithmetic", "add", "subtract",
@@ -214,33 +221,31 @@ object ToolRegistry {
             name = "Percentage",
             description = "X% of Y, what percent, % change and adding or removing a percentage",
             category = ToolCategory.Everyday,
-            icon = Icons.Filled.Percent,
+            icon = Icons.Rounded.Percent,
             route = Route.Calculator.Percentage(),
             keywords = listOf(
                 "percent", "%", "percent of", "what percent", "percentage change", "increase",
                 "decrease", "growth", "marks", "hike", "increment", "ratio",
             ),
-            isNew = true,
         ),
         ToolSpec(
             id = "discount",
             name = "Discount",
             description = "Final price and savings, with stacked and flat discounts",
             category = ToolCategory.Everyday,
-            icon = Icons.Filled.LocalOffer,
+            icon = Icons.Rounded.LocalOffer,
             route = Route.Calculator.Discount(),
             keywords = listOf(
                 "sale", "offer", "off", "% off", "price after discount", "savings", "shopping",
                 "coupon", "deal", "markdown", "extra discount", "mrp",
             ),
-            isNew = true,
         ),
         ToolSpec(
             id = "gst",
             name = "GST Calculator",
             description = "Add or remove GST with the CGST and SGST split",
             category = ToolCategory.Everyday,
-            icon = Icons.Filled.Receipt,
+            icon = Icons.Rounded.Receipt,
             route = Route.Calculator.Gst(),
             keywords = listOf(
                 "goods and services tax", "tax", "cgst", "sgst", "igst", "invoice", "inclusive",
@@ -253,40 +258,37 @@ object ToolRegistry {
             name = "Split Bill & Tip",
             description = "Share a bill between friends, with tip and round-up",
             category = ToolCategory.Everyday,
-            icon = Icons.Filled.Groups,
+            icon = Icons.Rounded.Groups,
             route = Route.Calculator.SplitBill(),
             keywords = listOf(
                 "split", "tip", "restaurant", "dinner", "share bill", "per person", "friends",
                 "gratuity", "service charge", "divide bill", "party",
             ),
-            isNew = true,
         ),
         ToolSpec(
             id = "age",
             name = "Age Calculator",
             description = "Exact age in years, months and days, and your next birthday",
             category = ToolCategory.Everyday,
-            icon = Icons.Filled.Cake,
+            icon = Icons.Rounded.Cake,
             route = Route.Calculator.Age(),
             keywords = listOf(
                 "age", "birthday", "date of birth", "dob", "how old", "born", "years old",
                 "next birthday", "eligibility",
             ),
-            isNew = true,
         ),
         ToolSpec(
             id = "date_calc",
             name = "Date Calculator",
             description = "Days between dates, working days, and adding or subtracting days",
             category = ToolCategory.Everyday,
-            icon = Icons.Filled.DateRange,
+            icon = Icons.Rounded.DateRange,
             route = Route.Calculator.DateCalc(),
             keywords = listOf(
                 "days between", "date difference", "working days", "business days", "add days",
                 "subtract days", "notice period", "due date", "countdown", "weeks", "months",
                 "calendar", "deadline",
             ),
-            isNew = true,
         ),
 
         // ---- Convert ----
@@ -295,7 +297,7 @@ object ToolRegistry {
             name = "Unit Converter",
             description = "Length, weight, temperature, area, volume, speed, data and time",
             category = ToolCategory.Convert,
-            icon = Icons.Filled.Straighten,
+            icon = Icons.Rounded.Straighten,
             route = Route.Calculator.UnitConverter(),
             keywords = listOf(
                 "convert", "conversion", "units", "length", "weight", "temperature", "area",

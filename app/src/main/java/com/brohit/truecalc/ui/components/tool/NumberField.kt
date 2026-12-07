@@ -1,31 +1,119 @@
 package com.brohit.truecalc.ui.components.tool
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.error
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.brohit.truecalc.common.NumberInput
 import com.brohit.truecalc.domain.model.TextFieldState
+import com.brohit.truecalc.ui.components.kit.TcIconButton
+import com.brohit.truecalc.ui.theme.Sizes
 import com.brohit.truecalc.ui.theme.Spacing
+import com.brohit.truecalc.ui.theme.TcTheme
+import com.brohit.truecalc.ui.theme.numberLarge
+
+/** Border width of a focused field (unfocused fields use [Sizes.hairline]). */
+private val FocusedBorder: Dp = 1.5.dp
+
+/** Geist Mono input text, a step below [numberLarge]. */
+@Composable
+internal fun fieldNumberStyle(): TextStyle =
+    MaterialTheme.typography.numberLarge.copy(fontSize = 18.sp, lineHeight = 24.sp)
+
+/**
+ * The recessed well every tool field draws: background-coloured, small corners, hairline border
+ * that turns ink (and thicker) when [focused], error colour when [isError]. 48dp min height.
+ */
+@Composable
+internal fun ToolFieldFrame(
+    modifier: Modifier = Modifier,
+    focused: Boolean = false,
+    isError: Boolean = false,
+    enabled: Boolean = true,
+    startPadding: Dp = Spacing.m,
+    endPadding: Dp = Spacing.xs,
+    content: @Composable RowScope.() -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val colors = TcTheme.colors
+    val shape = MaterialTheme.shapes.small
+    val borderColor = when {
+        isError -> scheme.error
+        focused -> scheme.primary
+        else -> colors.hairline
+    }
+    val borderWidth = if (focused || isError) FocusedBorder else Sizes.hairline
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = Sizes.row)
+            .clip(shape)
+            .background(if (enabled) scheme.background else scheme.background.copy(alpha = 0.5f))
+            .border(borderWidth, borderColor, shape)
+            .padding(start = startPadding, end = endPadding),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+        content = content,
+    )
+}
+
+/** Small label above a tool field. */
+@Composable
+internal fun ToolFieldLabel(text: String, isError: Boolean = false) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelMedium,
+        color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = Spacing.xxs),
+    )
+}
+
+/** Helper / error line under a tool field. */
+@Composable
+internal fun ToolFieldHelper(text: String, isError: Boolean = false) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodySmall,
+        color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = Spacing.xxs),
+    )
+}
 
 /**
  * Numeric input bound to a [TextFieldState]; the app's only number field.
@@ -57,7 +145,8 @@ fun NumberField(
     enabled: Boolean = true,
     allowNegative: Boolean = false,
 ) {
-    val prefixColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val scheme = MaterialTheme.colorScheme
+    val prefixColor = scheme.onSurfaceVariant
     val visualTransformation: VisualTransformation = remember(currency, prefixColor) {
         if (currency) IndianGroupingVisualTransformation(prefixColor = prefixColor) else VisualTransformation.None
     }
@@ -68,65 +157,114 @@ fun NumberField(
     val errorText = state.getError()?.takeIf { it.isNotBlank() }
     val helper = errorText ?: supportingText
 
-    TextField(
-        value = state.text,
-        onValueChange = { raw ->
-            val filtered = NumberInput.filter(raw, allowDecimal, signToggle, maxDecimals)
-            if (filtered != null) state.updateText(filtered)
-        },
-        modifier = modifier
-            .fillMaxWidth()
-            .onFocusChanged { focusState ->
-                state.onFocusChange(focusState.isFocused)
-                if (!focusState.isFocused) state.enableShowErrors()
+    val interactionSource = remember { MutableInteractionSource() }
+    val focused by interactionSource.collectIsFocusedAsState()
+    val textColor = if (enabled) scheme.onSurface else scheme.onSurface.copy(alpha = 0.38f)
+    val textStyle = fieldNumberStyle().copy(color = textColor)
+    val affixStyle = MaterialTheme.typography.bodyLarge
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+    ) {
+        ToolFieldLabel(label, isError)
+        BasicTextField(
+            value = state.text,
+            onValueChange = { raw ->
+                val filtered = NumberInput.filter(raw, allowDecimal, signToggle, maxDecimals)
+                if (filtered != null) state.updateText(filtered)
             },
-        enabled = enabled,
-        singleLine = true,
-        textStyle = MaterialTheme.typography.bodyLarge.copy(fontFeatureSettings = "tnum"),
-        label = { Text(label) },
-        leadingIcon = if (signToggle) {
-            {
-                IconButton(
-                    onClick = { state.updateText(NumberInput.toggleSign(state.text)) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .onFocusChanged { focusState ->
+                    state.onFocusChange(focusState.isFocused)
+                    if (!focusState.isFocused) state.enableShowErrors()
+                }
+                .semantics {
+                    contentDescription = label
+                    if (isError) error(errorText ?: "Invalid value")
+                },
+            enabled = enabled,
+            singleLine = true,
+            textStyle = textStyle,
+            cursorBrush = SolidColor(scheme.primary),
+            visualTransformation = visualTransformation,
+            keyboardOptions = KeyboardOptions(
+                keyboardType = if (allowDecimal) KeyboardType.Decimal else KeyboardType.Number,
+                imeAction = imeAction,
+            ),
+            keyboardActions = keyboardActions,
+            interactionSource = interactionSource,
+            decorationBox = { innerTextField ->
+                ToolFieldFrame(
+                    focused = focused,
+                    isError = isError,
                     enabled = enabled,
-                    modifier = Modifier.semantics { contentDescription = "Toggle sign" },
+                    startPadding = if (signToggle) Spacing.xxs else Spacing.m,
+                    endPadding = if (state.text.isNotEmpty() && enabled) Spacing.xxs else Spacing.m,
                 ) {
-                    Text("±", style = MaterialTheme.typography.titleMedium)
+                    if (signToggle) {
+                        SignToggle(
+                            enabled = enabled,
+                            onClick = { state.updateText(NumberInput.toggleSign(state.text)) },
+                        )
+                    }
+                    if (!currency && prefix != null) {
+                        Text(prefix, style = affixStyle, color = scheme.onSurfaceVariant)
+                    }
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(vertical = Spacing.s),
+                        contentAlignment = Alignment.CenterStart,
+                    ) {
+                        if (state.text.isEmpty() && placeholder != null) {
+                            Text(
+                                text = placeholder,
+                                style = textStyle,
+                                color = scheme.onSurfaceVariant.copy(alpha = 0.7f),
+                                maxLines = 1,
+                            )
+                        }
+                        innerTextField()
+                    }
+                    if (suffix != null) {
+                        Text(suffix, style = affixStyle, color = scheme.onSurfaceVariant, maxLines = 1)
+                    }
+                    if (state.text.isNotEmpty() && enabled) {
+                        TcIconButton(
+                            icon = Icons.Rounded.Close,
+                            contentDescription = "Clear $label",
+                            onClick = { state.updateText("") },
+                            tint = scheme.onSurfaceVariant,
+                        )
+                    }
                 }
-            }
-        } else null,
-        placeholder = placeholder?.let { { Text(it) } },
-        prefix = if (!currency && prefix != null) {
-            { Text(prefix) }
-        } else null,
-        suffix = suffix?.let { { Text(it) } },
-        trailingIcon = if (state.text.isNotEmpty() && enabled) {
-            {
-                IconButton(onClick = { state.updateText("") }) {
-                    Icon(Icons.Rounded.Close, contentDescription = "Clear $label")
-                }
-            }
-        } else null,
-        supportingText = helper?.let { { Text(it) } },
-        isError = isError,
-        visualTransformation = visualTransformation,
-        keyboardOptions = KeyboardOptions(
-            keyboardType = if (allowDecimal) KeyboardType.Decimal else KeyboardType.Number,
-            imeAction = imeAction,
-        ),
-        keyboardActions = keyboardActions,
-        shape = MaterialTheme.shapes.medium,
-        colors = TextFieldDefaults.colors(
-            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-            disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-            errorContainerColor = MaterialTheme.colorScheme.errorContainer,
-            focusedIndicatorColor = Color.Transparent,
-            unfocusedIndicatorColor = Color.Transparent,
-            disabledIndicatorColor = Color.Transparent,
-            errorIndicatorColor = Color.Transparent,
-        ),
-    )
+            },
+        )
+        if (helper != null) {
+            ToolFieldHelper(helper, isError = isError && errorText != null)
+        }
+    }
+}
+
+@Composable
+private fun SignToggle(enabled: Boolean, onClick: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    Box(
+        modifier = Modifier
+            .size(40.dp)
+            .clip(MaterialTheme.shapes.small)
+            .clickable(enabled = enabled, role = Role.Button, onClickLabel = "Toggle sign", onClick = onClick)
+            .semantics { contentDescription = "Toggle sign" },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = "±",
+            style = MaterialTheme.typography.titleMedium,
+            color = if (enabled) scheme.onSurface else scheme.onSurface.copy(alpha = 0.38f),
+        )
+    }
 }
 
 /** Decimal places allowed in [NumberField]'s currency mode (paise). */

@@ -1,11 +1,13 @@
 package com.brohit.truecalc.ui.screens.health.bmi
 
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.ImeAction
@@ -13,6 +15,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.brohit.truecalc.domain.calc.BmiCalc
 import com.brohit.truecalc.domain.calc.BmiCategory
+import com.brohit.truecalc.ui.components.chart.GaugeBand
+import com.brohit.truecalc.ui.components.chart.ScaleGauge
+import com.brohit.truecalc.ui.components.kit.TcDot
 import com.brohit.truecalc.ui.components.tool.BreakdownRow
 import com.brohit.truecalc.ui.components.tool.BreakdownSection
 import com.brohit.truecalc.ui.components.tool.InputSection
@@ -24,8 +29,8 @@ import com.brohit.truecalc.ui.components.tool.ToolPreviews
 import com.brohit.truecalc.ui.components.tool.ToolScreen
 import com.brohit.truecalc.ui.navigation.AppNavigator
 import com.brohit.truecalc.ui.navigation.Route
-import com.brohit.truecalc.ui.theme.LocalExtendedColors
 import com.brohit.truecalc.ui.theme.Spacing
+import com.brohit.truecalc.ui.theme.TcTheme
 import com.brohit.truecalc.ui.tools.ToolRegistry
 
 @Composable
@@ -68,13 +73,24 @@ fun BmiCalculatorContent(
             "Healthy range ${BmiCalc.HEALTHY_MIN} – ${BmiCalc.HEALTHY_MAX}"
         } else null,
         emptyText = "Enter weight and height to see your BMI",
-        supporting = state.bmiCategory?.let { category -> { BmiCategoryChip(category) } },
+        supporting = state.bmiCategory?.let { category -> { BmiCategoryLabel(category) } },
     )
 
-    if (hasResult && state.healthyWeightRange != null) {
+    val bmi = state.bmiValue.toDoubleOrNull()
+    if (hasResult && bmi != null) {
         BreakdownSection(
             title = "For your height",
-            rows = listOf(BreakdownRow("Healthy weight", state.healthyWeightRange)),
+            rows = listOfNotNull(
+                state.healthyWeightRange?.let { BreakdownRow("Healthy weight", it) },
+            ),
+            chart = {
+                ScaleGauge(
+                    bands = bmiBands(),
+                    value = bmi.coerceIn(BMI_SCALE_MIN, BMI_SCALE_MAX),
+                    valueLabel = state.bmiValue,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
         )
     }
 
@@ -85,27 +101,43 @@ fun BmiCalculatorContent(
     )
 }
 
-/** Category label on a tinted pill; colours come from the scheme (no hex). */
+/** Display range of the BMI scale. */
+private const val BMI_SCALE_MIN = 12.0
+private const val BMI_SCALE_MAX = 40.0
+
+/** Upper bound of the overweight band; matches [BmiCalc.categoryOf]. */
+private const val OVERWEIGHT_MAX = 29.9
+
+/** Chart colour for a category, shared by the gauge bands and the label dot. */
 @Composable
-private fun BmiCategoryChip(category: BmiCategory) {
-    val scheme = MaterialTheme.colorScheme
-    val extended = LocalExtendedColors.current
-    val (container: Color, content: Color) = when (category) {
-        BmiCategory.Underweight -> scheme.secondaryContainer to scheme.onSecondaryContainer
-        BmiCategory.Normal -> scheme.tertiaryContainer to scheme.onTertiaryContainer
-        BmiCategory.Overweight -> extended.accentContainer to extended.onAccentContainer
-        BmiCategory.Obesity -> scheme.errorContainer to scheme.onErrorContainer
+private fun categoryColor(category: BmiCategory): Color {
+    val colors = TcTheme.colors
+    return when (category) {
+        BmiCategory.Underweight -> colors.chartSlate
+        BmiCategory.Normal -> colors.chartSage
+        BmiCategory.Overweight -> colors.chartSignal
+        BmiCategory.Obesity -> colors.chartClay
     }
-    Surface(
-        shape = MaterialTheme.shapes.small,
-        color = container,
-        contentColor = content,
+}
+
+/** The four WHO bands, with the same thresholds as [BmiCalc.categoryOf]. */
+@Composable
+private fun bmiBands(): List<GaugeBand> = listOf(
+    GaugeBand("Underweight", BMI_SCALE_MIN, BmiCalc.HEALTHY_MIN, categoryColor(BmiCategory.Underweight)),
+    GaugeBand("Healthy", BmiCalc.HEALTHY_MIN, BmiCalc.HEALTHY_MAX, categoryColor(BmiCategory.Normal)),
+    GaugeBand("Overweight", BmiCalc.HEALTHY_MAX, OVERWEIGHT_MAX, categoryColor(BmiCategory.Overweight)),
+    GaugeBand("Obese", OVERWEIGHT_MAX, BMI_SCALE_MAX, categoryColor(BmiCategory.Obesity)),
+)
+
+/** Calm category label: a colour dot matching the gauge band, then the name. */
+@Composable
+private fun BmiCategoryLabel(category: BmiCategory) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.s),
     ) {
-        Text(
-            text = category.label,
-            style = MaterialTheme.typography.labelLarge,
-            modifier = Modifier.padding(horizontal = Spacing.m, vertical = Spacing.xs),
-        )
+        TcDot(color = categoryColor(category))
+        Text(text = category.label, style = MaterialTheme.typography.labelLarge)
     }
 }
 

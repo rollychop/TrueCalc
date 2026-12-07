@@ -1,48 +1,70 @@
 package com.brohit.truecalc.ui.components
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.StarBorder
-import androidx.compose.material3.Badge
+import androidx.compose.material.icons.outlined.PushPin
+import androidx.compose.material.icons.rounded.PushPin
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.brohit.truecalc.ui.components.kit.TcDot
+import com.brohit.truecalc.ui.components.kit.TcIconButton
+import com.brohit.truecalc.ui.components.kit.TcPanel
 import com.brohit.truecalc.ui.components.tool.ToolPreviewSurface
 import com.brohit.truecalc.ui.components.tool.ToolPreviews
+import com.brohit.truecalc.ui.theme.Sizes
 import com.brohit.truecalc.ui.theme.Spacing
+import com.brohit.truecalc.ui.theme.TcTheme
 import com.brohit.truecalc.ui.tools.ToolRegistry
 import com.brohit.truecalc.ui.tools.ToolSpec
 import com.brohit.truecalc.ui.tools.categoryColors
 
-private val TileIconSize = 40.dp
-private val ChipIconSize = 28.dp
+private val DefaultIconSize = 40.dp
+private val KeyMinHeight = 84.dp
+private val ChipGlyphSize = 24.dp
+private val ChipMinHeight = 40.dp
 private val ChipMaxWidth = 200.dp
+private val NewDotSize = 6.dp
 
 /**
- * Compact grid tile for a tool: category-tinted icon, name, a "New" badge when
- * [ToolSpec.isNew], and a star that pins or unpins the tool.
+ * A tool "key" for the Home grid: glyph tile in the category tint and the name underneath,
+ * centred. No card and no star: tap opens the tool, long-press (with a haptic tick) opens a
+ * small Pin / Unpin menu. A tiny signal dot marks [ToolSpec.isNew].
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun CompactToolCard(
     tool: ToolSpec,
@@ -51,72 +73,102 @@ fun CompactToolCard(
     onTogglePin: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
-        onClick = onClick,
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-    ) {
+    var menuOpen by remember { mutableStateOf(false) }
+    Box(modifier = modifier) {
         Column(
-            modifier = Modifier.padding(start = Spacing.m, bottom = Spacing.m, end = Spacing.xs, top = Spacing.xs),
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = KeyMinHeight)
+                .clip(MaterialTheme.shapes.small)
+                .combinedClickable(
+                    role = Role.Button,
+                    onClickLabel = "Open",
+                    onLongClickLabel = if (isPinned) "Unpin" else "Pin",
+                    // combinedClickable already performs the long-press haptic tick.
+                    onLongClick = { menuOpen = true },
+                    onClick = onClick,
+                )
+                .padding(horizontal = Spacing.xs, vertical = Spacing.s),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(Spacing.s),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                ToolIcon(tool = tool, modifier = Modifier.padding(top = Spacing.s))
-                Spacer(Modifier.weight(1f))
-                if (tool.isNew) NewBadge()
-                PinIconButton(isPinned = isPinned, toolName = tool.name, onClick = onTogglePin)
+            Box {
+                ToolIcon(tool = tool, size = Sizes.glyph, shape = MaterialTheme.shapes.small)
+                if (tool.isNew) {
+                    TcDot(
+                        color = TcTheme.colors.signal,
+                        size = NewDotSize,
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .offset(x = Spacing.xxs, y = -Spacing.xxs),
+                    )
+                }
             }
-            Spacer(Modifier.size(Spacing.s))
             Text(
                 text = tool.name,
-                modifier = Modifier.padding(end = Spacing.s),
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurface,
-                minLines = 2,
+                textAlign = TextAlign.Center,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
+            )
+        }
+        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            DropdownMenuItem(
+                text = { Text(if (isPinned) "Unpin" else "Pin") },
+                leadingIcon = {
+                    Icon(
+                        imageVector = if (isPinned) Icons.Outlined.PushPin else Icons.Rounded.PushPin,
+                        contentDescription = null,
+                    )
+                },
+                onClick = {
+                    menuOpen = false
+                    onTogglePin()
+                },
             )
         }
     }
 }
 
-/** Small pill for horizontal rows (Pinned, Recent): icon and name. */
+/** Small pill for horizontal rows (Pinned, Recent): glyph and name on a hairline panel. */
 @Composable
 fun ToolChip(
     tool: ToolSpec,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
-        onClick = onClick,
-        modifier = modifier.widthIn(max = ChipMaxWidth),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+    val shape = MaterialTheme.shapes.small
+    Row(
+        modifier = modifier
+            .widthIn(max = ChipMaxWidth)
+            .heightIn(min = ChipMinHeight)
+            .clip(shape)
+            .background(TcTheme.colors.panel)
+            .border(Sizes.hairline, TcTheme.colors.hairline, shape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(start = Spacing.xs, end = Spacing.m, top = Spacing.xs, bottom = Spacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            modifier = Modifier.padding(start = Spacing.s, end = Spacing.m, top = Spacing.s, bottom = Spacing.s),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            ToolIcon(tool = tool, size = ChipIconSize, shape = MaterialTheme.shapes.small)
-            Spacer(Modifier.width(Spacing.s))
-            Text(
-                text = tool.name,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+        ToolIcon(tool = tool, size = ChipGlyphSize, shape = MaterialTheme.shapes.extraSmall)
+        Spacer(Modifier.width(Spacing.s))
+        Text(
+            text = tool.name,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
-/** A tool's icon on its category's container colour (the only place category colour is used). */
+/** A tool's glyph on its category's muted tint (the only place category colour is used). */
 @Composable
 fun ToolIcon(
     tool: ToolSpec,
     modifier: Modifier = Modifier,
-    size: Dp = TileIconSize,
-    shape: Shape = MaterialTheme.shapes.medium,
+    size: Dp = DefaultIconSize,
+    shape: Shape = MaterialTheme.shapes.small,
 ) {
     val (container, content) = categoryColors(tool.category)
     Box(
@@ -135,7 +187,7 @@ fun ToolIcon(
     }
 }
 
-/** Star toggle used wherever a tool can be pinned. */
+/** Pin toggle used wherever a tool can be pinned (filled pin = pinned). */
 @Composable
 fun PinIconButton(
     isPinned: Boolean,
@@ -143,24 +195,14 @@ fun PinIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    IconButton(onClick = onClick, modifier = modifier) {
-        Icon(
-            imageVector = if (isPinned) Icons.Rounded.Star else Icons.Rounded.StarBorder,
-            contentDescription = if (isPinned) "Unpin $toolName" else "Pin $toolName",
-            tint = if (isPinned) MaterialTheme.colorScheme.primary
-            else MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
-@Composable
-private fun NewBadge() {
-    Badge(
-        containerColor = MaterialTheme.colorScheme.tertiary,
-        contentColor = MaterialTheme.colorScheme.onTertiary,
-    ) {
-        Text("New")
-    }
+    TcIconButton(
+        icon = if (isPinned) Icons.Rounded.PushPin else Icons.Outlined.PushPin,
+        contentDescription = if (isPinned) "Unpin $toolName" else "Pin $toolName",
+        onClick = onClick,
+        modifier = modifier,
+        tint = if (isPinned) MaterialTheme.colorScheme.onSurface
+        else MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 @ToolPreviews
@@ -168,21 +210,18 @@ private fun NewBadge() {
 private fun CompactToolCardPreview() {
     ToolPreviewSurface {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
-                CompactToolCard(
-                    tool = ToolRegistry.all[0].copy(isNew = true),
-                    isPinned = true,
-                    onClick = {},
-                    onTogglePin = {},
-                    modifier = Modifier.weight(1f),
-                )
-                CompactToolCard(
-                    tool = ToolRegistry.all[5],
-                    isPinned = false,
-                    onClick = {},
-                    onTogglePin = {},
-                    modifier = Modifier.weight(1f),
-                )
+            TcPanel(contentPadding = PaddingValues(Spacing.xs)) {
+                Row {
+                    ToolRegistry.all.take(4).forEach { tool ->
+                        CompactToolCard(
+                            tool = tool,
+                            isPinned = false,
+                            onClick = {},
+                            onTogglePin = {},
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                 ToolChip(tool = ToolRegistry.all[1], onClick = {})

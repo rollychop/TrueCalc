@@ -4,14 +4,23 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.widget.Toast
+import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -23,43 +32,46 @@ import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import com.brohit.truecalc.domain.model.TextFieldState
-import com.brohit.truecalc.ui.components.BackIconButton
+import com.brohit.truecalc.ui.components.kit.TcIconButton
+import com.brohit.truecalc.ui.components.kit.TcTopBar
+import com.brohit.truecalc.ui.theme.Sizes
 import com.brohit.truecalc.ui.theme.Spacing
+import com.brohit.truecalc.ui.theme.TcTheme
 import com.brohit.truecalc.ui.theme.TrueCalcTheme
 
+/** Content padding shared by [ToolScaffold] and [ToolPreviewColumn]. */
+internal val ToolContentPadding = PaddingValues(
+    start = Spacing.l,
+    end = Spacing.l,
+    top = Spacing.xs,
+    bottom = Spacing.xl,
+)
+
 /**
- * Standard frame for every tool screen: a collapsing [LargeTopAppBar] with back, favourite,
- * history and an overflow menu (Share, Reset), and a scrolling, keyboard-aware content column
- * with [Spacing.l] padding and spacing.
+ * Standard frame for every tool screen: a compact [TcTopBar] with back, favourite, history and
+ * an overflow menu (Share, Reset), over a scrolling, keyboard-aware content column with
+ * [Spacing.l] side padding and [Spacing.m] between sections.
  *
  * Actions are shown only when their callback (or [shareText]) is provided. Most screens should
  * use [ToolScreen], which wires favourite and history for a registered tool.
  *
  * @param shareText text to share; when null the Share item is disabled (e.g. no result yet).
- * @param scrollable true (default) for the collapsing large bar over a scrolling column. False for
- *   fixed layouts that fill the screen (e.g. a keypad): a small pinned top bar and a non-scrolling
- *   column that gets the full remaining height, so children can use `Modifier.weight`.
+ * @param scrollable true (default) for a scrolling column. False for fixed layouts that fill the
+ *   screen (e.g. a keypad): a non-scrolling column that gets the full remaining height, so
+ *   children can use `Modifier.weight`.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ToolScaffold(
     title: String,
@@ -74,75 +86,64 @@ fun ToolScaffold(
     scrollable: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val scrollBehavior = if (scrollable) {
-        TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    } else {
-        TopAppBarDefaults.pinnedScrollBehavior()
-    }
     val context = LocalContext.current
+    val scheme = MaterialTheme.colorScheme
 
-    val actions: @Composable RowScope.() -> Unit = {
-        if (onToggleFavorite != null) {
-            IconButton(onClick = onToggleFavorite) {
-                Icon(
-                    imageVector = if (isFavorite) Icons.Rounded.Star else Icons.Rounded.StarBorder,
-                    contentDescription = if (isFavorite) "Remove from favourites" else "Add to favourites",
-                    tint = if (isFavorite) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        if (onHistory != null) {
-            IconButton(onClick = onHistory) {
-                Icon(Icons.Rounded.History, contentDescription = "History")
-            }
-        }
-        if (showShare || onReset != null) {
-            ToolOverflowMenu(
-                onShare = if (showShare && shareText != null) {
-                    { shareResult(context, title, shareText) }
-                } else null,
-                showShare = showShare,
-                onReset = onReset,
-            )
-        }
-    }
-
-    Scaffold(
-        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = MaterialTheme.colorScheme.surface,
-        topBar = {
-            if (scrollable) {
-                LargeTopAppBar(
-                    title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                    navigationIcon = { BackIconButton(onClick = onBack) },
-                    actions = actions,
-                    scrollBehavior = scrollBehavior,
-                )
-            } else {
-                TopAppBar(
-                    title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                    navigationIcon = { BackIconButton(onClick = onBack) },
-                    actions = actions,
-                    scrollBehavior = scrollBehavior,
-                )
-            }
-        },
-    ) { innerPadding ->
-        val base = Modifier
+    Column(
+        modifier = modifier
             .fillMaxSize()
-            .padding(innerPadding)
-            .consumeWindowInsets(innerPadding)
+            .background(scheme.background)
+            .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)),
+    ) {
+        TcTopBar(
+            title = title,
+            onBack = onBack,
+            actions = {
+                if (onToggleFavorite != null) {
+                    TcIconButton(
+                        icon = if (isFavorite) Icons.Rounded.Star else Icons.Rounded.StarBorder,
+                        contentDescription = if (isFavorite) "Remove from favourites" else "Add to favourites",
+                        onClick = onToggleFavorite,
+                        tint = if (isFavorite) scheme.primary else scheme.onSurfaceVariant,
+                    )
+                }
+                if (onHistory != null) {
+                    TcIconButton(
+                        icon = Icons.Rounded.History,
+                        contentDescription = "History",
+                        onClick = onHistory,
+                        tint = scheme.onSurfaceVariant,
+                    )
+                }
+                if (showShare || onReset != null) {
+                    ToolOverflowMenu(
+                        onShare = if (showShare && shareText != null) {
+                            { shareResult(context, title, shareText) }
+                        } else null,
+                        showShare = showShare,
+                        onReset = onReset,
+                    )
+                }
+            },
+        )
+
         Column(
             modifier = if (scrollable) {
-                base
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
                     .imePadding()
                     .verticalScroll(rememberScrollState())
-                    .padding(Spacing.l)
+                    .navigationBarsPadding()
+                    .padding(ToolContentPadding)
             } else {
-                base.padding(Spacing.l)
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(ToolContentPadding)
             },
-            verticalArrangement = Arrangement.spacedBy(Spacing.l),
+            verticalArrangement = Arrangement.spacedBy(Spacing.m),
             content = content,
         )
     }
@@ -155,30 +156,49 @@ private fun ToolOverflowMenu(
     onReset: (() -> Unit)?,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    IconButton(onClick = { expanded = true }) {
-        Icon(Icons.Rounded.MoreVert, contentDescription = "More actions")
-    }
-    DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-        if (showShare) {
-            DropdownMenuItem(
-                text = { Text("Share result") },
-                leadingIcon = { Icon(Icons.Rounded.Share, contentDescription = null) },
-                enabled = onShare != null,
-                onClick = {
-                    expanded = false
-                    onShare?.invoke()
-                },
-            )
-        }
-        if (onReset != null) {
-            DropdownMenuItem(
-                text = { Text("Reset") },
-                leadingIcon = { Icon(Icons.Rounded.RestartAlt, contentDescription = null) },
-                onClick = {
-                    expanded = false
-                    onReset()
-                },
-            )
+    val scheme = MaterialTheme.colorScheme
+    val colors = TcTheme.colors
+    Box {
+        TcIconButton(
+            icon = Icons.Rounded.MoreVert,
+            contentDescription = "More actions",
+            onClick = { expanded = true },
+            tint = scheme.onSurfaceVariant,
+        )
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            shape = MaterialTheme.shapes.medium,
+            containerColor = colors.panel,
+            tonalElevation = 0.dp,
+            shadowElevation = 0.dp,
+            border = BorderStroke(Sizes.hairline, colors.hairline),
+        ) {
+            if (showShare) {
+                DropdownMenuItem(
+                    text = { Text("Share result", style = MaterialTheme.typography.bodyLarge) },
+                    leadingIcon = {
+                        Icon(Icons.Rounded.Share, contentDescription = null, tint = scheme.onSurfaceVariant)
+                    },
+                    enabled = onShare != null,
+                    onClick = {
+                        expanded = false
+                        onShare?.invoke()
+                    },
+                )
+            }
+            if (onReset != null) {
+                DropdownMenuItem(
+                    text = { Text("Reset", style = MaterialTheme.typography.bodyLarge) },
+                    leadingIcon = {
+                        Icon(Icons.Rounded.RestartAlt, contentDescription = null, tint = scheme.onSurfaceVariant)
+                    },
+                    onClick = {
+                        expanded = false
+                        onReset()
+                    },
+                )
+            }
         }
     }
 }
@@ -202,7 +222,7 @@ internal fun shareResult(context: Context, subject: String, text: String) {
 private fun ToolScaffoldPreview() {
     TrueCalcTheme {
         ToolScaffold(
-            title = "EMI Calculator",
+            title = "EMI calculator",
             onBack = {},
             isFavorite = true,
             onToggleFavorite = {},

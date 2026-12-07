@@ -1,9 +1,14 @@
 package com.brohit.truecalc.ui.screens.everyday.age
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.brohit.truecalc.domain.calc.CalcFormat
+import com.brohit.truecalc.ui.components.chart.ChartSlice
+import com.brohit.truecalc.ui.components.chart.StackedBar
 import com.brohit.truecalc.ui.components.tool.BreakdownRow
 import com.brohit.truecalc.ui.components.tool.BreakdownSection
 import com.brohit.truecalc.ui.components.tool.DateField
@@ -15,6 +20,7 @@ import com.brohit.truecalc.ui.components.tool.ToolPreviews
 import com.brohit.truecalc.ui.components.tool.ToolScreen
 import com.brohit.truecalc.ui.navigation.AppNavigator
 import com.brohit.truecalc.ui.navigation.Route
+import com.brohit.truecalc.ui.theme.TcTheme
 import com.brohit.truecalc.ui.tools.ToolRegistry
 import java.time.LocalDate
 
@@ -62,7 +68,25 @@ fun AgeCalculatorContent(
 
     if (state.headline != null) {
         BreakdownSection(rows = state.details, title = "Details")
-        BreakdownSection(rows = state.nextBirthday, title = "Next birthday")
+        val since = state.daysSinceBirthday
+        val toGo = state.daysToBirthday
+        val colors = TcTheme.colors
+        BreakdownSection(
+            rows = state.nextBirthday,
+            title = "Next birthday",
+            chart = if (since + toGo > 0) {
+                {
+                    StackedBar(
+                        slices = listOf(
+                            ChartSlice("Since last birthday", since.toDouble(), colors.chartInk),
+                            ChartSlice("To go", toGo.toDouble(), colors.chartSage),
+                        ),
+                        valueFormatter = { CalcFormat.number(it, maxDecimals = 0) + " days" },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            } else null,
+        )
     }
 
     ToolInfo(
@@ -95,6 +119,8 @@ private fun AgeCalculatorContentPreview() {
                     BreakdownRow("Date", "Sat, 15 May 2027"),
                     BreakdownRow("Days to go", "212 days"),
                 ),
+                daysSinceBirthday = 153,
+                daysToBirthday = 212,
             ),
         )
     }

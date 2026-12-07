@@ -31,7 +31,7 @@ class SettingsRepository @Inject constructor(
     }
 
     val isDynamicColorEnabled: Flow<Boolean> = dataStore.data.map { preferences ->
-        preferences[PreferencesKeys.DYNAMIC_COLOR] ?: true
+        preferences[PreferencesKeys.DYNAMIC_COLOR] ?: false
     }
 
     suspend fun setThemeMode(mode: ThemeMode) {
