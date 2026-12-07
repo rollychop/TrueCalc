@@ -68,6 +68,10 @@ import com.brohit.truecalc.ui.navigation.AppNavigator
 import com.brohit.truecalc.ui.navigation.Route
 import com.brohit.truecalc.ui.navigation.withRestorationJson
 import com.brohit.truecalc.ui.screens.favorites.FavoritesViewModel
+import com.brohit.truecalc.domain.calc.QuickAnswer
+import com.brohit.truecalc.ui.navigation.toRoute
+import com.brohit.truecalc.ui.theme.numberLarge
+import com.brohit.truecalc.ui.theme.forValue
 import com.brohit.truecalc.ui.theme.Sizes
 import com.brohit.truecalc.ui.theme.Spacing
 import com.brohit.truecalc.ui.theme.TcTheme
@@ -94,8 +98,15 @@ fun SearchScreen(
     val filteredHistory by viewModel.filteredHistory.collectAsStateWithLifecycle()
     val recentQueries by viewModel.recentQueries.collectAsStateWithLifecycle()
     val suggestedTools by viewModel.suggestedTools.collectAsStateWithLifecycle()
+    val quickAnswer by viewModel.quickAnswer.collectAsStateWithLifecycle()
 
     SearchScreenContent(
+        quickAnswer = quickAnswer,
+        onQuickAnswerClick = { answer ->
+            viewModel.addRecentQuery(query.text)
+            val route = com.brohit.truecalc.core.ToolLink.Target(answer.toolId, answer.inputs).toRoute()
+            if (route != null) navigator.navigate(route)
+        },
         query = query,
         filteredTools = filteredTools,
         filteredHistory = filteredHistory,
@@ -144,7 +155,9 @@ fun SearchScreenContent(
     onRecentSearchDelete: (String) -> Unit,
     onClearRecent: () -> Unit,
     onToolClick: (ToolSpec) -> Unit,
-    onHistoryClick: (CalculationHistory) -> Unit
+    onHistoryClick: (CalculationHistory) -> Unit,
+    quickAnswer: QuickAnswer? = null,
+    onQuickAnswerClick: (QuickAnswer) -> Unit = {},
 ) {
     Column(
         modifier = Modifier
@@ -194,6 +207,15 @@ fun SearchScreenContent(
                 }
                 toolSection("Suggested tools", "suggested", suggestedTools, onToolClick)
             } else {
+                if (quickAnswer != null) {
+                    item(key = "quick_answer") {
+                        QuickAnswerCard(
+                            answer = quickAnswer,
+                            onClick = { onQuickAnswerClick(quickAnswer) },
+                            modifier = Modifier.padding(top = Spacing.s),
+                        )
+                    }
+                }
                 toolSection("Tools", "tools", filteredTools, onToolClick)
 
                 if (filteredHistory.isNotEmpty()) {
@@ -208,7 +230,7 @@ fun SearchScreenContent(
                     }
                 }
 
-                if (filteredTools.isEmpty() && filteredHistory.isEmpty()) {
+                if (quickAnswer == null && filteredTools.isEmpty() && filteredHistory.isEmpty()) {
                     item(key = "no_results") {
                         Box(
                             Modifier
@@ -227,6 +249,49 @@ fun SearchScreenContent(
                 }
             }
         }
+    }
+}
+
+/** A compact readout with the instant answer; tapping opens the tool with the inputs filled in. */
+@Composable
+private fun QuickAnswerCard(answer: QuickAnswer, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = TcTheme.colors
+    val toolName = ToolRegistry.byId(answer.toolId)?.name.orEmpty()
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large)
+            .background(colors.readout)
+            .clickable(onClickLabel = "Open in $toolName", onClick = onClick)
+            .padding(horizontal = Spacing.xl, vertical = Spacing.l),
+    ) {
+        Box(
+            Modifier
+                .size(width = 20.dp, height = 3.dp)
+                .clip(MaterialTheme.shapes.extraSmall)
+                .background(colors.signal)
+        )
+        Text(
+            text = answer.question,
+            style = MaterialTheme.typography.bodyMedium,
+            color = colors.onReadoutMuted,
+            modifier = Modifier.padding(top = Spacing.m),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = answer.answer,
+            style = MaterialTheme.typography.numberLarge.forValue(answer.answer),
+            color = colors.onReadout,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = "Open in $toolName",
+            style = MaterialTheme.typography.labelLarge,
+            color = colors.signal,
+            modifier = Modifier.padding(top = Spacing.s),
+        )
     }
 }
 

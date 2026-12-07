@@ -47,3 +47,21 @@ Branch `ui-redesign`, PR #4 (rollychop/TrueCalc). Built, unit tests pass, every 
   - adb: `$LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe`.
   - Install with `./gradlew :app:installPlayDebug`.
   - Package `com.brohit.truecalc`.
+
+## Deep links, sharing, shortcuts, search (branch `deeplinks`)
+- **Links:** `https://truecalc.klabs.in/t/<toolId>?<restoration keys>&v=1`.
+  - `core/ToolLink.kt` builds and parses them (unit tested). `ui/navigation/ToolLinkRouting.kt` maps a link to a route, using `withRestorationJson`.
+  - Links carry inputs only; the app recomputes the result.
+- **Opening links:** App Links are verified (`autoVerify`). `MainActivity` handles VIEW intents in `onCreate` and `onNewIntent` (`singleTop`) and passes the route through `ExternalRoutes` to the nav host.
+- **Share:** `HistoryManager.latestInputs(route)` remembers each tool's last inputs. `ToolScreen` builds the link when Share is tapped.
+  - Menu: Share as text (text + link), Share as image, Add to home screen.
+  - The image comes from `ShareImage.kt`: a capture of the content column (GraphicsLayer) with a header and a link footer, shared through the FileProvider (`res/xml/file_paths.xml`).
+- **Shortcuts:** `ui/tools/ToolShortcuts.kt`.
+  - Four default dynamic shortcuts on first launch.
+  - `ReportToolUsed` pushes each opened tool to the front.
+  - "Add to home screen" pins a tool.
+  - Icons are each tool's icon drawn as an adaptive bitmap. All shortcuts use the same link format.
+- **Search:**
+  - `domain/calc/QuickAnswers.kt` handles "18% of 2500", "2500 + 18% gst", "5 km to mi" and "12*7+3". Each answer card opens its tool with the inputs filled in.
+  - `TextSearch` tolerates typos: 1 edit for words up to 6 letters, 2 for longer ones.
+- **Server:** `web/` (see `web/README.md`) is the nginx site on `oci-server`. Before the Play release, add the Play App Signing SHA-256 to `assetlinks.json`.

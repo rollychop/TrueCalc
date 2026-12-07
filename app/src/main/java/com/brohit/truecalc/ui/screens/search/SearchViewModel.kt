@@ -33,6 +33,10 @@ class SearchViewModel @Inject constructor(
     private val _filteredTools = MutableStateFlow<List<ToolSpec>>(emptyList())
     val filteredTools = _filteredTools.asStateFlow()
 
+    /** An instant answer for queries like "18% of 2500" or "5 km to mi". */
+    private val _quickAnswer = MutableStateFlow<com.brohit.truecalc.domain.calc.QuickAnswer?>(null)
+    val quickAnswer = _quickAnswer.asStateFlow()
+
     private val _filteredHistory = MutableStateFlow<List<CalculationHistory>>(emptyList())
     val filteredHistory = _filteredHistory.asStateFlow()
 
@@ -62,10 +66,12 @@ class SearchViewModel @Inject constructor(
         if (text.isBlank()) {
             _filteredTools.value = emptyList()
             _filteredHistory.value = emptyList()
+            _quickAnswer.value = null
             return
         }
         // Tool search is in-memory: update immediately, no debounce or loading state.
         _filteredTools.value = ToolRegistry.search(text)
+        _quickAnswer.value = com.brohit.truecalc.domain.calc.QuickAnswers.answer(text)
         searchJob = viewModelScope.launch {
             repository.searchCalculationHistory(text).collect { history ->
                 _filteredHistory.value = history

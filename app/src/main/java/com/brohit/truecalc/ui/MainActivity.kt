@@ -1,8 +1,12 @@
 package com.brohit.truecalc.ui
 
 import android.app.Activity
+import android.content.Intent
 import android.content.IntentSender
 import android.os.Bundle
+import com.brohit.truecalc.ui.navigation.toRoute
+import com.brohit.truecalc.ui.navigation.ExternalRoutes
+import com.brohit.truecalc.core.ToolLink
 import android.util.Log
 import android.view.View
 import android.widget.Toast
@@ -71,11 +75,25 @@ class MainActivity : ComponentActivity() {
 
         appUpdateManager = AppUpdateManagerFactory.create(this)
         appUpdateManager.registerListener(appUpdateListener)
+        if (savedInstanceState == null) handleViewIntent(intent)
         setContent {
             MainAppScreen()
         }
         checkForAppUpdate()
         // No notification prompt at launch: users allow notifications from Settings.
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleViewIntent(intent)
+    }
+
+    /** Opens a shared tool link (https://truecalc.klabs.in/t/...) on its tool with the inputs filled. */
+    private fun handleViewIntent(intent: Intent?) {
+        if (intent?.action != Intent.ACTION_VIEW) return
+        val link = intent.dataString ?: return
+        val route = ToolLink.parse(link)?.toRoute() ?: return
+        ExternalRoutes.open(route)
     }
 
     override fun onResume() {

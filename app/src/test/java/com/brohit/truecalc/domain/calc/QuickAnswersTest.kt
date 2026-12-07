@@ -1,0 +1,64 @@
+package com.brohit.truecalc.domain.calc
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class QuickAnswersTest {
+
+    @Test
+    fun percentOf() {
+        val a = QuickAnswers.answer("18% of 2,500")!!
+        assertEquals("percentage", a.toolId)
+        assertEquals("450", a.answer)
+        assertEquals(mapOf("mode" to "percent_of", "first" to "18", "second" to "2500"), a.inputs)
+    }
+
+    @Test
+    fun gstAddAndRemove() {
+        val add = QuickAnswers.answer("2500 + 18% GST")!!
+        assertEquals("gst", add.toolId)
+        assertEquals("₹2,950", add.answer)
+        assertEquals("add", add.inputs["mode"])
+
+        val on = QuickAnswers.answer("18% gst on 2500")!!
+        assertEquals("₹2,950", on.answer)
+
+        val remove = QuickAnswers.answer("2950 incl 18% gst")!!
+        assertEquals("remove", remove.inputs["mode"])
+        assertEquals("₹2,500 before GST", remove.answer)
+    }
+
+    @Test
+    fun unitConversion() {
+        val km = QuickAnswers.answer("5 km to mi")!!
+        assertEquals("unit_converter", km.toolId)
+        assertEquals(mapOf("category" to "length", "from" to "km", "to" to "mi", "value" to "5"), km.inputs)
+        assertEquals("3.1068560 mi".substring(0, 4), km.answer.substring(0, 4))
+
+        val temp = QuickAnswers.answer("100 F in celsius")!!
+        assertEquals("temperature", temp.inputs["category"])
+        assertEquals("37.777778 °C", temp.answer)
+
+        assertEquals("lb", QuickAnswers.answer("70 kg in lbs")!!.inputs["to"])
+        assertEquals("GB", QuickAnswers.answer("2 gb to mb")!!.inputs["from"])
+    }
+
+    @Test
+    fun arithmetic() {
+        val a = QuickAnswers.answer("12*7+3")!!
+        assertEquals("calculator", a.toolId)
+        assertEquals("87", a.answer)
+        assertEquals("12×7+3", a.inputs["expression"])
+        assertEquals("3", QuickAnswers.answer("(4+5)/3")!!.answer)
+    }
+
+    @Test
+    fun plainWordsAndNumbersHaveNoAnswer() {
+        assertNull(QuickAnswers.answer("loan"))
+        assertNull(QuickAnswers.answer("2500"))
+        assertNull(QuickAnswers.answer("5 apples to oranges"))
+        assertNull(QuickAnswers.answer("5 km to kg"))
+        assertNull(QuickAnswers.answer(""))
+    }
+}

@@ -61,4 +61,21 @@ class TextSearchTest {
     fun wholeWordInName_beatsExactKeyword() {
         assertEquals(listOf("Ideal Weight Calculator", "BMI Calculator"), search("weight"))
     }
+
+    @Test
+    fun typos_stillMatch_butRankBelowRealMatches() {
+        assertTrue(TextSearch.score("intrest", "Compound Interest", emptyList(), "") > 0)
+        assertTrue(TextSearch.score("calculater", "Calculator", emptyList(), "") > 0)
+        assertTrue(TextSearch.score("morgage", "EMI Calculator", listOf("mortgage"), "") > 0)
+        assertTrue(
+            TextSearch.score("intrest", "Compound Interest", emptyList(), "") <
+                TextSearch.score("interest", "Compound Interest", emptyList(), "")
+        )
+    }
+
+    @Test
+    fun shortOrDistantTokens_dontMatchFuzzily() {
+        assertEquals(0, TextSearch.score("emo", "EMI Calculator", emptyList(), ""))
+        assertEquals(0, TextSearch.score("zzzzzz", "Calculator", emptyList(), ""))
+    }
 }

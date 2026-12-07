@@ -1,5 +1,14 @@
 package com.brohit.truecalc.ui.components.tool
 
+import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.AddToHomeScreen
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.graphics.toArgb
+import kotlinx.coroutines.launch
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -82,12 +91,22 @@ fun ToolScaffold(
     onHistory: (() -> Unit)? = null,
     onReset: (() -> Unit)? = null,
     shareText: String? = null,
+    shareLink: () -> String? = { null },
+    onAddToHome: (() -> Unit)? = null,
     showShare: Boolean = true,
     scrollable: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val context = LocalContext.current
     val scheme = MaterialTheme.colorScheme
+    val tc = TcTheme.colors
+    // Records the content column so "Share image" can export it, including the part scrolled off screen.
+    val captureLayer = rememberGraphicsLayer()
+    val scope = rememberCoroutineScope()
+    val capture = Modifier.drawWithContent {
+        captureLayer.record { this@drawWithContent.drawContent() }
+        drawLayer(captureLayer)
+    }
 
     Column(
         modifier = modifier
@@ -115,12 +134,36 @@ fun ToolScaffold(
                         tint = scheme.onSurfaceVariant,
                     )
                 }
-                if (showShare || onReset != null) {
+                if (showShare || onReset != null || onAddToHome != null) {
                     ToolOverflowMenu(
                         onShare = if (showShare && shareText != null) {
-                            { shareResult(context, title, shareText) }
+                            {
+                                val link = shareLink()
+                                shareResult(context, title, if (link == null) shareText else "$shareText\n\n$link")
+                            }
+                        } else null,
+                        onShareImage = if (showShare && shareText != null) {
+                            {
+                                scope.launch {
+                                    val bitmap = captureLayer.toImageBitmap().asAndroidBitmap()
+                                    ShareImage.share(
+                                        context = context,
+                                        capture = bitmap,
+                                        title = title,
+                                        text = shareText,
+                                        link = shareLink(),
+                                        palette = ShareImage.Palette(
+                                            background = scheme.background.toArgb(),
+                                            text = scheme.onBackground.toArgb(),
+                                            muted = scheme.onSurfaceVariant.toArgb(),
+                                            accent = tc.signal.toArgb(),
+                                        ),
+                                    )
+                                }
+                            }
                         } else null,
                         showShare = showShare,
+                        onAddToHome = onAddToHome,
                         onReset = onReset,
                     )
                 }
@@ -135,12 +178,14 @@ fun ToolScaffold(
                     .imePadding()
                     .verticalScroll(rememberScrollState())
                     .navigationBarsPadding()
+                    .then(capture)
                     .padding(ToolContentPadding)
             } else {
                 Modifier
                     .weight(1f)
                     .fillMaxWidth()
                     .navigationBarsPadding()
+                    .then(capture)
                     .padding(ToolContentPadding)
             },
             verticalArrangement = Arrangement.spacedBy(Spacing.m),
@@ -152,7 +197,9 @@ fun ToolScaffold(
 @Composable
 private fun ToolOverflowMenu(
     onShare: (() -> Unit)?,
+    onShareImage: (() -> Unit)?,
     showShare: Boolean,
+    onAddToHome: (() -> Unit)?,
     onReset: (() -> Unit)?,
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -176,7 +223,7 @@ private fun ToolOverflowMenu(
         ) {
             if (showShare) {
                 DropdownMenuItem(
-                    text = { Text("Share result", style = MaterialTheme.typography.bodyLarge) },
+                    text = { Text("Share as text", style = MaterialTheme.typography.bodyLarge) },
                     leadingIcon = {
                         Icon(Icons.Rounded.Share, contentDescription = null, tint = scheme.onSurfaceVariant)
                     },
@@ -184,6 +231,29 @@ private fun ToolOverflowMenu(
                     onClick = {
                         expanded = false
                         onShare?.invoke()
+                    },
+                )
+                DropdownMenuItem(
+                    text = { Text("Share as image", style = MaterialTheme.typography.bodyLarge) },
+                    leadingIcon = {
+                        Icon(Icons.Rounded.Image, contentDescription = null, tint = scheme.onSurfaceVariant)
+                    },
+                    enabled = onShareImage != null,
+                    onClick = {
+                        expanded = false
+                        onShareImage?.invoke()
+                    },
+                )
+            }
+            if (onAddToHome != null) {
+                DropdownMenuItem(
+                    text = { Text("Add to home screen", style = MaterialTheme.typography.bodyLarge) },
+                    leadingIcon = {
+                        Icon(Icons.Rounded.AddToHomeScreen, contentDescription = null, tint = scheme.onSurfaceVariant)
+                    },
+                    onClick = {
+                        expanded = false
+                        onAddToHome()
                     },
                 )
             }

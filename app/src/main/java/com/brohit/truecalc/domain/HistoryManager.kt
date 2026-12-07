@@ -18,6 +18,13 @@ class HistoryManager @Inject constructor(
 ) {
     private val debounceJobs = mutableMapOf<String, Job>()
 
+    /** Latest restoration inputs per tool route key, kept in memory for share links. */
+    private val latestInputs = java.util.concurrent.ConcurrentHashMap<String, Map<String, String>>()
+
+    /** The inputs behind the tool's current result, for building a share link. */
+    fun latestInputs(route: Route): Map<String, String> =
+        latestInputs[Json.encodeToString(route)].orEmpty()
+
     fun log(
         route: Route,
         name: String,
@@ -26,6 +33,7 @@ class HistoryManager @Inject constructor(
         restorationInputs: Map<String, String> = emptyMap()
     ) {
         val routeStr = Json.encodeToString(route)
+        if (restorationInputs.isNotEmpty()) latestInputs[routeStr] = restorationInputs
         
         // Cancel existing job for this tool to debounce
         debounceJobs[routeStr]?.cancel()
