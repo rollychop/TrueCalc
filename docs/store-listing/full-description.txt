@@ -1,0 +1,39 @@
+TrueCalc is a fast, ad-free calculator app with 16 everyday tools for money, health and daily maths. Type a question like "18% of 2500" or "emi 25l 9% 20y" into search and get the answer instantly, offline.
+
+SEARCH THAT CALCULATES
+• Type "what is 5% of 100?", "2500 + 18% gst", "5 km to mi" or "12*7+3"
+• Get the answer straight away, then open it in the full tool
+• Suggestions as you type, each with its answer ready
+• Finds tools even with typos ("intrest" finds Compound Interest)
+
+FINANCE CALCULATORS
+• EMI Calculator: monthly EMI for home, car and personal loans, with down payment, processing fee and stamp duty, plus total interest and an amortisation breakdown
+• Compound Interest: future value with daily, monthly, quarterly, half-yearly or yearly compounding
+• Simple Interest
+• Fixed Deposit (FD) calculator: maturity amount and interest earned
+• Recurring Deposit (RD) calculator: monthly deposits and maturity value
+
+EVERYDAY TOOLS
+• GST Calculator: add or remove GST with the new 5%, 18% and 40% slabs, or any custom rate
+• Percentage calculator: X% of Y, percentage increase and decrease
+• Discount calculator: sale price and savings
+• Split Bill & Tip
+• Age Calculator: exact age in years, months and days
+• Date Calculator: days between dates, add or subtract days
+• Unit Converter: length, weight, temperature and more
+• A clean basic calculator
+
+HEALTH
+• BMI Calculator
+• Calorie Calculator (BMR and daily calories)
+• Ideal Weight Calculator
+
+BUILT FOR SPEED
+• Pin your favourite tools to the home screen
+• Long-press the app icon for Search and your recent tools
+• Share any result as a link or an image: the link opens TrueCalc with the same numbers filled in
+• History of your past calculations
+• Light and dark themes
+• Works fully offline. No ads, no sign-up
+
+Made in India, for everyday Indian money maths: lakhs, crores, GST and EMIs.
