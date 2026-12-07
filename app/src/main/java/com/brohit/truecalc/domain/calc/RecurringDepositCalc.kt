@@ -52,4 +52,29 @@ object RecurringDepositCalc {
         val t = time.toDoubleOrNull() ?: return InterestResult.Empty
         return calculate(p, r, InterestCalc.toYears(t, isTimeInYears), interval, frequency)
     }
+
+    /**
+     * Year-by-year value of the deposit: each row is [calculate] for a deposit of that length, so
+     * the last row equals [calculate] for the full [years].
+     */
+    fun yearlyGrowth(
+        installment: Double,
+        annualRatePercent: Double,
+        years: Double,
+        interval: RecurringInterval,
+        frequency: CompoundingFrequency,
+    ): List<GrowthRow> {
+        if (!installment.isFinite() || installment <= 0.0) return emptyList()
+        var previous = 0.0
+        return InterestCalc.yearCheckpoints(years).map { y ->
+            val result = calculate(installment, annualRatePercent, y, interval, frequency)
+            GrowthRow(
+                years = y,
+                invested = result.principal,
+                interest = result.interest,
+                periodInterest = result.interest - previous,
+                balance = result.amount,
+            ).also { previous = result.interest }
+        }
+    }
 }

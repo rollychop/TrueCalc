@@ -29,4 +29,7 @@ data class DiscountResultState(
     val rows: List<BreakdownRow> = emptyList(),
     val emptyText: String = "Enter the price and discount to see the final price",
     val shareText: String? = null,
+    /** Raw values for the chart; 0 when there is no result. */
+    val finalAmount: Double = 0.0,
+    val savedAmount: Double = 0.0,
 )

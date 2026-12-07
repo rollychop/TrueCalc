@@ -5,15 +5,20 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.brohit.truecalc.ui.components.kit.TcDivider
+import com.brohit.truecalc.ui.components.kit.TcPanel
 import com.brohit.truecalc.ui.theme.Spacing
 import com.brohit.truecalc.ui.theme.numberMedium
 
@@ -26,8 +31,8 @@ data class BreakdownRow(
 )
 
 /**
- * Result details under the [ResultHero]: an optional chart followed by label/value rows,
- * in a `surfaceContainerLow` section.
+ * Result details under the [ResultHero]: a flat panel with an optional muted [title], an
+ * optional chart and label/value rows separated by hairlines.
  */
 @Composable
 fun BreakdownSection(
@@ -36,17 +41,29 @@ fun BreakdownSection(
     title: String? = "Breakdown",
     chart: (@Composable () -> Unit)? = null,
 ) {
-    InputSection(modifier = modifier, title = title) {
+    TcPanel(modifier = modifier.fillMaxWidth()) {
+        if (title != null) {
+            ToolSectionTitle(
+                text = title,
+                modifier = Modifier.padding(start = Spacing.l, end = Spacing.l, top = Spacing.m),
+            )
+        }
         if (chart != null) {
-            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = Spacing.l, vertical = Spacing.m),
+                contentAlignment = Alignment.Center,
+            ) {
                 chart()
             }
+            if (rows.isNotEmpty()) TcDivider()
         }
-        Column {
+        Column(modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.xxs)) {
             rows.forEachIndexed { index, row ->
                 BreakdownRowItem(row)
                 if (index != rows.lastIndex) {
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    TcDivider(modifier = Modifier.padding(horizontal = Spacing.l))
                 }
             }
         }
@@ -59,23 +76,29 @@ fun breakdownRows(vararg rows: Pair<String, String>): List<BreakdownRow> =
 
 @Composable
 private fun BreakdownRowItem(row: BreakdownRow) {
+    val scheme = MaterialTheme.colorScheme
+    val typography = MaterialTheme.typography
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = Spacing.m),
+            .heightIn(min = 44.dp)
+            .semantics(mergeDescendants = true) {}
+            .padding(horizontal = Spacing.l, vertical = Spacing.s),
         horizontalArrangement = Arrangement.spacedBy(Spacing.l),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = row.label,
-            style = if (row.emphasized) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium,
-            color = if (row.emphasized) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+            style = if (row.emphasized) typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold)
+            else typography.bodyMedium,
+            color = if (row.emphasized) scheme.onSurface else scheme.onSurfaceVariant,
             modifier = Modifier.weight(1f),
         )
         Text(
             text = row.value,
-            style = MaterialTheme.typography.numberMedium,
-            color = MaterialTheme.colorScheme.onSurface,
+            style = if (row.emphasized) typography.numberMedium.copy(fontWeight = FontWeight.SemiBold)
+            else typography.numberMedium,
+            color = scheme.onSurface,
             textAlign = TextAlign.End,
         )
     }

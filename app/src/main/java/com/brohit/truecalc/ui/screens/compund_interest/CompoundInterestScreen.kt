@@ -1,13 +1,31 @@
 package com.brohit.truecalc.ui.screens.compund_interest
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.brohit.truecalc.core.TextUtils.toFixed2INR
+import com.brohit.truecalc.domain.calc.CalcFormat
 import com.brohit.truecalc.domain.calc.CompoundingFrequency
+import com.brohit.truecalc.domain.calc.InterestCalc
 import com.brohit.truecalc.domain.model.InvestmentResultState
-import com.brohit.truecalc.ui.components.InvestmentBreakdownChart
+import com.brohit.truecalc.ui.components.chart.ChartData
+import com.brohit.truecalc.ui.components.chart.ChartFormat
+import com.brohit.truecalc.ui.components.chart.ChartLegend
+import com.brohit.truecalc.ui.components.chart.ChartSection
+import com.brohit.truecalc.ui.components.chart.ChartSlice
+import com.brohit.truecalc.ui.components.chart.DataTable
+import com.brohit.truecalc.ui.components.chart.DonutChart
+import com.brohit.truecalc.ui.components.chart.LineChart
+import com.brohit.truecalc.ui.components.chart.LineSeries
+import com.brohit.truecalc.ui.components.chart.StackedBar
 import com.brohit.truecalc.ui.components.tool.BreakdownRow
 import com.brohit.truecalc.ui.components.tool.BreakdownSection
 import com.brohit.truecalc.ui.components.tool.InputSection
@@ -22,6 +40,8 @@ import com.brohit.truecalc.ui.components.tool.ToolScreen
 import com.brohit.truecalc.ui.components.tool.UnitToggle
 import com.brohit.truecalc.ui.navigation.AppNavigator
 import com.brohit.truecalc.ui.navigation.Route
+import com.brohit.truecalc.ui.theme.Spacing
+import com.brohit.truecalc.ui.theme.TcTheme
 import com.brohit.truecalc.ui.tools.ToolRegistry
 
 /** Compound interest, simple interest and fixed deposit share this screen. */
@@ -117,10 +137,13 @@ fun CompoundInterestContent(
     )
 
     if (state.hasResult) {
+        val colors = TcTheme.colors
+        val slices = listOf(
+            ChartSlice("Total invested", state.principal, colors.chartInk),
+            ChartSlice("Interest earned", state.interest, colors.chartSignal),
+        )
         BreakdownSection(
             rows = listOf(
-                BreakdownRow("Total invested", state.totalInvestment),
-                BreakdownRow("Interest earned", state.interestEarned),
                 BreakdownRow(
                     if (type == CalculationType.FIXED) "Maturity amount" else "Final amount",
                     state.finalAmount,
@@ -128,14 +151,25 @@ fun CompoundInterestContent(
                 ),
             ),
             chart = {
-                InvestmentBreakdownChart(
-                    totalAmount = state.amount,
-                    interest = state.interest,
-                    principal = state.principal,
-                    title = null,
-                )
+                if (type == CalculationType.SIMPLE) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(Spacing.l),
+                    ) {
+                        DonutChart(
+                            slices = slices,
+                            centerLabel = "Interest",
+                            centerValue = sharePercent(state.interest, state.amount),
+                        )
+                        ChartLegend(slices = slices, valueFormatter = { it.toFixed2INR() })
+                    }
+                } else {
+                    StackedBar(slices = slices, valueFormatter = { it.toFixed2INR() })
+                }
             },
         )
+        GrowthDetails(state = state, showLine = type != CalculationType.SIMPLE)
     }
 
     when (type) {
@@ -153,6 +187,51 @@ fun CompoundInterestContent(
     }
 }
 
+/** [part] as a percentage of [whole], e.g. "29.3%". */
+private fun sharePercent(part: Double, whole: Double): String =
+    if (whole > 0 && part.isFinite()) CalcFormat.number(part / whole * 100, 1) + "%" else "-"
+
+/** Growth line (compound and FD only) and the year-by-year table. */
+@Composable
+private fun GrowthDetails(state: InvestmentResultState, showLine: Boolean) {
+    if (state.growth.isEmpty()) return
+    val colors = TcTheme.colors
+
+    if (showLine) {
+        val line = remember(state.growth, state.principal) {
+            val sampled = ChartData.sample(state.growth, 60)
+            Triple(
+                List(sampled.size + 1) { state.principal },
+                listOf(state.principal) + sampled.map { it.balance },
+                listOf("0y") + sampled.map { CalcFormat.number(it.years, 1) + "y" },
+            )
+        }
+        ChartSection(title = "Growth over time") {
+            LineChart(
+                series = listOf(
+                    LineSeries("Invested", line.first, colors.chartInk),
+                    LineSeries("Value", line.second, colors.chartSignal, fill = true),
+                ),
+                xLabels = line.third,
+                yFormatter = ChartFormat::rupeesCompact,
+            )
+        }
+    }
+
+    val rows = remember(state.growth) {
+        state.growth.map {
+            listOf(
+                CalcFormat.number(it.years, 2),
+                ChartFormat.amount(it.periodInterest),
+                ChartFormat.amount(it.balance),
+            )
+        }
+    }
+    ChartSection(title = "Year by year") {
+        DataTable(headers = listOf("Year", "Interest", "Balance"), rows = rows)
+    }
+}
+
 @ToolPreviews
 @Composable
 private fun CompoundInterestContentPreview() {
@@ -164,7 +243,12 @@ private fun CompoundInterestContentPreview() {
     ToolPreviewColumn {
         CompoundInterestContent(
             inputState = inputState,
-            state = InvestmentResultState(amount = 141478.30, interest = 41478.30, principal = 100000.0),
+            state = InvestmentResultState(
+                amount = 141478.30,
+                interest = 41478.30,
+                principal = 100000.0,
+                growth = InterestCalc.yearlyGrowth(100000.0, 7.0, 5.0, CompoundingFrequency.Quarterly),
+            ),
         )
     }
 }

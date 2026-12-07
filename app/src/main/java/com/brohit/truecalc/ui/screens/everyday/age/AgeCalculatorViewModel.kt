@@ -91,11 +91,14 @@ class AgeCalculatorViewModel @Inject constructor(
         )
         return AgeResultState(
             headline = headline,
-            caption = if (r.isBirthdayToday) "$rest · Happy birthday!" else rest,
+            caption = if (r.isBirthdayToday) "$rest. Happy birthday!" else rest,
             details = details,
             nextBirthday = next,
             shareText = "Age on ${asOf.toToolText()}: ${r.years} years, ${r.months} months and " +
                     "${r.days} days (born on a ${r.bornOn.label()}) — via TrueCalc",
+            daysSinceBirthday = java.time.temporal.ChronoUnit.DAYS
+                .between(r.nextBirthday.minusYears(1), asOf).coerceAtLeast(0),
+            daysToBirthday = r.daysToNextBirthday.coerceAtLeast(0),
         )
     }
 

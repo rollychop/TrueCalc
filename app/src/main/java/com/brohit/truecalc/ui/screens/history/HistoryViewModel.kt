@@ -9,7 +9,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -20,39 +19,59 @@ class HistoryViewModel @Inject constructor(
     private val repository: HistoryRepository
 ) : ViewModel() {
 
-    private val _eventChannel = Channel<HistoryEvent>()
+    private val _eventChannel = Channel<HistoryEvent>(Channel.BUFFERED)
     val events = _eventChannel.receiveAsFlow()
 
-    val groupedHistory: StateFlow<Map<String, List<CalculationHistory>>> = repository.getAllHistory()
-        .map { history ->
-            history.groupBy { it.toolName }
-        }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
+    /** All saved calculations, newest first. */
+    val history: StateFlow<List<CalculationHistory>> = repository.getAllHistory()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    val expandedTools = mutableStateListOf<String>()
+    /** Ids of entries whose inputs are shown. */
+    val expandedIds = mutableStateListOf<Long>()
 
-    fun toggleExpansion(toolName: String) {
-        if (expandedTools.contains(toolName)) {
-            expandedTools.remove(toolName)
-        } else {
-            expandedTools.add(toolName)
+    fun toggleExpansion(id: Long) {
+        if (expandedIds.contains(id)) expandedIds.remove(id) else expandedIds.add(id)
+    }
+
+    /** Deletes [entry] right away and offers an undo via [HistoryEvent.EntryDeleted]. */
+    fun deleteHistory(entry: CalculationHistory) {
+        viewModelScope.launch {
+            repository.deleteHistory(entry.id)
+            expandedIds.remove(entry.id)
+            _eventChannel.send(HistoryEvent.EntryDeleted(entry))
         }
     }
 
-    fun deleteHistory(id: Long) {
+    /** Puts a deleted entry back with its original id and timestamp. */
+    fun undoDelete(entry: CalculationHistory) {
         viewModelScope.launch {
-            repository.deleteHistory(id)
+            repository.addHistory(entry)
         }
     }
 
     fun clearAllHistory() {
         viewModelScope.launch {
             repository.clearAllHistory()
-            _eventChannel.send(HistoryEvent.AllCleared)
+            expandedIds.clear()
+            _eventChannel.send(HistoryEvent.Cleared("History cleared"))
+        }
+    }
+
+    /** Clears only the entries stored for [toolRoute] (the filtered view). */
+    fun clearToolHistory(toolRoute: String) {
+        viewModelScope.launch {
+            history.value
+                .filter { it.toolRoute == toolRoute }
+                .forEach {
+                    repository.deleteHistory(it.id)
+                    expandedIds.remove(it.id)
+                }
+            _eventChannel.send(HistoryEvent.Cleared("History cleared"))
         }
     }
 }
 
 sealed class HistoryEvent {
-    data object AllCleared : HistoryEvent()
+    data class Cleared(val message: String) : HistoryEvent()
+    data class EntryDeleted(val entry: CalculationHistory) : HistoryEvent()
 }

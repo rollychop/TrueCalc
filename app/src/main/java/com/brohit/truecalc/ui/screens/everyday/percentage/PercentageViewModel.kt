@@ -85,6 +85,8 @@ class PercentageViewModel @Inject constructor(
                         BreakdownRow("${fmt(y)} + ${fmt(x)}%", fmt(y + r)),
                     ),
                     shareText = "${fmt(x)}% of ${fmt(y)} is ${fmt(r)} — via TrueCalc",
+                    part = r.takeIf { y > 0 && r in 0.0..y },
+                    whole = y.takeIf { y > 0 && r in 0.0..y },
                 )
             }
             PercentageMode.WhatPercent -> {
@@ -95,6 +97,8 @@ class PercentageViewModel @Inject constructor(
                     value = "${fmt(r)}%",
                     rows = listOf(BreakdownRow("Remaining", "${fmt(y - x)} (${fmt(100 - r)}%)")),
                     shareText = "${fmt(x)} is ${fmt(r)}% of ${fmt(y)} — via TrueCalc",
+                    part = x.takeIf { y > 0 && x in 0.0..y },
+                    whole = y.takeIf { y > 0 && x in 0.0..y },
                 )
             }
             PercentageMode.Change -> {
@@ -117,6 +121,10 @@ class PercentageViewModel @Inject constructor(
                         BreakdownRow("New value as % of old", "${fmt(y / x * 100)}%"),
                     ),
                     shareText = "From ${fmt(x)} to ${fmt(y)} is a $sign${fmt(r)}% $word — via TrueCalc",
+                    before = fmt(x),
+                    after = fmt(y),
+                    changeText = "$sign${fmt(r)}%",
+                    changeSign = r.compareTo(0.0).coerceIn(-1, 1),
                 )
             }
             PercentageMode.ApplyChange -> {
@@ -130,6 +138,10 @@ class PercentageViewModel @Inject constructor(
                         BreakdownRow("Change", (if (change > 0) "+" else "") + fmt(change)),
                     ),
                     shareText = "${fmt(x)} $verb ${fmt(y)}% is ${fmt(r)} — via TrueCalc",
+                    before = fmt(x),
+                    after = fmt(r),
+                    changeText = (if (change > 0) "+" else "") + fmt(change),
+                    changeSign = change.compareTo(0.0).coerceIn(-1, 1),
                 )
             }
         }

@@ -9,4 +9,7 @@ data class CaloriesResultState(
     val activityFactor: Double? = null,
     /** Text for the Share action; null until there is a valid result. */
     val shareText: String? = null,
+    /** Raw BMR and maintenance calories (kcal/day) for the chart and goals table; 0 without a result. */
+    val bmr: Double = 0.0,
+    val calories: Double = 0.0,
 )

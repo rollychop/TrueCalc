@@ -9,12 +9,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,17 +25,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextOverflow
 import com.brohit.truecalc.domain.model.TextFieldState
+import com.brohit.truecalc.ui.components.kit.TcDivider
+import com.brohit.truecalc.ui.components.kit.TcPanel
+import com.brohit.truecalc.ui.theme.Sizes
 import com.brohit.truecalc.ui.theme.Spacing
-
-/** Minimum touch target height for header rows. */
-private val HeaderMinHeight = 48.dp
 
 /**
  * Collapsible block for advanced inputs (fees, compounding, step-up). Collapsed by default;
  * expansion survives configuration changes. Set [summary] to hint what's inside when collapsed
- * (e.g. "Quarterly · no fees").
+ * (e.g. "Quarterly, no fees").
  */
 @Composable
 fun MoreOptions(
@@ -67,45 +67,50 @@ internal fun ExpandableBlock(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val rotation by animateFloatAsState(if (expanded) 180f else 0f, label = "expandIcon")
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-    ) {
+    val scheme = MaterialTheme.colorScheme
+    TcPanel(modifier = modifier.fillMaxWidth()) {
         Column(modifier = Modifier.animateContentSize()) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .heightIn(min = HeaderMinHeight)
+                    .heightIn(min = Sizes.row)
                     .toggleable(value = expanded, role = Role.Button, onValueChange = onExpandedChange)
-                    .padding(horizontal = Spacing.l, vertical = Spacing.m),
+                    .padding(start = Spacing.l, end = Spacing.m, top = Spacing.s, bottom = Spacing.s),
                 verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.m),
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = title,
                         style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = scheme.onSurface,
                     )
                     if (summary != null && !expanded) {
                         Text(
                             text = summary,
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = scheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
                 Icon(
                     imageVector = Icons.Rounded.ExpandMore,
                     contentDescription = if (expanded) "Collapse" else "Expand",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.rotate(rotation),
+                    tint = scheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .size(Sizes.icon)
+                        .rotate(rotation),
                 )
             }
             if (expanded) {
+                TcDivider()
                 Column(
-                    modifier = Modifier.padding(start = Spacing.l, end = Spacing.l, bottom = Spacing.l),
-                    verticalArrangement = Arrangement.spacedBy(Spacing.l),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(Spacing.l),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.m),
                     content = content,
                 )
             }
@@ -117,8 +122,8 @@ internal fun ExpandableBlock(
 @Composable
 private fun MoreOptionsPreview() {
     ToolPreviewSurface {
-        Column(verticalArrangement = Arrangement.spacedBy(Spacing.l)) {
-            MoreOptions(summary = "Quarterly · no fees") {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+            MoreOptions(summary = "Quarterly, no fees") {
                 NumberField(state = TextFieldState(), label = "Processing fee", suffix = "%")
             }
             MoreOptions(initiallyExpanded = true) {

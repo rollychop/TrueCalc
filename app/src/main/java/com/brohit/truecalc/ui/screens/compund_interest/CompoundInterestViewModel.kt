@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.brohit.truecalc.domain.HistoryManager
 import com.brohit.truecalc.domain.calc.CompoundingFrequency
+import com.brohit.truecalc.domain.calc.GrowthRow
 import com.brohit.truecalc.domain.calc.InterestCalc
 import com.brohit.truecalc.domain.calc.InterestResult
 import com.brohit.truecalc.domain.model.InvestmentResultState
@@ -132,7 +133,23 @@ class CompoundInterestViewModel @Inject constructor(
             interest = result.interest,
             principal = result.principal
         )
-        return if (state.hasResult) state.copy(shareText = shareTextFor(input, state)) else state
+        return if (state.hasResult) {
+            state.copy(shareText = shareTextFor(input, state), growth = growthFor(input))
+        } else state
+    }
+
+    /** Year-by-year growth for the charts (runs on Dispatchers.Default with the rest of the flow). */
+    private fun growthFor(input: CompoundInterestInput): List<GrowthRow> {
+        val p = input.principal.toDoubleOrNull() ?: return emptyList()
+        val r = input.rate.toDoubleOrNull() ?: return emptyList()
+        val t = input.time.toDoubleOrNull() ?: return emptyList()
+        val years = InterestCalc.toYears(t, input.isTimeInYears)
+        return when (input.type) {
+            CalculationType.SIMPLE -> InterestCalc.yearlyGrowth(p, r, years)
+            CalculationType.COMPOUND, CalculationType.FIXED ->
+                InterestCalc.yearlyGrowth(p, r, years, input.compoundingFrequency)
+            else -> emptyList()
+        }
     }
 
     private fun shareTextFor(input: CompoundInterestInput, state: InvestmentResultState): String {

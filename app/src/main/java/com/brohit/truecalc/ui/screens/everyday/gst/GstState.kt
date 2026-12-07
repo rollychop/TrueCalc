@@ -37,4 +37,8 @@ data class GstResultState(
     val rows: List<BreakdownRow> = emptyList(),
     val emptyText: String = "Enter an amount to see the GST",
     val shareText: String? = null,
+    /** Raw split for the chart; null when there is no result. */
+    val net: Double? = null,
+    val cgst: Double? = null,
+    val sgst: Double? = null,
 )

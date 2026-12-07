@@ -50,4 +50,12 @@ data class PercentageResultState(
     /** Shown in the hero when the inputs are complete but the answer is undefined. */
     val emptyText: String = "Enter both values to see the result",
     val shareText: String? = null,
+    /** Part and whole for the part/remainder bar (X% of Y, X of Y); null when not drawable. */
+    val part: Double? = null,
+    val whole: Double? = null,
+    /** Before/after for change modes; [changeSign] is -1, 0 or 1. Null when not a change mode. */
+    val before: String? = null,
+    val after: String? = null,
+    val changeText: String? = null,
+    val changeSign: Int = 0,
 )

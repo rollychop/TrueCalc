@@ -1,30 +1,27 @@
 package com.brohit.truecalc.ui.components.tool
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,12 +30,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.brohit.truecalc.ui.components.kit.TcChip
+import com.brohit.truecalc.ui.components.kit.TcDivider
+import com.brohit.truecalc.ui.components.kit.TcRow
+import com.brohit.truecalc.ui.theme.Sizes
 import com.brohit.truecalc.ui.theme.Spacing
+import com.brohit.truecalc.ui.theme.TcTheme
 import kotlinx.coroutines.launch
 
 /**
@@ -57,26 +61,20 @@ fun <T> OptionPicker(
     optionLabel: (T) -> String = { it.toString() },
     chipThreshold: Int = 4,
 ) {
+    val scheme = MaterialTheme.colorScheme
     if (options.size <= chipThreshold) {
         Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            ToolFieldLabel(label)
             FlowRow(
+                modifier = Modifier.selectableGroup(),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.s),
                 verticalArrangement = Arrangement.spacedBy(Spacing.s),
             ) {
                 options.forEach { option ->
-                    val isSelected = option == selected
-                    FilterChip(
-                        selected = isSelected,
+                    TcChip(
+                        text = optionLabel(option),
+                        selected = option == selected,
                         onClick = { onSelect(option) },
-                        label = { Text(optionLabel(option)) },
-                        leadingIcon = if (isSelected) {
-                            { Icon(Icons.Rounded.Check, contentDescription = null) }
-                        } else null,
                     )
                 }
             }
@@ -85,36 +83,28 @@ fun <T> OptionPicker(
         var showSheet by rememberSaveable { mutableStateOf(false) }
         val selectedLabel = optionLabel(selected)
 
-        Surface(
-            onClick = { showSheet = true },
-            modifier = modifier
-                .fillMaxWidth()
-                .semantics { contentDescription = "$label: $selectedLabel" },
-            shape = MaterialTheme.shapes.medium,
-            color = MaterialTheme.colorScheme.surfaceContainerHighest,
-        ) {
-            Row(
+        Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            ToolFieldLabel(label)
+            ToolFieldFrame(
                 modifier = Modifier
-                    .heightIn(min = TextFieldDefaults.MinHeight)
-                    .padding(horizontal = Spacing.l, vertical = Spacing.s),
-                verticalAlignment = Alignment.CenterVertically,
+                    .clip(MaterialTheme.shapes.small)
+                    .clickable(role = Role.Button, onClickLabel = "Choose $label") { showSheet = true }
+                    .semantics { contentDescription = "$label: $selectedLabel" },
+                endPadding = Spacing.m,
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Text(
-                        text = selectedLabel,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
+                Text(
+                    text = selectedLabel,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = scheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
                 Icon(
                     Icons.Rounded.ExpandMore,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = scheme.onSurfaceVariant,
+                    modifier = Modifier.size(Sizes.icon),
                 )
             }
         }
@@ -125,34 +115,52 @@ fun <T> OptionPicker(
             ModalBottomSheet(
                 onDismissRequest = { showSheet = false },
                 sheetState = sheetState,
+                shape = MaterialTheme.shapes.large.copy(
+                    bottomStart = CornerSize(0.dp),
+                    bottomEnd = CornerSize(0.dp),
+                ),
+                containerColor = TcTheme.colors.panel,
+                contentColor = scheme.onSurface,
+                tonalElevation = 0.dp,
             ) {
                 Text(
                     text = label,
                     style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(horizontal = Spacing.xl, vertical = Spacing.s),
+                    color = scheme.onSurface,
+                    modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s),
                 )
-                LazyColumn(modifier = Modifier.navigationBarsPadding()) {
-                    itemsIndexed(options) { _, option ->
+                TcDivider()
+                LazyColumn(modifier = Modifier.navigationBarsPadding().selectableGroup()) {
+                    itemsIndexed(options) { index, option ->
                         val isSelected = option == selected
-                        ListItem(
-                            headlineContent = { Text(optionLabel(option)) },
-                            trailingContent = if (isSelected) {
-                                { Icon(Icons.Rounded.Check, contentDescription = "Selected") }
+                        TcRow(
+                            title = optionLabel(option),
+                            modifier = Modifier
+                                .selectable(
+                                    selected = isSelected,
+                                    role = Role.RadioButton,
+                                    onClick = {
+                                        onSelect(option)
+                                        scope.launch { sheetState.hide() }.invokeOnCompletion {
+                                            showSheet = false
+                                        }
+                                    },
+                                )
+                                .padding(horizontal = Spacing.xs),
+                            trailing = if (isSelected) {
+                                {
+                                    Icon(
+                                        Icons.Rounded.Check,
+                                        contentDescription = "Selected",
+                                        tint = scheme.primary,
+                                        modifier = Modifier.size(Sizes.icon),
+                                    )
+                                }
                             } else null,
-                            colors = ListItemDefaults.colors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-                            ),
-                            modifier = Modifier.selectable(
-                                selected = isSelected,
-                                role = Role.RadioButton,
-                                onClick = {
-                                    onSelect(option)
-                                    scope.launch { sheetState.hide() }.invokeOnCompletion {
-                                        showSheet = false
-                                    }
-                                },
-                            ),
                         )
+                        if (index != options.lastIndex) {
+                            TcDivider(modifier = Modifier.padding(horizontal = Spacing.l))
+                        }
                     }
                 }
             }
@@ -164,7 +172,7 @@ fun <T> OptionPicker(
 @Composable
 private fun OptionPickerPreview() {
     ToolPreviewSurface {
-        Column(verticalArrangement = Arrangement.spacedBy(Spacing.l)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
             var gender by remember { mutableStateOf("Male") }
             OptionPicker(
                 label = "Gender",

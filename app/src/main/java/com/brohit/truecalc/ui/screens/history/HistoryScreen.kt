@@ -1,9 +1,8 @@
 package com.brohit.truecalc.ui.screens.history
 
+import android.text.format.DateFormat
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,143 +12,209 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.DeleteSweep
-import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Restore
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.brohit.truecalc.data.data_source.local.room.entity.CalculationHistory
-import com.brohit.truecalc.ui.components.BackIconButton
 import com.brohit.truecalc.ui.components.ConfirmationDialog
 import com.brohit.truecalc.ui.components.ToolIcon
+import com.brohit.truecalc.ui.components.kit.TcButton
+import com.brohit.truecalc.ui.components.kit.TcButtonStyle
+import com.brohit.truecalc.ui.components.kit.TcDivider
+import com.brohit.truecalc.ui.components.kit.TcIconButton
+import com.brohit.truecalc.ui.components.kit.TcPanel
+import com.brohit.truecalc.ui.components.kit.TcRow
+import com.brohit.truecalc.ui.components.kit.TcSectionLabel
+import com.brohit.truecalc.ui.components.kit.TcTopBar
 import com.brohit.truecalc.ui.navigation.AppNavigator
 import com.brohit.truecalc.ui.navigation.Route
 import com.brohit.truecalc.ui.navigation.withRestorationJson
+import com.brohit.truecalc.ui.theme.Sizes
 import com.brohit.truecalc.ui.theme.Spacing
+import com.brohit.truecalc.ui.theme.numberMedium
+import com.brohit.truecalc.ui.theme.numberSmall
 import com.brohit.truecalc.ui.tools.ToolRegistry
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
-import java.text.SimpleDateFormat
-import java.util.Date
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val GroupIconSize = 40.dp
-private val EmptyIconSize = 64.dp
+/** One day's entries, newest first. */
+private data class HistoryDay(val key: String, val label: String, val entries: List<CalculationHistory>)
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HistoryScreen(
     navigator: AppNavigator,
     toolRouteFilter: String? = null,
     viewModel: HistoryViewModel = hiltViewModel()
 ) {
-    val groupedHistory by viewModel.groupedHistory.collectAsStateWithLifecycle()
-    var showClearAllDialog by remember { mutableStateOf(false) }
-    var entryToDelete by remember { mutableStateOf<Long?>(null) }
+    val context = LocalContext.current
+    val history by viewModel.history.collectAsStateWithLifecycle()
+    var showClearAllDialog by rememberSaveable { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+
+    val filterTool = remember(toolRouteFilter) { toolRouteFilter?.let { ToolRegistry.forRouteKey(it) } }
+    val is24Hour = remember(context) { DateFormat.is24HourFormat(context) }
+
+    val days = remember(history, toolRouteFilter, is24Hour) {
+        val entries = if (toolRouteFilter == null) history else history.filter { it.toolRoute == toolRouteFilter }
+        groupByDay(entries)
+    }
+    val timeFormatter = remember(is24Hour) {
+        DateTimeFormatter.ofPattern(if (is24Hour) "HH:mm" else "h:mm a", Locale.getDefault())
+    }
 
     LaunchedEffect(viewModel.events) {
         viewModel.events.collectLatest { event ->
             when (event) {
-                is HistoryEvent.AllCleared -> {
-                    snackbarHostState.showSnackbar("History cleared")
+                is HistoryEvent.Cleared -> snackbarHostState.showSnackbar(event.message)
+                is HistoryEvent.EntryDeleted -> {
+                    val result = snackbarHostState.showSnackbar(
+                        message = "Calculation deleted",
+                        actionLabel = "Undo",
+                        duration = SnackbarDuration.Long,
+                    )
+                    if (result == SnackbarResult.ActionPerformed) viewModel.undoDelete(event.entry)
                 }
             }
         }
     }
 
-    val displayHistory = remember(groupedHistory, toolRouteFilter) {
-        if (toolRouteFilter == null) groupedHistory
-        else groupedHistory.filter { (_, entries) ->
-            entries.any { it.toolRoute == toolRouteFilter }
-        }
+    val title = when {
+        toolRouteFilter == null -> "History"
+        filterTool != null -> "${filterTool.name} history"
+        else -> "Calculation history"
     }
+    val onBack: (() -> Unit)? = if (toolRouteFilter != null) {
+        { navigator.navigateUp(); Unit }
+    } else {
+        null
+    }
+    val clearLabel = if (toolRouteFilter != null) "Clear this tool's history" else "Clear all history"
 
     Scaffold(
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(if (toolRouteFilter != null) "Calculation history" else "History")
-                },
-                navigationIcon = {
-                    if (toolRouteFilter != null) {
-                        BackIconButton(onClick = { navigator.navigateUp() })
-                    }
-                },
+            TcTopBar(
+                title = title,
+                onBack = onBack,
                 actions = {
-                    if (displayHistory.isNotEmpty()) {
-                        IconButton(onClick = { showClearAllDialog = true }) {
-                            Icon(Icons.Rounded.DeleteSweep, contentDescription = "Clear all history")
-                        }
+                    if (days.isNotEmpty()) {
+                        TcIconButton(
+                            icon = Icons.Rounded.DeleteSweep,
+                            contentDescription = clearLabel,
+                            onClick = { showClearAllDialog = true },
+                        )
                     }
                 }
             )
         }
     ) { innerPadding ->
-        if (displayHistory.isEmpty()) {
-            HistoryEmptyState(modifier = Modifier.padding(innerPadding))
+        if (days.isEmpty()) {
+            HistoryEmptyState(
+                filtered = toolRouteFilter != null,
+                onAction = {
+                    if (toolRouteFilter != null) {
+                        navigator.navigateUp()
+                    } else {
+                        navigator.navigate(Route.MainScreen) {
+                            popUpTo<Route.MainScreen> { inclusive = false }
+                            launchSingleTop = true
+                        }
+                    }
+                },
+                modifier = Modifier.padding(innerPadding),
+            )
         } else {
             LazyColumn(
                 modifier = Modifier
                     .padding(innerPadding)
                     .fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = Spacing.l, vertical = Spacing.s),
-                verticalArrangement = Arrangement.spacedBy(Spacing.s)
+                contentPadding = PaddingValues(
+                    start = Spacing.l,
+                    end = Spacing.l,
+                    top = Spacing.xs,
+                    bottom = Spacing.xl,
+                ),
             ) {
-                displayHistory.forEach { (toolName, entries) ->
-                    item(key = toolName) {
-                        HistoryGroupItem(
-                            toolName = toolName,
-                            entries = entries,
-                            isExpanded = toolRouteFilter != null || viewModel.expandedTools.contains(toolName),
-                            onToggle = { viewModel.toggleExpansion(toolName) },
-                            onDeleteEntry = { entryToDelete = it },
-                            onRestore = { entry ->
-                                val route = try {
-                                    Json.decodeFromString<Route>(entry.toolRoute)
-                                } catch (e: Exception) {
-                                    null
-                                }
-                                if (route != null) {
-                                    val restorationRoute = route.withRestorationJson(entry.restorationJson)
-                                    navigator.navigate(restorationRoute) {
-                                        popUpTo<Route.HistoryScreen> { inclusive = true }
-                                    }
-                                }
+                days.forEach { day ->
+                    item(key = "label_${day.key}") {
+                        TcSectionLabel(text = day.label)
+                    }
+                    item(key = "panel_${day.key}") {
+                        TcPanel(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = Spacing.m)
+                        ) {
+                            day.entries.forEachIndexed { index, entry ->
+                                if (index > 0) TcDivider()
+                                HistoryEntryRow(
+                                    entry = entry,
+                                    time = timeFormatter.format(
+                                        Instant.ofEpochMilli(entry.timestamp).atZone(ZoneId.systemDefault())
+                                    ),
+                                    isExpanded = viewModel.expandedIds.contains(entry.id),
+                                    onToggle = { viewModel.toggleExpansion(entry.id) },
+                                    onDelete = { viewModel.deleteHistory(entry) },
+                                    onRestore = {
+                                        val route = try {
+                                            Json.decodeFromString<Route>(entry.toolRoute)
+                                        } catch (_: Exception) {
+                                            null
+                                        }
+                                        if (route != null) {
+                                            navigator.navigate(route.withRestorationJson(entry.restorationJson)) {
+                                                popUpTo<Route.HistoryScreen> { inclusive = true }
+                                            }
+                                        } else {
+                                            scope.launch {
+                                                snackbarHostState.showSnackbar("This calculation can't be opened anymore")
+                                            }
+                                        }
+                                    },
+                                )
                             }
-                        )
+                        }
                     }
                 }
             }
@@ -160,103 +225,93 @@ fun HistoryScreen(
         show = showClearAllDialog,
         onDismissRequest = { showClearAllDialog = false },
         onConfirm = {
-            viewModel.clearAllHistory()
+            if (toolRouteFilter != null) viewModel.clearToolHistory(toolRouteFilter)
+            else viewModel.clearAllHistory()
             showClearAllDialog = false
         },
-        title = "Clear All History?",
-        text = "This will remove all your calculation history. This action cannot be undone."
-    )
-
-    ConfirmationDialog(
-        show = entryToDelete != null,
-        onDismissRequest = { entryToDelete = null },
-        onConfirm = {
-            entryToDelete?.let { viewModel.deleteHistory(it) }
-            entryToDelete = null
+        title = if (toolRouteFilter != null) "Clear this tool's history?" else "Clear all history?",
+        text = if (toolRouteFilter != null) {
+            "Every saved calculation for this tool will be removed. This can't be undone."
+        } else {
+            "Every saved calculation will be removed. This can't be undone."
         },
-        title = "Delete Entry?",
-        text = "Are you sure you want to delete this calculation?"
+        confirmText = "Clear",
     )
 }
 
 @Composable
-private fun HistoryGroupItem(
-    toolName: String,
-    entries: List<CalculationHistory>,
+private fun HistoryEntryRow(
+    entry: CalculationHistory,
+    time: String,
     isExpanded: Boolean,
     onToggle: () -> Unit,
-    onDeleteEntry: (Long) -> Unit,
-    onRestore: (CalculationHistory) -> Unit
+    onDelete: () -> Unit,
+    onRestore: () -> Unit,
 ) {
-    val rotation by animateFloatAsState(if (isExpanded) 180f else 0f, label = "rotation")
-    val tool = remember(entries) {
-        entries.firstNotNullOfOrNull { ToolRegistry.forRouteKey(it.toolRoute) }
-    }
+    val tool = remember(entry.toolRoute) { ToolRegistry.forRouteKey(entry.toolRoute) }
+    val inputs = remember(entry.inputsJson) { decodeMap(entry.inputsJson) }
+    val results = remember(entry.resultsJson) { decodeMap(entry.resultsJson) }
+    val keyResult = results.values.firstOrNull()
 
-    Surface(
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column {
-            Row(
+    Column(Modifier.fillMaxWidth()) {
+        TcRow(
+            title = tool?.name ?: entry.toolName,
+            subtitle = time,
+            onClick = onToggle,
+            onClickLabel = if (isExpanded) "Hide details" else "Show details",
+            modifier = Modifier.semantics {
+                stateDescription = if (isExpanded) "Expanded" else "Collapsed"
+            },
+            leading = {
+                if (tool != null) {
+                    ToolIcon(tool = tool, size = Sizes.glyph, shape = MaterialTheme.shapes.small)
+                } else {
+                    FallbackGlyph()
+                }
+            },
+            trailing = {
+                if (keyResult != null) {
+                    Text(
+                        text = keyResult,
+                        style = MaterialTheme.typography.numberMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.End,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.widthIn(max = Sizes.row * 3),
+                    )
+                }
+            },
+        )
+
+        AnimatedVisibility(visible = isExpanded) {
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable(onClickLabel = if (isExpanded) "Collapse" else "Expand") { onToggle() }
-                    .padding(Spacing.m),
-                verticalAlignment = Alignment.CenterVertically
+                    .padding(start = Spacing.m, end = Spacing.xs, bottom = Spacing.s),
+                verticalArrangement = Arrangement.spacedBy(Spacing.xs),
             ) {
-                if (tool != null) {
-                    ToolIcon(tool = tool, size = GroupIconSize)
-                } else {
-                    Box(
-                        modifier = Modifier
-                            .size(GroupIconSize)
-                            .clip(MaterialTheme.shapes.medium)
-                            .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.History,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                inputs.forEach { (key, value) -> DetailLine(label = key, value = value, emphasised = false) }
+                results.entries.drop(1).forEach { (key, value) ->
+                    DetailLine(label = key, value = value, emphasised = true)
                 }
-                Spacer(modifier = Modifier.width(Spacing.m))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = toolName,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.xs, Alignment.End),
+                ) {
+                    TcButton(
+                        text = "Open",
+                        onClick = onRestore,
+                        style = TcButtonStyle.Quiet,
+                        icon = Icons.Rounded.Restore,
                     )
-                    Text(
-                        text = if (entries.size == 1) "1 calculation" else "${entries.size} calculations",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    TcIconButton(
+                        icon = Icons.Rounded.DeleteOutline,
+                        contentDescription = "Delete calculation",
+                        onClick = onDelete,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                }
-                Icon(
-                    imageVector = Icons.Rounded.ExpandMore,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.rotate(rotation)
-                )
-            }
-
-            AnimatedVisibility(visible = isExpanded) {
-                Column(modifier = Modifier.padding(bottom = Spacing.xs)) {
-                    entries.forEach { entry ->
-                        HorizontalDivider(
-                            modifier = Modifier.padding(horizontal = Spacing.m),
-                            color = MaterialTheme.colorScheme.outlineVariant
-                        )
-                        HistoryEntryDetail(
-                            entry = entry,
-                            onDelete = { onDeleteEntry(entry.id) },
-                            onRestore = { onRestore(entry) }
-                        )
-                    }
                 }
             }
         }
@@ -264,76 +319,53 @@ private fun HistoryGroupItem(
 }
 
 @Composable
-private fun HistoryEntryDetail(
-    entry: CalculationHistory,
-    onDelete: () -> Unit,
-    onRestore: () -> Unit
-) {
-    val inputs = remember(entry.inputsJson) {
-        try { Json.decodeFromString<Map<String, String>>(entry.inputsJson) } catch (e: Exception) { emptyMap() }
-    }
-    val results = remember(entry.resultsJson) {
-        try { Json.decodeFromString<Map<String, String>>(entry.resultsJson) } catch (e: Exception) { emptyMap() }
-    }
-    val date = remember(entry.timestamp) {
-        SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault()).format(Date(entry.timestamp))
-    }
-
-    Column(
+private fun DetailLine(label: String, value: String, emphasised: Boolean) {
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = Spacing.m, end = Spacing.xs, bottom = Spacing.m)
+            .padding(end = Spacing.s),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.m),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = date,
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            IconButton(onClick = onRestore) {
-                Icon(
-                    imageVector = Icons.Rounded.Restore,
-                    contentDescription = "Restore",
-                    tint = MaterialTheme.colorScheme.primary
-                )
-            }
-            IconButton(onClick = onDelete) {
-                Icon(
-                    imageVector = Icons.Rounded.DeleteOutline,
-                    contentDescription = "Delete",
-                    tint = MaterialTheme.colorScheme.error
-                )
-            }
-        }
-
-        Column(
-            modifier = Modifier.padding(end = Spacing.s),
-            verticalArrangement = Arrangement.spacedBy(Spacing.xs)
-        ) {
-            inputs.forEach { (key, value) ->
-                Text(
-                    text = "$key: $value",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            results.forEach { (key, value) ->
-                Text(
-                    text = "$key: $value",
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-        }
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
+        Text(
+            text = value,
+            style = if (emphasised) MaterialTheme.typography.numberMedium else MaterialTheme.typography.numberSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.End,
+        )
     }
 }
 
 @Composable
-private fun HistoryEmptyState(modifier: Modifier = Modifier) {
+private fun FallbackGlyph() {
+    Box(
+        modifier = Modifier
+            .size(Sizes.glyph)
+            .clip(MaterialTheme.shapes.small)
+            .background(MaterialTheme.colorScheme.surfaceVariant),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = Icons.Rounded.History,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(Sizes.icon),
+        )
+    }
+}
+
+@Composable
+private fun HistoryEmptyState(
+    filtered: Boolean,
+    onAction: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -341,25 +373,49 @@ private fun HistoryEmptyState(modifier: Modifier = Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Icon(
-            imageVector = Icons.Rounded.History,
-            contentDescription = null,
-            modifier = Modifier.size(EmptyIconSize),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(modifier = Modifier.height(Spacing.l))
         Text(
             text = "No calculations yet",
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onBackground,
+            textAlign = TextAlign.Center,
         )
-        Spacer(modifier = Modifier.height(Spacing.s))
+        Spacer(Modifier.height(Spacing.xs))
         Text(
-            text = "Results you calculate are saved here so you can restore them later.",
+            text = if (filtered) "Results from this tool are saved here." else "Results from any tool are saved here so you can reopen them.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(Spacing.l))
+        TcButton(
+            text = if (filtered) "Back to tool" else "Open a tool",
+            onClick = onAction,
+            modifier = Modifier.heightIn(min = Sizes.row),
         )
     }
+}
+
+private fun decodeMap(json: String): Map<String, String> =
+    try {
+        Json.decodeFromString<Map<String, String>>(json)
+    } catch (_: Exception) {
+        emptyMap()
+    }
+
+private fun groupByDay(entries: List<CalculationHistory>): List<HistoryDay> {
+    val zone = ZoneId.systemDefault()
+    val today = LocalDate.now(zone)
+    val sameYear = DateTimeFormatter.ofPattern("EEE, d MMM", Locale.getDefault())
+    val otherYear = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.getDefault())
+    return entries
+        .groupBy { Instant.ofEpochMilli(it.timestamp).atZone(zone).toLocalDate() }
+        .map { (date, dayEntries) ->
+            val label = when {
+                date == today -> "Today"
+                date == today.minusDays(1) -> "Yesterday"
+                date.year == today.year -> sameYear.format(date)
+                else -> otherYear.format(date)
+            }
+            HistoryDay(key = date.toString(), label = label, entries = dayEntries)
+        }
 }

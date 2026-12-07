@@ -1,6 +1,23 @@
 package com.brohit.truecalc.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -9,14 +26,18 @@ import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -30,6 +51,10 @@ import com.brohit.truecalc.domain.ThemeMode
 import com.brohit.truecalc.ui.navigation.Route
 import com.brohit.truecalc.ui.navigation.createNavGraph
 import com.brohit.truecalc.ui.navigation.rememberNavigationController
+import com.brohit.truecalc.ui.components.kit.TcDivider
+import com.brohit.truecalc.ui.theme.Sizes
+import com.brohit.truecalc.ui.theme.Spacing
+import com.brohit.truecalc.ui.theme.TcTheme
 import com.brohit.truecalc.ui.theme.TrueCalcTheme
 
 @Composable
@@ -67,14 +92,13 @@ fun MainAppScreen(
                     currentDestination?.hierarchy?.any { it.hasRoute(item.route::class) } == true
                 }
                 if (showBottomBar) {
-                    NavigationBar {
+                    TcBottomBar {
                         items.forEach { item ->
                             val selected = currentDestination?.hierarchy?.any {
                                 it.hasRoute(item.route::class)
                             } == true
-                            NavigationBarItem(
-                                icon = { Icon(item.icon, contentDescription = item.label) },
-                                label = { Text(item.label) },
+                            TcBottomBarItem(
+                                item = item,
                                 selected = selected,
                                 onClick = {
                                     navController.navigate(item.route) {
@@ -115,3 +139,75 @@ private data class BottomNavItem(
     val icon: ImageVector,
 )
 
+
+private val BottomBarHeight = 56.dp
+private val IndicatorWidth = 16.dp
+private val IndicatorHeight = 2.dp
+
+/**
+ * Custom compact bottom bar: 56dp panel with a hairline top edge; pads itself for the
+ * navigation bar so content and gesture area never overlap.
+ */
+@Composable
+private fun TcBottomBar(content: @Composable RowScope.() -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(TcTheme.colors.panel)
+    ) {
+        TcDivider()
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .windowInsetsPadding(WindowInsets.navigationBars)
+                .height(BottomBarHeight)
+                .selectableGroup(),
+            content = content,
+        )
+    }
+}
+
+/** One tab: icon and label; selected is ink with a short signal bar above, others muted. */
+@Composable
+private fun RowScope.TcBottomBarItem(
+    item: BottomNavItem,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val tint = if (selected) MaterialTheme.colorScheme.onSurface
+    else MaterialTheme.colorScheme.onSurfaceVariant
+    Box(
+        modifier = Modifier
+            .weight(1f)
+            .fillMaxHeight()
+            .selectable(selected = selected, role = Role.Tab, onClick = onClick),
+    ) {
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .width(IndicatorWidth)
+                .height(IndicatorHeight)
+                .clip(MaterialTheme.shapes.extraSmall)
+                .background(if (selected) TcTheme.colors.signal else Color.Transparent)
+        )
+        Column(
+            modifier = Modifier.align(Alignment.Center),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Icon(
+                imageVector = item.icon,
+                contentDescription = null,
+                tint = tint,
+                modifier = Modifier.size(Sizes.icon),
+            )
+            Spacer(Modifier.height(Spacing.xxs))
+            Text(
+                text = item.label,
+                style = MaterialTheme.typography.labelMedium,
+                color = tint,
+                maxLines = 1,
+            )
+        }
+    }
+}

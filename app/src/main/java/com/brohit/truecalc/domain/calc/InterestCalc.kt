@@ -1,5 +1,6 @@
 package com.brohit.truecalc.domain.calc
 
+import kotlin.math.floor
 import kotlin.math.pow
 
 data class InterestResult(
@@ -14,6 +15,22 @@ data class InterestResult(
         val Empty = InterestResult()
     }
 }
+
+/**
+ * Value of an investment at a point in time.
+ * @property years time from the start, in years (whole years, plus the final fractional point)
+ * @property invested total amount put in so far
+ * @property interest interest earned so far (cumulative)
+ * @property periodInterest interest earned since the previous row
+ * @property balance invested + interest
+ */
+data class GrowthRow(
+    val years: Double,
+    val invested: Double,
+    val interest: Double,
+    val periodInterest: Double,
+    val balance: Double,
+)
 
 /**
  * Compound interest, simple interest and fixed deposit maths, extracted verbatim from
@@ -92,5 +109,49 @@ object InterestCalc {
         val r = rate.toDoubleOrNull() ?: return InterestResult.Empty
         val t = time.toDoubleOrNull() ?: return InterestResult.Empty
         return block(p, r, toYears(t, isTimeInYears))
+    }
+
+    /** Most rows a growth table produces (the time fields allow up to 999 years). */
+    const val MAX_GROWTH_ROWS = 1000
+
+    /**
+     * Checkpoints for a growth table: 1, 2, ... whole years, plus [years] itself when it is
+     * fractional (e.g. 2.5 → 1, 2, 2.5; 0.5 → 0.5). Empty for non-positive / non-finite input.
+     */
+    fun yearCheckpoints(years: Double): List<Double> {
+        if (!years.isFinite() || years <= 0.0) return emptyList()
+        val whole = floor(years).toInt().coerceAtMost(MAX_GROWTH_ROWS)
+        val points = (1..whole).map { it.toDouble() }
+        return if (years - whole > 1e-9 && whole < MAX_GROWTH_ROWS) points + years else points
+    }
+
+    /** Year-by-year compound growth; the last row equals [compound] for the full [years]. */
+    fun yearlyGrowth(
+        principal: Double,
+        annualRatePercent: Double,
+        years: Double,
+        frequency: CompoundingFrequency,
+    ): List<GrowthRow> = growthRows(principal, years) { y ->
+        compound(principal, annualRatePercent, y, frequency).amount
+    }
+
+    /** Year-by-year simple interest growth; the last row equals [simple] for the full [years]. */
+    fun yearlyGrowth(principal: Double, annualRatePercent: Double, years: Double): List<GrowthRow> =
+        growthRows(principal, years) { y -> simple(principal, annualRatePercent, y).amount }
+
+    private inline fun growthRows(principal: Double, years: Double, balanceAt: (Double) -> Double): List<GrowthRow> {
+        if (!principal.isFinite() || principal <= 0.0) return emptyList()
+        var previous = 0.0
+        return yearCheckpoints(years).map { y ->
+            val balance = balanceAt(y)
+            val interest = balance - principal
+            GrowthRow(
+                years = y,
+                invested = principal,
+                interest = interest,
+                periodInterest = interest - previous,
+                balance = balance,
+            ).also { previous = interest }
+        }
     }
 }

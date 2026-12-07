@@ -16,6 +16,8 @@ import com.brohit.truecalc.domain.FixedChargesRepository
 import com.brohit.truecalc.domain.HistoryManager
 import com.brohit.truecalc.domain.calc.EmiCalc
 import com.brohit.truecalc.domain.calc.EmiCharge
+import com.brohit.truecalc.domain.calc.EmiMonthRow
+import com.brohit.truecalc.domain.calc.EmiYearRow
 import com.brohit.truecalc.domain.model.TextFieldState
 import com.brohit.truecalc.ui.navigation.Route
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -71,7 +73,14 @@ data class EmiCalculatorState(
     val eir: Double = 0.0,
     /** Text for the Share action; null until there is a valid result. */
     val shareText: String? = null,
+    /** Yearly amortization (principal + charges repaid); empty when there is no result. */
+    val yearly: List<EmiYearRow> = emptyList(),
+    /** Monthly amortization, only kept for short tenures (up to 36 months) to chart month by month. */
+    val monthly: List<EmiMonthRow> = emptyList(),
 ) {
+    /** Loan amount without charges or interest: total paid - interest - charges. */
+    val principalAmount: Double get() = tp - ti - tc
+
     /** True when the inputs produced a usable installment. */
     val hasResult: Boolean get() = mp > 0 && mp.isFinite()
 
@@ -199,7 +208,17 @@ class EmiCalculatorViewModel @Inject constructor(
             tc = result.totalCharges,
             eir = result.effectiveInterestRate
         )
-        return if (state.hasResult) state.copy(shareText = shareTextFor(input, state)) else state
+        if (!state.hasResult) return state
+        val principal = input.principal.toDoubleOrNull() ?: 0.0
+        val rate = input.rate.toDoubleOrNull() ?: 0.0
+        val months = input.term.toIntOrNull()?.let { if (input.isTermInYears) it * 12 else it } ?: 0
+        // Same basis as EmiCalc.calculate: the EMI is computed on principal + charges.
+        val schedule = EmiCalc.schedule(principal + result.totalCharges, rate, months)
+        return state.copy(
+            shareText = shareTextFor(input, state),
+            yearly = EmiCalc.yearlySchedule(schedule),
+            monthly = if (schedule.size <= 36) schedule else emptyList(),
+        )
     }
 
     private fun shareTextFor(input: EmiInput, state: EmiCalculatorState): String {

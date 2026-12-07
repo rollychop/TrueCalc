@@ -11,7 +11,6 @@ import com.brohit.truecalc.ui.tools.ToolRegistry
 import com.brohit.truecalc.ui.tools.ToolSpec
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -49,9 +48,6 @@ class SearchViewModel @Inject constructor(
             ToolRegistry.all.take(SUGGESTION_LIMIT)
         )
 
-    private val _isSearching = MutableStateFlow(false)
-    val isSearching = _isSearching.asStateFlow()
-
     val recentQueries: StateFlow<List<String>> = repository.getRecentQueries()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
@@ -63,19 +59,16 @@ class SearchViewModel @Inject constructor(
         query.value = input
         val text = input.text
         searchJob?.cancel()
+        if (text.isBlank()) {
+            _filteredTools.value = emptyList()
+            _filteredHistory.value = emptyList()
+            return
+        }
+        // Tool search is in-memory: update immediately, no debounce or loading state.
+        _filteredTools.value = ToolRegistry.search(text)
         searchJob = viewModelScope.launch {
-            if (text.isNotBlank()) {
-                _isSearching.value = true
-                delay(300L)
-                _filteredTools.value = ToolRegistry.search(text)
-                repository.searchCalculationHistory(text).collect { history ->
-                    _filteredHistory.value = history
-                    _isSearching.value = false
-                }
-            } else {
-                _isSearching.value = false
-                _filteredTools.value = emptyList()
-                _filteredHistory.value = emptyList()
+            repository.searchCalculationHistory(text).collect { history ->
+                _filteredHistory.value = history
             }
         }
     }

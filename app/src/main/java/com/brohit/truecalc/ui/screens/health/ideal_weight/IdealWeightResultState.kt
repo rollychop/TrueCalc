@@ -5,4 +5,8 @@ data class IdealWeightResultState(
     val idealWeight: String = "",
     /** Text for the Share action; null until there is a valid result. */
     val shareText: String? = null,
+    /** Formula name to formatted kg ("74.99"), for the comparison table. */
+    val formulas: List<Pair<String, String>> = emptyList(),
+    /** Weight range for a healthy BMI at this height, e.g. "59.9 – 80.7"; null when unknown. */
+    val healthyRange: String? = null,
 )

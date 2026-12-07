@@ -93,6 +93,8 @@ class SplitBillViewModel @Inject constructor(
             rows = rows,
             shareText = "Bill ${r.total.toFixed2INR()} (incl. $tipText tip) split ${r.people} ways: " +
                     "$perPerson each — via TrueCalc",
+            billAmount = r.bill,
+            tipAmount = r.tip,
         )
     }
 
@@ -106,7 +108,7 @@ class SplitBillViewModel @Inject constructor(
                 "Tip" to "${inputs.tip.ifBlank { "0" }}%",
                 "Round up" to if (inputs.roundUp) "Yes" else "No",
             ),
-            results = result.rows.associate { it.label to it.value },
+            results = mapOf("Per person" to result.perPerson.orEmpty()) + result.rows.associate { it.label to it.value },
             restorationInputs = mapOf(
                 "bill" to inputs.bill,
                 "people" to inputs.people,

@@ -24,4 +24,7 @@ data class AgeResultState(
     val nextBirthday: List<BreakdownRow> = emptyList(),
     val emptyText: String = "Pick a date of birth to see the exact age",
     val shareText: String? = null,
+    /** Days since the last birthday and days to the next, for the year bar; 0 without a result. */
+    val daysSinceBirthday: Long = 0,
+    val daysToBirthday: Long = 0,
 )

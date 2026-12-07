@@ -2,9 +2,14 @@ package com.brohit.truecalc.ui.screens.everyday.gst
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.brohit.truecalc.core.TextUtils.toFixed2INR
 import com.brohit.truecalc.domain.calc.GstMode
+import com.brohit.truecalc.ui.components.chart.ChartSlice
+import com.brohit.truecalc.ui.components.chart.StackedBar
 import com.brohit.truecalc.ui.components.tool.BreakdownRow
 import com.brohit.truecalc.ui.components.tool.BreakdownSection
 import com.brohit.truecalc.ui.components.tool.ChipSelector
@@ -18,6 +23,7 @@ import com.brohit.truecalc.ui.components.tool.ToolScreen
 import com.brohit.truecalc.ui.components.tool.UnitToggle
 import com.brohit.truecalc.ui.navigation.AppNavigator
 import com.brohit.truecalc.ui.navigation.Route
+import com.brohit.truecalc.ui.theme.TcTheme
 import com.brohit.truecalc.ui.tools.ToolRegistry
 
 @Composable
@@ -71,7 +77,26 @@ fun GstContent(
     )
 
     if (state.heroValue != null) {
-        BreakdownSection(rows = state.rows)
+        val net = state.net
+        val cgst = state.cgst
+        val sgst = state.sgst
+        val colors = TcTheme.colors
+        BreakdownSection(
+            rows = state.rows,
+            chart = if (net != null && cgst != null && sgst != null) {
+                {
+                    StackedBar(
+                        slices = listOf(
+                            ChartSlice("Net amount", net, colors.chartInk),
+                            ChartSlice("CGST", cgst, colors.chartSignal),
+                            ChartSlice("SGST", sgst, colors.chartSage),
+                        ),
+                        valueFormatter = { it.toFixed2INR() },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            } else null,
+        )
     }
 
     ToolInfo(
@@ -104,6 +129,9 @@ private fun GstContentPreview() {
                     BreakdownRow("Total GST (18%)", "₹180.00"),
                     BreakdownRow("Gross amount (incl. GST)", "₹1,180.00", emphasized = true),
                 ),
+                net = 1000.0,
+                cgst = 90.0,
+                sgst = 90.0,
             ),
         )
     }

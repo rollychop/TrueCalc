@@ -46,10 +46,10 @@ class ToolRegistryTest {
     }
 
     @Test
-    fun everydayPack_isMarkedNew() {
+    fun newestTools_areMarkedNew() {
         val newIds = ToolRegistry.all.filter { it.isNew }.map { it.id }.toSet()
         assertEquals(
-            setOf("calculator", "percentage", "discount", "gst", "split_bill", "age", "date_calc", "unit_converter"),
+            setOf("calculator", "gst", "unit_converter"),
             newIds,
         )
     }
