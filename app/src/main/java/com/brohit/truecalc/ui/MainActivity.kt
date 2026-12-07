@@ -6,6 +6,7 @@ import android.content.IntentSender
 import android.os.Bundle
 import com.brohit.truecalc.ui.navigation.toRoute
 import com.brohit.truecalc.ui.navigation.ExternalRoutes
+import com.brohit.truecalc.ui.navigation.Route
 import com.brohit.truecalc.core.ToolLink
 import android.util.Log
 import android.view.View
@@ -88,8 +89,15 @@ class MainActivity : ComponentActivity() {
         handleViewIntent(intent)
     }
 
+    /** Launcher "Search" shortcut (res/xml/shortcuts.xml, per flavor). */
+    private val ACTION_SEARCH = "com.brohit.truecalc.action.SEARCH"
+
     /** Opens a shared tool link (https://truecalc.klabs.in/t/...) on its tool with the inputs filled. */
     private fun handleViewIntent(intent: Intent?) {
+        if (intent?.action == ACTION_SEARCH) {
+            ExternalRoutes.open(Route.SearchScreen)
+            return
+        }
         if (intent?.action != Intent.ACTION_VIEW) return
         val link = intent.dataString ?: return
         val route = ToolLink.parse(link)?.toRoute() ?: return

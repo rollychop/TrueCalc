@@ -28,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.background
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
@@ -103,18 +104,13 @@ fun HomeContent(
     val categories = remember { ToolRegistry.byCategory() }
     val gutter = Modifier.padding(horizontal = Spacing.l)
 
+    // Search sits at the bottom, in thumb reach, and stays there while the tools scroll.
+    Box(modifier = modifier.fillMaxSize()) {
     LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = Spacing.xl),
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = DockedSearchClearance),
     ) {
         item(key = "header") { HomeHeader(actions = actions) }
-        item(key = "search") {
-            PersistentSearchBar(
-                onClick = onSearch,
-                placeholder = "Search ${ToolRegistry.all.size} tools",
-                modifier = gutter.padding(bottom = Spacing.s),
-            )
-        }
 
         if (pinned.isNotEmpty()) {
             pillRow(key = "pinned", title = "Pinned", tools = pinned, onOpenTool = onOpenTool)
@@ -152,6 +148,33 @@ fun HomeContent(
                 )
             }
         }
+    }
+        DockedSearch(onSearch = onSearch, modifier = Modifier.align(Alignment.BottomCenter))
+    }
+}
+
+/** Space the list leaves at the bottom so its last row can scroll clear of [DockedSearch]. */
+private val DockedSearchClearance = 88.dp
+
+/** The search bar docked above the bottom navigation, over a short fade of the background. */
+@Composable
+private fun DockedSearch(onSearch: () -> Unit, modifier: Modifier = Modifier) {
+    val background = MaterialTheme.colorScheme.background
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(
+                androidx.compose.ui.graphics.Brush.verticalGradient(
+                    0f to background.copy(alpha = 0f),
+                    0.35f to background,
+                )
+            )
+            .padding(start = Spacing.l, end = Spacing.l, top = Spacing.xl, bottom = Spacing.m),
+    ) {
+        PersistentSearchBar(
+            onClick = onSearch,
+            placeholder = "Search or type 18% of 2500",
+        )
     }
 }
 

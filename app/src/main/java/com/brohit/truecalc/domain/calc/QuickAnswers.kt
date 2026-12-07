@@ -18,6 +18,7 @@ data class QuickAnswer(
  * - `18% of 2500` → Percentage
  * - `2500 + 18% gst`, `2950 incl 18% gst`, `18% gst on 2500` → GST
  * - `5 km to mi`, `100 f in c`, `2 gb to mb` → Unit converter
+ * - `emi 25l 9% 20y`, `loan 5 lakh at 8.5% for 36 months` → EMI
  * - `12*7+3`, `(4+5)/3` → Calculator
  */
 object QuickAnswers {
@@ -33,9 +34,66 @@ object QuickAnswers {
     private val hasOperatorBetweenNumbers = Regex("""\d\s*[)]*\s*[+\-−*/×÷^]\s*[(]*\s*\d""")
 
     fun answer(query: String): QuickAnswer? {
-        val q = query.trim().lowercase().replace(",", "").replace(Regex("\\s+"), " ")
+        val q = normalize(query)
         if (q.isEmpty() || q.length > 60) return null
-        return percent(q) ?: gst(q) ?: convert(q) ?: arithmetic(q)
+        return percent(q) ?: gst(q) ?: emi(q) ?: convert(q) ?: arithmetic(q)
+    }
+
+    /** Leading question words people type before the maths ("what is 5% of 100?"). */
+    private val filler = Regex("""^(?:what(?:'s| is)|whats|how much is|calculate|calc|find|convert|compute|tell me)\s+""")
+
+    /** Lower-cased, commas and question filler removed, single spaces: "What is 5% of 1,000?" → "5% of 1000". */
+    fun normalize(query: String): String {
+        var q = query.trim().lowercase().replace(",", "").replace(Regex("\\s+"), " ")
+        q = q.trimEnd('?', '=', '.', ' ').replace(filler, "").removePrefix("the ").trim()
+        return q
+    }
+
+    private val emiWord = Regex("""\b(?:emi|loan|mortgage)\b""")
+    private val emiRate = Regex("""(\d+(?:\.\d+)?)\s*(?:%|percent\b|pc\b)""")
+    private val emiTerm = Regex("""(\d+(?:\.\d+)?)\s*(years?|yrs?|y|months?|mos?|m)\b""")
+    private val emiAmount = Regex("""(\d+(?:\.\d+)?)\s*(crores?|cr|lakhs?|lacs?|l|k|thousand)?\b""")
+
+    /** "emi 25l 9% 20y": an amount (with k / lakh / crore), a rate with %, and a term in years or months. */
+    private fun emi(q: String): QuickAnswer? {
+        if (!emiWord.containsMatchIn(q)) return null
+        val rateMatch = emiRate.find(q) ?: return null
+        val termMatch = emiTerm.findAll(q).firstOrNull { it.range.first != rateMatch.range.first } ?: return null
+        val amountMatch = emiAmount.findAll(q).firstOrNull { m ->
+            m.range.first != rateMatch.range.first && m.range.first != termMatch.range.first
+        } ?: return null
+
+        val multiplier = when (amountMatch.groupValues[2]) {
+            "k", "thousand" -> 1e3
+            "l", "lac", "lacs", "lakh", "lakhs" -> 1e5
+            "cr", "crore", "crores" -> 1e7
+            else -> 1.0
+        }
+        val principal = amountMatch.groupValues[1].toDouble() * multiplier
+        val rate = rateMatch.groupValues[1]
+        val termValue = termMatch.groupValues[1]
+        val inYears = termMatch.groupValues[2].startsWith("y")
+        if (principal <= 0.0 || (!inYears && termValue.contains('.'))) return null
+
+        val principalText = java.math.BigDecimal.valueOf(principal).stripTrailingZeros().toPlainString()
+        val result = EmiCalc.calculate(principalText, rate, termValue, inYears)
+        if (result.monthlyPayment <= 0.0 || result.monthlyPayment.isNaN()) return null
+        val termLabel = when {
+            !inYears -> "$termValue months"
+            termValue == "1" -> "1 year"
+            else -> "$termValue years"
+        }
+        return QuickAnswer(
+            toolId = "emi",
+            inputs = mapOf(
+                "principal" to principalText,
+                "rate" to rate,
+                "term" to termValue,
+                "isTermInYears" to inYears.toString(),
+            ),
+            question = "EMI on ₹${CalcFormat.number(principal)} at $rate% for $termLabel",
+            answer = "₹${CalcFormat.number(result.monthlyPayment)}/month",
+        )
     }
 
     private fun percent(q: String): QuickAnswer? {

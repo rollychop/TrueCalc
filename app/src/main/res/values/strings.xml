@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">True Calc</string>
+    <string name="shortcut_search_short">Search</string>
+    <string name="shortcut_search_long">Search or calculate</string>
 </resources>

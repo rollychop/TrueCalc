@@ -1,7 +1,7 @@
 package com.brohit.truecalc.ui.components.tool
 
 import androidx.compose.material.icons.rounded.Image
-import androidx.compose.material.icons.rounded.AddToHomeScreen
+import androidx.compose.material.icons.automirrored.rounded.AddToHomeScreen
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -81,6 +81,9 @@ internal val ToolContentPadding = PaddingValues(
  *   screen (e.g. a keypad): a non-scrolling column that gets the full remaining height, so
  *   children can use `Modifier.weight`.
  */
+/** True while the content is being drawn for a share image: hide edit-only controls then. */
+val LocalShareCapture = androidx.compose.runtime.compositionLocalOf { false }
+
 @Composable
 fun ToolScaffold(
     title: String,
@@ -103,6 +106,8 @@ fun ToolScaffold(
     // Records the content column so "Share image" can export it, including the part scrolled off screen.
     val captureLayer = rememberGraphicsLayer()
     val scope = rememberCoroutineScope()
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
+    var capturing by remember { mutableStateOf(false) }
     val capture = Modifier.drawWithContent {
         captureLayer.record { this@drawWithContent.drawContent() }
         drawLayer(captureLayer)
@@ -145,7 +150,16 @@ fun ToolScaffold(
                         onShareImage = if (showShare && shareText != null) {
                             {
                                 scope.launch {
-                                    val bitmap = captureLayer.toImageBitmap().asAndroidBitmap()
+                                    // Redraw once without focus or edit controls, then capture.
+                                    focusManager.clearFocus()
+                                    capturing = true
+                                    val bitmap = try {
+                                        androidx.compose.runtime.withFrameNanos { }
+                                        androidx.compose.runtime.withFrameNanos { }
+                                        captureLayer.toImageBitmap().asAndroidBitmap()
+                                    } finally {
+                                        capturing = false
+                                    }
                                     ShareImage.share(
                                         context = context,
                                         capture = bitmap,
@@ -189,8 +203,11 @@ fun ToolScaffold(
                     .padding(ToolContentPadding)
             },
             verticalArrangement = Arrangement.spacedBy(Spacing.m),
-            content = content,
-        )
+        ) {
+            androidx.compose.runtime.CompositionLocalProvider(LocalShareCapture provides capturing) {
+                content()
+            }
+        }
     }
 }
 
@@ -249,7 +266,7 @@ private fun ToolOverflowMenu(
                 DropdownMenuItem(
                     text = { Text("Add to home screen", style = MaterialTheme.typography.bodyLarge) },
                     leadingIcon = {
-                        Icon(Icons.Rounded.AddToHomeScreen, contentDescription = null, tint = scheme.onSurfaceVariant)
+                        Icon(Icons.AutoMirrored.Rounded.AddToHomeScreen, contentDescription = null, tint = scheme.onSurfaceVariant)
                     },
                     onClick = {
                         expanded = false

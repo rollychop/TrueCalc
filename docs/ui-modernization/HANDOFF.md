@@ -65,3 +65,9 @@ Branch `ui-redesign`, PR #4 (rollychop/TrueCalc). Built, unit tests pass, every 
   - `domain/calc/QuickAnswers.kt` handles "18% of 2500", "2500 + 18% gst", "5 km to mi" and "12*7+3". Each answer card opens its tool with the inputs filled in.
   - `TextSearch` tolerates typos: 1 edit for words up to 6 letters, 2 for longer ones.
 - **Server:** `web/` (see `web/README.md`) is the nginx site on `oci-server`. Before the Play release, add the Play App Signing SHA-256 to `assetlinks.json`.
+
+## Search-first (branch `search-first`)
+- Home search is docked at the bottom, above the nav bar (`DockedSearch` in HomeScreen.kt). The launcher has a static "Search" shortcut (`res/xml/shortcuts.xml`, per flavor, action `com.brohit.truecalc.action.SEARCH`) plus 3 dynamic tool shortcuts.
+- `QuickAnswers.normalize` strips question filler ("what is 5% of 100?").
+- `QuerySuggestions` gives completions for half-typed queries, each already answered: "Did you mean" rows with the typed part in bold. The empty search screen shows "Try" example chips.
+- Next: an offline on-device model (Cactus Needle, see docs/smart-assistant) for anything the regex parsers miss, mapping to the same `toolId` + restoration inputs.
