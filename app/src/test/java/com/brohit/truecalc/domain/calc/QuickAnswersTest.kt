@@ -45,6 +45,30 @@ class QuickAnswersTest {
     }
 
     @Test
+    fun emi() {
+        val a = QuickAnswers.answer("emi 25l 9% 20y")!!
+        assertEquals("emi", a.toolId)
+        assertEquals(
+            mapOf("principal" to "2500000", "rate" to "9", "term" to "20", "isTermInYears" to "true"),
+            a.inputs,
+        )
+        assertEquals("₹22,493.15/month", a.answer)
+
+        val months = QuickAnswers.answer("Loan 5 lakh at 8.5% for 36 months")!!
+        assertEquals(mapOf("principal" to "500000", "rate" to "8.5", "term" to "36", "isTermInYears" to "false"), months.inputs)
+
+        assertEquals("10000000", QuickAnswers.answer("home loan 1 cr 8.4% 30 years")!!.inputs["principal"])
+        assertEquals("250000", QuickAnswers.answer("emi 250k 12% 2 yrs")!!.inputs["principal"])
+    }
+
+    @Test
+    fun emi_needsAmountRateAndTerm() {
+        assertNull(QuickAnswers.answer("emi 25l 9%"))
+        assertNull(QuickAnswers.answer("emi 9% 20y"))
+        assertNull(QuickAnswers.answer("25l 9% 20y"))
+    }
+
+    @Test
     fun arithmetic() {
         val a = QuickAnswers.answer("12*7+3")!!
         assertEquals("calculator", a.toolId)

@@ -26,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
@@ -232,12 +233,17 @@ fun NumberField(
                         Text(suffix, style = affixStyle, color = scheme.onSurfaceVariant, maxLines = 1)
                     }
                     if (state.text.isNotEmpty() && enabled) {
-                        TcIconButton(
-                            icon = Icons.Rounded.Close,
-                            contentDescription = "Clear $label",
-                            onClick = { state.updateText("") },
-                            tint = scheme.onSurfaceVariant,
-                        )
+                        // Invisible (but still laid out) in share images, so the field doesn't shift.
+                        androidx.compose.foundation.layout.Box(
+                            Modifier.alpha(if (LocalShareCapture.current) 0f else 1f)
+                        ) {
+                            TcIconButton(
+                                icon = Icons.Rounded.Close,
+                                contentDescription = "Clear $label",
+                                onClick = { state.updateText("") },
+                                tint = scheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
             },
