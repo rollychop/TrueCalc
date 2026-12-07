@@ -82,6 +82,7 @@ fun ToolScaffold(
     onHistory: (() -> Unit)? = null,
     onReset: (() -> Unit)? = null,
     shareText: String? = null,
+    shareLink: () -> String? = { null },
     showShare: Boolean = true,
     scrollable: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
@@ -118,7 +119,10 @@ fun ToolScaffold(
                 if (showShare || onReset != null) {
                     ToolOverflowMenu(
                         onShare = if (showShare && shareText != null) {
-                            { shareResult(context, title, shareText) }
+                            {
+                                val link = shareLink()
+                                shareResult(context, title, if (link == null) shareText else "$shareText\n\n$link")
+                            }
                         } else null,
                         showShare = showShare,
                         onReset = onReset,

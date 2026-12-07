@@ -52,6 +52,8 @@ import com.brohit.truecalc.ui.navigation.Route
 import com.brohit.truecalc.ui.navigation.createNavGraph
 import com.brohit.truecalc.ui.navigation.rememberNavigationController
 import com.brohit.truecalc.ui.components.kit.TcDivider
+import androidx.compose.runtime.LaunchedEffect
+import com.brohit.truecalc.ui.navigation.ExternalRoutes
 import com.brohit.truecalc.ui.theme.Sizes
 import com.brohit.truecalc.ui.theme.Spacing
 import com.brohit.truecalc.ui.theme.TcTheme
@@ -78,6 +80,14 @@ fun MainAppScreen(
         val navigationController = rememberNavigationController(navController)
         val navBackStackEntry by navController.currentBackStackEntryAsState()
         val currentDestination = navBackStackEntry?.destination
+
+        // Shared links and launcher shortcuts open their tool on top of Home.
+        val externalRoute by ExternalRoutes.pending.collectAsStateWithLifecycle()
+        LaunchedEffect(externalRoute) {
+            val route = externalRoute ?: return@LaunchedEffect
+            ExternalRoutes.consume()
+            navController.navigate(route)
+        }
 
         // Pinned tools and categories live on Home, so three tabs are enough.
         val items = listOf(

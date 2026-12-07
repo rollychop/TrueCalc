@@ -33,6 +33,7 @@ fun ToolScreen(
     shareText: String? = null,
     scrollable: Boolean = true,
     favoritesViewModel: FavoritesViewModel = hiltViewModel(),
+    shareLinkViewModel: ShareLinkViewModel = hiltViewModel(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val route: Route = tool.route
@@ -61,7 +62,17 @@ fun ToolScreen(
         },
         onReset = onReset,
         shareText = shareText,
+        // The link reopens this tool with the same inputs (or the web page when the app isn't installed).
+        shareLink = { shareLinkViewModel.linkFor(tool) },
         scrollable = scrollable,
         content = content,
     )
+}
+
+@dagger.hilt.android.lifecycle.HiltViewModel
+class ShareLinkViewModel @javax.inject.Inject constructor(
+    private val historyManager: com.brohit.truecalc.domain.HistoryManager,
+) : androidx.lifecycle.ViewModel() {
+    fun linkFor(tool: ToolSpec): String? =
+        com.brohit.truecalc.ui.navigation.toolLinkFor(tool.id, historyManager.latestInputs(tool.route))
 }
