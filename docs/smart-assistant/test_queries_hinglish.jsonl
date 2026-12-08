@@ -1,0 +1,40 @@
+{"query": "25 lakh ka emi 8.5% par 20 saal", "expected": [{"name": "calculate_emi", "arguments": {"principal": 2500000, "annual_rate": 8.5, "tenure": 20}}]}
+{"query": "home loan 40 lac 9% 15 sal ki emi kitni hogi", "expected": [{"name": "calculate_emi", "arguments": {"principal": 4000000, "annual_rate": 9, "tenure": 15}}]}
+{"query": "car loan 6L 10% 48 mahine", "expected": [{"name": "calculate_emi", "arguments": {"principal": 600000, "annual_rate": 10, "tenure": 48, "tenure_unit": "months"}}]}
+{"query": "emi 50k 18% 12m", "expected": [{"name": "calculate_emi", "arguments": {"principal": 50000, "annual_rate": 18, "tenure": 12, "tenure_unit": "months"}}]}
+{"query": "emi of 1 cr @ 8.4 for 30 yrs", "expected": [{"name": "calculate_emi", "arguments": {"principal": 10000000, "annual_rate": 8.4, "tenure": 30}}]}
+{"query": "loan 3.5 lakh 12 pc 3 yr", "expected": [{"name": "calculate_emi", "arguments": {"principal": 350000, "annual_rate": 12, "tenure": 3}}]}
+{"query": "2 lakh par 8% chakravridhi byaj 5 saal", "expected": [{"name": "calculate_compound_interest", "arguments": {"principal": 200000, "annual_rate": 8, "time": 5}}]}
+{"query": "50000 ka simple interest 10% 2 saal", "expected": [{"name": "calculate_simple_interest", "arguments": {"principal": 50000, "annual_rate": 10, "time": 2}}]}
+{"query": "saral byaj 1 lakh 6% 3 years", "expected": [{"name": "calculate_simple_interest", "arguments": {"principal": 100000, "annual_rate": 6, "time": 3}}]}
+{"query": "fd 5 lac 7.1% p.a. 2 saal", "expected": [{"name": "calculate_fixed_deposit", "arguments": {"principal": 500000, "annual_rate": 7.1, "time": 2}}]}
+{"query": "1 lakh ki fd 6.5% 18 mahine", "expected": [{"name": "calculate_fixed_deposit", "arguments": {"principal": 100000, "annual_rate": 6.5, "time": 18, "time_unit": "months"}}]}
+{"query": "rd 3000 har mahine 6.7% 5 saal", "expected": [{"name": "calculate_recurring_deposit", "arguments": {"installment": 3000, "annual_rate": 6.7, "time": 5}}]}
+{"query": "ci 75000 9% compounded quarterly 4 yrs", "expected": [{"name": "calculate_compound_interest", "arguments": {"principal": 75000, "annual_rate": 9, "time": 4, "compounding": "Quarterly"}}]}
+{"query": "mera bmi 65 kg 168 cm", "expected": [{"name": "calculate_bmi", "arguments": {"weight_kg": 65, "height_cm": 168}}]}
+{"query": "bmi 5'6\" 70kg", "expected": [{"name": "calculate_bmi", "arguments": {"weight_kg": 70, "height_cm": 167.6}}]}
+{"query": "bmi weight 154 lbs height 170 cm", "expected": [{"name": "calculate_bmi", "arguments": {"weight_kg": 69.9, "height_cm": 170}}]}
+{"query": "calories 30 saal ladki 55 kg 160 cm lightly active", "expected": [{"name": "calculate_daily_calories", "arguments": {"age": 30, "weight_kg": 55, "height_cm": 160, "gender": "Female", "activity": "Lightly active"}}]}
+{"query": "ideal weight ladka 175 cm", "expected": [{"name": "calculate_ideal_weight", "arguments": {"height_cm": 175, "gender": "Male"}}]}
+{"query": "2500 ka 18%", "expected": [{"name": "calculate_percentage", "arguments": {"mode": "percent_of", "x": 18, "y": 2500}}]}
+{"query": "2.5 lakh ka 12 percent", "expected": [{"name": "calculate_percentage", "arguments": {"mode": "percent_of", "x": 12, "y": 250000}}]}
+{"query": "45 is what percent of 60", "expected": [{"name": "calculate_percentage", "arguments": {"mode": "what_percent", "x": 45, "y": 60}}]}
+{"query": "salary hike from 50000 to 60000 percentage increase", "expected": [{"name": "calculate_percentage", "arguments": {"mode": "change", "x": 50000, "y": 60000}}]}
+{"query": "increase 1200 by 15%", "expected": [{"name": "calculate_percentage", "arguments": {"mode": "apply_change", "x": 1200, "y": 15, "direction": "increase"}}]}
+{"query": "5000 pe 18% gst lagao", "expected": [{"name": "calculate_gst", "arguments": {"amount": 5000, "rate": 18, "mode": "add"}}]}
+{"query": "1180 incl gst 18% nikalo", "expected": [{"name": "calculate_gst", "arguments": {"amount": 1180, "rate": 18, "mode": "remove"}}]}
+{"query": "gst 5% on 2,40,000", "expected": [{"name": "calculate_gst", "arguments": {"amount": 240000, "rate": 5, "mode": "add"}}]}
+{"query": "2999 ka 40% off", "expected": [{"name": "calculate_discount", "arguments": {"price": 2999, "discount_percent": 40}}]}
+{"query": "mrp 1500 discount 20% flat 100 off", "expected": [{"name": "calculate_discount", "arguments": {"price": 1500, "discount_percent": 20, "flat_off": 100}}]}
+{"query": "3600 ka bill 6 log mein split", "expected": [{"name": "split_bill", "arguments": {"bill": 3600, "people": 6}}]}
+{"query": "split 1,250 among 3 friends 5% tip", "expected": [{"name": "split_bill", "arguments": {"bill": 1250, "people": 3, "tip_percent": 5}}]}
+{"query": "10 kg to pounds", "expected": [{"name": "convert_units", "arguments": {"value": 10, "category": "weight", "from_unit": "kg", "to_unit": "lb"}}]}
+{"query": "meri umar kya hai born 15/08/1995", "expected": [{"name": "calculate_age", "arguments": {"date_of_birth": "1995-08-15"}}]}
+{"query": "days between 1 jan 2026 and 15 aug 2026", "expected": [{"name": "calculate_dates", "arguments": {"mode": "between", "start_date": "2026-01-01", "end_date": "2026-08-15"}}]}
+{"query": "45 din baad 2026-12-01", "expected": [{"name": "calculate_dates", "arguments": {"mode": "add", "start_date": "2026-12-01", "amount": 45, "unit": "days"}}]}
+{"query": "5 lakh par 9% byaj", "expected": []}
+{"query": "emi 25 lakh 9%", "expected": []}
+{"query": "loan 25 lakh 9% 20 years 2 people", "expected": []}
+{"query": "sona ka bhav kya hai", "expected": []}
+{"query": "fd ya rd kaunsa better hai", "expected": []}
+{"query": "bmi 70 kg", "expected": []}
