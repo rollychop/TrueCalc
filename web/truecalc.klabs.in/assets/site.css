@@ -8,6 +8,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 "Instrumen
 .top{display:flex;align-items:center;justify-content:space-between;padding:4px 0 12px}
 .top a{color:var(--ink);text-decoration:none;font-weight:600;display:flex;align-items:center;gap:10px}
 .top svg{width:30px;height:30px;border-radius:8px}
+.top nav{display:flex;align-items:center}
 .top nav a{font-weight:400;color:var(--muted);margin-left:14px;font-size:14px}
 h1{font-size:28px;line-height:1.2;margin:8px 0 6px;letter-spacing:-.01em}
 h2{font-size:21px;margin:32px 0 8px}
