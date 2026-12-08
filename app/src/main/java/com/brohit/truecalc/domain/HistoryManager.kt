@@ -14,7 +14,8 @@ import javax.inject.Singleton
 @Singleton
 class HistoryManager @Inject constructor(
     private val repository: HistoryRepository,
-    private val scope: CoroutineScope
+    private val scope: CoroutineScope,
+    private val reviewPromptTracker: ReviewPromptTracker,
 ) {
     private val debounceJobs = mutableMapOf<String, Job>()
 
@@ -49,6 +50,7 @@ class HistoryManager @Inject constructor(
                 restorationJson = Json.encodeToString(restorationInputs)
             )
             repository.addHistory(history)
+            reviewPromptTracker.calculationCompleted()
             debounceJobs.remove(routeStr)
         }
     }

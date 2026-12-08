@@ -168,6 +168,9 @@ dependencies {
     //in app update
     implementation(libs.app.update.ktx)
 
+    //in app review
+    implementation(libs.app.review.ktx)
+
 
 
     testImplementation(libs.junit)

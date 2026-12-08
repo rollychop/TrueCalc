@@ -27,7 +27,16 @@ import com.google.android.play.core.install.InstallStateUpdatedListener
 import com.google.android.play.core.install.model.AppUpdateType
 import com.google.android.play.core.install.model.InstallStatus
 import com.google.android.play.core.install.model.UpdateAvailability
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import com.brohit.truecalc.domain.ReviewPromptTracker
+import com.google.android.play.core.review.ReviewManagerFactory
+import com.google.android.play.core.ktx.launchReview
+import com.google.android.play.core.ktx.requestReview
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -38,6 +47,9 @@ class MainActivity : ComponentActivity() {
     }
 
     private lateinit var appUpdateManager: AppUpdateManager
+
+    @Inject
+    lateinit var reviewPromptTracker: ReviewPromptTracker
 
     /** Root view for Material snackbars; always available once the activity has a window. */
     private val rootView: View
@@ -81,6 +93,7 @@ class MainActivity : ComponentActivity() {
             MainAppScreen()
         }
         checkForAppUpdate()
+        setUpReviewPrompt(isNewSession = savedInstanceState == null)
         // No notification prompt at launch: users allow notifications from Settings.
     }
 
@@ -139,6 +152,24 @@ class MainActivity : ComponentActivity() {
                 }
             } else if (appUpdateInfo.installStatus() == InstallStatus.DOWNLOADED) {
                 notifyUpdateDownloaded()
+            }
+        }
+    }
+
+    /** Counts sessions and launches the Play review flow when [ReviewPromptTracker] says it is due. */
+    private fun setUpReviewPrompt(isNewSession: Boolean) {
+        if (!BuildConfig.IS_PLAY_BUILD) return // the flow only exists for Google Play installs
+        if (isNewSession) lifecycleScope.launch { reviewPromptTracker.sessionStarted() }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                reviewPromptTracker.requests.collect {
+                    runCatching {
+                        val manager = ReviewManagerFactory.create(this@MainActivity)
+                        val info = manager.requestReview()
+                        reviewPromptTracker.promptLaunched()
+                        manager.launchReview(this@MainActivity, info)
+                    }.onFailure { Log.d(TAG, "review flow unavailable", it) }
+                }
             }
         }
     }
