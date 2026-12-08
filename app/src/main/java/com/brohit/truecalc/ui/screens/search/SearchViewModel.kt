@@ -12,6 +12,7 @@ import com.brohit.truecalc.domain.calc.QuickAnswer
 import com.brohit.truecalc.domain.calc.ask.Assistant
 import com.brohit.truecalc.ui.tools.ToolRegistry
 import com.brohit.truecalc.ui.tools.ToolSpec
+import com.brohit.truecalc.ui.utils.StringProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,7 +29,10 @@ class SearchViewModel @Inject constructor(
     private val repository: SearchRepository,
     usageRepository: UsageRepository,
     private val analytics: AppAnalytics,
+    strings: StringProvider,
 ) : ViewModel() {
+
+    private val askLabels = AndroidAskLabels(strings)
 
     var query = mutableStateOf(TextFieldValue(""))
     private var searchJob: Job? = null
@@ -83,7 +87,7 @@ class SearchViewModel @Inject constructor(
         }
         // Tool search is in-memory: update immediately, no debounce or loading state.
         _filteredTools.value = ToolRegistry.search(text)
-        _answers.value = Assistant.answers(text)
+        _answers.value = Assistant.answers(text, labels = askLabels)
         _suggestions.value = com.brohit.truecalc.domain.calc.QuerySuggestions.suggest(text)
         searchJob = viewModelScope.launch {
             repository.searchCalculationHistory(text).collect { history ->

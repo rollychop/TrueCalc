@@ -1,5 +1,8 @@
 package com.brohit.truecalc.domain.calc
 
+import com.brohit.truecalc.domain.calc.ask.AskLabels
+import com.brohit.truecalc.domain.calc.ask.AskText
+import com.brohit.truecalc.domain.calc.ask.EnglishAskLabels
 import com.brohit.truecalc.domain.calc.ask.IntentParser
 import com.brohit.truecalc.domain.calc.ask.toQuickAnswer
 
@@ -159,17 +162,17 @@ object QuickAnswers {
         return null
     }
 
-    internal fun conversionAnswer(c: Conversion): QuickAnswer {
+    internal fun conversionAnswer(c: Conversion, labels: AskLabels = EnglishAskLabels): QuickAnswer {
         val value = c.valueText.toDouble()
         val result = UnitConverter.convert(value, c.from, c.to)
         return QuickAnswer(
             toolId = "unit_converter",
             inputs = mapOf("category" to c.category.key, "from" to c.from.id, "to" to c.to.id, "value" to c.valueText),
-            question = "${UnitConverter.format(value)} ${c.from.symbol} in ${c.to.name.substringBefore(" (").lowercase()}",
+            question = labels.text(AskText.CONV_Q, "${UnitConverter.format(value)} ${c.from.symbol}", c.to.name.substringBefore(" (").lowercase()),
             answer = "${UnitConverter.format(result)} ${c.to.symbol}",
             understood = listOf(
-                "Value" to "${UnitConverter.format(value)} ${c.from.symbol}",
-                "To" to c.to.name,
+                labels.text(AskText.L_VALUE) to "${UnitConverter.format(value)} ${c.from.symbol}",
+                labels.text(AskText.L_TO) to c.to.name,
             ),
         )
     }

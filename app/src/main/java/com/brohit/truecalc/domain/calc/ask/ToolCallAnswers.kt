@@ -3,6 +3,7 @@ package com.brohit.truecalc.domain.calc.ask
 import com.brohit.truecalc.domain.calc.ActivityLevel
 import com.brohit.truecalc.domain.calc.AgeCalc
 import com.brohit.truecalc.domain.calc.BmiCalc
+import com.brohit.truecalc.domain.calc.BmiCategory
 import com.brohit.truecalc.domain.calc.CalcFormat
 import com.brohit.truecalc.domain.calc.CalorieCalc
 import com.brohit.truecalc.domain.calc.ChangeDirection
@@ -11,6 +12,10 @@ import com.brohit.truecalc.domain.calc.DateCalc
 import com.brohit.truecalc.domain.calc.DateUnit
 import com.brohit.truecalc.domain.calc.DiscountCalc
 import com.brohit.truecalc.domain.calc.EmiCalc
+import com.brohit.truecalc.domain.calc.EmiPrepayment
+import com.brohit.truecalc.domain.calc.EmiPrepaymentCalc
+import com.brohit.truecalc.domain.calc.PrepaymentFrequency
+import com.brohit.truecalc.domain.calc.PrepaymentMode
 import com.brohit.truecalc.domain.calc.Gender
 import com.brohit.truecalc.domain.calc.GstCalc
 import com.brohit.truecalc.domain.calc.GstMode
@@ -27,7 +32,7 @@ import com.brohit.truecalc.domain.calc.SplitBillCalc
 import com.brohit.truecalc.domain.calc.UnitCategory
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.util.Locale
+import kotlin.math.roundToInt
 
 /**
  * Answers for plain-language questions ("Ask"): [IntentParser] understands the query, the maths
@@ -37,9 +42,9 @@ import java.util.Locale
 object Assistant {
 
     /** One answer per understood tool call; empty when the query isn't understood. */
-    fun answers(query: String, today: LocalDate = LocalDate.now()): List<QuickAnswer> {
+    fun answers(query: String, today: LocalDate = LocalDate.now(), labels: AskLabels = EnglishAskLabels): List<QuickAnswer> {
         val calls = IntentParser.parse(query, today)
-        val answers = calls.mapNotNull { it.toQuickAnswer(today) }
+        val answers = calls.mapNotNull { it.toQuickAnswer(today, labels) }
         if (answers.size == calls.size && answers.isNotEmpty()) return answers
         // Shapes outside tools.json (arithmetic like 12*7+3).
         return listOfNotNull(QuickAnswers.answer(query))
@@ -48,33 +53,95 @@ object Assistant {
 
 private fun money(value: Double) = "₹${CalcFormat.number(value)}"
 private fun money(text: String) = money(text.toDouble())
-private fun duration(time: String, unit: String?) = when {
-    unit == "months" -> if (time == "1") "1 month" else "$time months"
-    else -> if (time == "1") "1 year" else "$time years"
+private fun AskLabels.duration(time: String, unit: String?) = when {
+    unit == "months" -> if (time == "1") text(AskText.DUR_MONTH) else text(AskText.DUR_MONTHS, time)
+    else -> if (time == "1") text(AskText.DUR_YEAR) else text(AskText.DUR_YEARS, time)
 }
-private val dateFormat = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH)
-private fun date(iso: String) = LocalDate.parse(iso).format(dateFormat)
+private fun AskLabels.date(iso: String) = LocalDate.parse(iso).format(DateTimeFormatter.ofPattern("d MMM yyyy", locale))
 
-private val frequencyLabel = mapOf(
-    "Annually" to "yearly", "SemiAnnually" to "half-yearly", "Quarterly" to "quarterly",
-    "Monthly" to "monthly", "Daily" to "daily",
+private fun AskLabels.frequencyText(f: CompoundingFrequency) = text(
+    when (f) {
+        CompoundingFrequency.Annually -> AskText.F_YEARLY
+        CompoundingFrequency.SemiAnnually -> AskText.F_HALF_YEARLY
+        CompoundingFrequency.Quarterly -> AskText.F_QUARTERLY
+        CompoundingFrequency.Monthly -> AskText.F_MONTHLY
+        CompoundingFrequency.Daily -> AskText.F_DAILY
+    },
 )
+private fun AskLabels.intervalText(i: RecurringInterval) = text(
+    when (i) {
+        RecurringInterval.DAILY -> AskText.I_DAILY
+        RecurringInterval.WEEKLY -> AskText.I_WEEKLY
+        RecurringInterval.MONTHLY -> AskText.I_MONTHLY
+        RecurringInterval.QUARTERLY -> AskText.I_QUARTERLY
+        RecurringInterval.HALF_YEARLY -> AskText.I_HALF_YEARLY
+        RecurringInterval.YEARLY -> AskText.I_YEARLY
+    },
+)
+private fun AskLabels.genderText(g: Gender) = text(if (g == Gender.Male) AskText.G_MALE else AskText.G_FEMALE)
+private fun AskLabels.activityText(l: ActivityLevel) = text(
+    when (l) {
+        ActivityLevel.Sedentary -> AskText.ACT_SEDENTARY
+        ActivityLevel.LightlyActive -> AskText.ACT_LIGHT
+        ActivityLevel.ModeratelyActive -> AskText.ACT_MODERATE
+        ActivityLevel.VeryActive -> AskText.ACT_VERY
+        ActivityLevel.ExtraActive -> AskText.ACT_EXTRA
+    },
+)
+private fun AskLabels.categoryText(c: BmiCategory) = text(
+    when (c) {
+        BmiCategory.Underweight -> AskText.BMI_UNDERWEIGHT
+        BmiCategory.Normal -> AskText.BMI_NORMAL
+        BmiCategory.Overweight -> AskText.BMI_OVERWEIGHT
+        BmiCategory.Obesity -> AskText.BMI_OBESITY
+    },
+)
+private fun AskLabels.gstMode(m: GstMode) = text(if (m == GstMode.Add) AskText.GST_ADD else AskText.GST_REMOVE)
+private fun AskLabels.unitText(u: DateUnit) = text(
+    when (u) {
+        DateUnit.Days -> AskText.U_DAYS
+        DateUnit.Weeks -> AskText.U_WEEKS
+        DateUnit.Months -> AskText.U_MONTHS
+        DateUnit.Years -> AskText.U_YEARS
+    },
+)
+
+/**
+ * Interest saved by the prepayment in an EMI call, or null when there is none or it saves
+ * nothing ([EmiPrepaymentCalc]).
+ */
+private fun ToolCall.interestSaved(inYears: Boolean): Double? {
+    val a = arguments
+    val frequency = runCatching { PrepaymentFrequency.valueOf(a["extra_payment_frequency"] ?: "MONTHLY") }.getOrDefault(PrepaymentFrequency.MONTHLY)
+    val plan = EmiPrepayment(
+        oneTimeAmount = a["prepayment"]?.toDoubleOrNull() ?: 0.0,
+        oneTimeMonth = a["prepayment_month"]?.toIntOrNull() ?: 12,
+        recurringAmount = a["extra_payment"]?.toDoubleOrNull() ?: 0.0,
+        recurringFrequency = frequency,
+        mode = runCatching { PrepaymentMode.valueOf(a["prepayment_mode"] ?: "REDUCE_TENURE") }.getOrDefault(PrepaymentMode.REDUCE_TENURE),
+    )
+    if (plan.isEmpty) return null
+    val months = (a.getValue("tenure").toDouble() * if (inYears) 12 else 1).roundToInt()
+    val saved = EmiPrepaymentCalc.calculate(a.getValue("principal").toDouble(), a.getValue("annual_rate").toDouble(), months, plan)?.interestSaved
+    return saved?.takeIf { it > 0.005 }
+}
 
 /**
  * The answer for this call: question, result, understood inputs and the restoration inputs of
  * its tool. Null when the tool is unknown or the inputs give no result (e.g. a date of birth in
  * the future).
  */
-fun ToolCall.toQuickAnswer(today: LocalDate = LocalDate.now()): QuickAnswer? {
+fun ToolCall.toQuickAnswer(today: LocalDate = LocalDate.now(), labels: AskLabels = EnglishAskLabels): QuickAnswer? = with(labels) {
     val a = arguments
     val id = toolId ?: return null
-    return runCatching {
+    runCatching {
         when (name) {
             ToolNames.EMI -> {
                 val inYears = a["tenure_unit"] != "months"
                 val result = EmiCalc.calculate(a.getValue("principal"), a.getValue("annual_rate"), a.getValue("tenure"), inYears)
                 if (result.monthlyPayment.isNaN() || result.monthlyPayment <= 0) return null
                 val term = duration(a.getValue("tenure"), a["tenure_unit"])
+                val saved = interestSaved(inYears)
                 QuickAnswer(
                     toolId = id,
                     inputs = buildMap {
@@ -85,13 +152,17 @@ fun ToolCall.toQuickAnswer(today: LocalDate = LocalDate.now()): QuickAnswer? {
                         a["extra_payment"]?.let { put("prepayExtra", it); put("prepayExtraFrequency", a["extra_payment_frequency"] ?: "MONTHLY") }
                         a["prepayment_mode"]?.let { put("prepayMode", it) }
                     },
-                    question = "EMI on ${money(a.getValue("principal"))} at ${a["annual_rate"]}% for $term",
-                    answer = "${money(result.monthlyPayment)}/month",
+                    question = text(AskText.EMI_Q, money(a.getValue("principal")), "${a["annual_rate"]}%", term),
+                    answer = if (saved == null) text(AskText.EMI_A, money(result.monthlyPayment))
+                    else text(AskText.EMI_A_SAVED, money(result.monthlyPayment), money(saved)),
                     understood = listOfNotNull(
-                        "Loan" to money(a.getValue("principal")), "Rate" to "${a["annual_rate"]}%", "Tenure" to term,
-                        a["prepayment"]?.let { "Prepay" to "${money(it)} in month ${a["prepayment_month"] ?: "12"}" },
+                        text(AskText.L_LOAN) to money(a.getValue("principal")), text(AskText.L_RATE) to "${a["annual_rate"]}%",
+                        text(AskText.L_TENURE) to term,
+                        a["prepayment"]?.let { text(AskText.L_PREPAY) to text(AskText.IN_MONTH, money(it), a["prepayment_month"] ?: "12") },
                         a["extra_payment"]?.let {
-                            "Extra" to "${money(it)} ${if (a["extra_payment_frequency"] == "YEARLY") "yearly" else "monthly"}"
+                            text(AskText.L_EXTRA) to text(
+                                if (a["extra_payment_frequency"] == "YEARLY") AskText.EXTRA_YEARLY else AskText.EXTRA_MONTHLY, money(it),
+                            )
                         },
                     ),
                 )
@@ -109,19 +180,20 @@ fun ToolCall.toQuickAnswer(today: LocalDate = LocalDate.now()): QuickAnswer? {
                         "years" to a.getValue("years"), "stepUp" to step,
                     ),
                     question = when (mode) {
-                        SipMode.SIP -> "SIP of ${money(a.getValue("amount"))}/month at ${a["annual_return"]}% for $years" +
-                            if (step.isNotEmpty()) ", +$step% a year" else ""
-                        SipMode.LUMPSUM -> "Lumpsum ${money(a.getValue("amount"))} at ${a["annual_return"]}% for $years"
+                        SipMode.SIP ->
+                            if (step.isNotEmpty()) text(AskText.SIP_Q_STEP, money(a.getValue("amount")), "${a["annual_return"]}%", years, "$step%")
+                            else text(AskText.SIP_Q, money(a.getValue("amount")), "${a["annual_return"]}%", years)
+                        SipMode.LUMPSUM -> text(AskText.LUMPSUM_Q, money(a.getValue("amount")), "${a["annual_return"]}%", years)
                     },
                     answer = money(result.futureValue),
                     understood = listOfNotNull(
-                        (if (mode == SipMode.SIP) "Monthly" else "Lumpsum") to money(a.getValue("amount")),
-                        "Return" to "${a["annual_return"]}%", "Time" to years,
-                        if (step.isNotEmpty()) "Step-up" to "$step%/yr" else null,
+                        text(if (mode == SipMode.SIP) AskText.L_MONTHLY else AskText.L_LUMPSUM) to money(a.getValue("amount")),
+                        text(AskText.L_RETURN) to "${a["annual_return"]}%", text(AskText.L_TIME) to years,
+                        if (step.isNotEmpty()) text(AskText.L_STEP_UP) to text(AskText.PER_YEAR, "$step%") else null,
                     ),
                 )
             }
-            ToolNames.COMPOUND_INTEREST, ToolNames.SIMPLE_INTEREST, ToolNames.FIXED_DEPOSIT -> interestAnswer(id)
+            ToolNames.COMPOUND_INTEREST, ToolNames.SIMPLE_INTEREST, ToolNames.FIXED_DEPOSIT -> interestAnswer(id, labels)
             ToolNames.RECURRING_DEPOSIT -> {
                 val inYears = a["time_unit"] != "months"
                 val interval = RecurringInterval.valueOf(a["interval"] ?: "MONTHLY")
@@ -136,11 +208,11 @@ fun ToolCall.toQuickAnswer(today: LocalDate = LocalDate.now()): QuickAnswer? {
                 QuickAnswer(
                     toolId = id,
                     inputs = inputs,
-                    question = "RD of ${money(a.getValue("installment"))} ${interval.label.lowercase()} at ${a["annual_rate"]}% for $term",
+                    question = text(AskText.RD_Q, money(a.getValue("installment")), intervalText(interval).lowercase(this.locale), "${a["annual_rate"]}%", term),
                     answer = money(result.amount),
                     understood = listOf(
-                        "Installment" to money(a.getValue("installment")), "Every" to interval.label,
-                        "Rate" to "${a["annual_rate"]}%", "Time" to term,
+                        text(AskText.L_INSTALLMENT) to money(a.getValue("installment")), text(AskText.L_EVERY) to intervalText(interval),
+                        text(AskText.L_RATE) to "${a["annual_rate"]}%", text(AskText.L_TIME) to term,
                     ),
                 )
             }
@@ -149,9 +221,12 @@ fun ToolCall.toQuickAnswer(today: LocalDate = LocalDate.now()): QuickAnswer? {
                 QuickAnswer(
                     toolId = id,
                     inputs = mapOf("weight" to a.getValue("weight_kg"), "height" to a.getValue("height_cm")),
-                    question = "BMI for ${a["weight_kg"]} kg, ${a["height_cm"]} cm",
-                    answer = "${CalcFormat.number(result.bmi, 1)} · ${result.category.label}",
-                    understood = listOf("Weight" to "${a["weight_kg"]} kg", "Height" to "${a["height_cm"]} cm"),
+                    question = text(AskText.BMI_Q, a.getValue("weight_kg"), a.getValue("height_cm")),
+                    answer = text(AskText.BMI_A, CalcFormat.number(result.bmi, 1), categoryText(result.category)),
+                    understood = listOf(
+                        text(AskText.L_WEIGHT) to text(AskText.KG, a.getValue("weight_kg")),
+                        text(AskText.L_HEIGHT) to text(AskText.CM, a.getValue("height_cm")),
+                    ),
                 )
             }
             ToolNames.CALORIES -> {
@@ -164,11 +239,12 @@ fun ToolCall.toQuickAnswer(today: LocalDate = LocalDate.now()): QuickAnswer? {
                         "age" to a.getValue("age"), "gender" to gender.label, "activity" to activity.label,
                         "height" to a.getValue("height_cm"), "weight" to a.getValue("weight_kg"),
                     ),
-                    question = "Daily calories, ${a["age"]} y ${gender.label.lowercase()}, ${activity.label.lowercase()}",
-                    answer = "${CalcFormat.number(result.calories, 0)} kcal/day",
+                    question = text(AskText.CAL_Q, a.getValue("age"), genderText(gender).lowercase(this.locale), activityText(activity).lowercase(this.locale)),
+                    answer = text(AskText.CAL_A, CalcFormat.number(result.calories, 0)),
                     understood = listOf(
-                        "Age" to "${a["age"]} y", "Gender" to gender.label, "Weight" to "${a["weight_kg"]} kg",
-                        "Height" to "${a["height_cm"]} cm", "Activity" to activity.label,
+                        text(AskText.L_AGE) to text(AskText.YEARS_SHORT, a.getValue("age")), text(AskText.L_GENDER) to genderText(gender),
+                        text(AskText.L_WEIGHT) to text(AskText.KG, a.getValue("weight_kg")),
+                        text(AskText.L_HEIGHT) to text(AskText.CM, a.getValue("height_cm")), text(AskText.L_ACTIVITY) to activityText(activity),
                     ),
                 )
             }
@@ -178,12 +254,12 @@ fun ToolCall.toQuickAnswer(today: LocalDate = LocalDate.now()): QuickAnswer? {
                 QuickAnswer(
                     toolId = id,
                     inputs = mapOf("height" to a.getValue("height_cm"), "gender" to gender.label),
-                    question = "Ideal weight, ${a["height_cm"]} cm ${gender.label.lowercase()}",
-                    answer = "${CalcFormat.number(result, 1)} kg",
-                    understood = listOf("Height" to "${a["height_cm"]} cm", "Gender" to gender.label),
+                    question = text(AskText.IDEAL_Q, a.getValue("height_cm"), genderText(gender).lowercase(this.locale)),
+                    answer = text(AskText.IDEAL_A, CalcFormat.number(result, 1)),
+                    understood = listOf(text(AskText.L_HEIGHT) to text(AskText.CM, a.getValue("height_cm")), text(AskText.L_GENDER) to genderText(gender)),
                 )
             }
-            ToolNames.PERCENTAGE -> percentageAnswer(id)
+            ToolNames.PERCENTAGE -> percentageAnswer(id, labels)
             ToolNames.DISCOUNT -> {
                 val second = a["extra_discount_percent"].orEmpty()
                 val flat = a["flat_off"].orEmpty()
@@ -196,12 +272,12 @@ fun ToolCall.toQuickAnswer(today: LocalDate = LocalDate.now()): QuickAnswer? {
                 QuickAnswer(
                     toolId = id,
                     inputs = mapOf("price" to a.getValue("price"), "discount" to a.getValue("discount_percent"), "secondDiscount" to second, "flatOff" to flat),
-                    question = "${money(a.getValue("price"))} with $off off",
+                    question = text(AskText.DISC_Q, money(a.getValue("price")), off),
                     answer = money(result.finalPrice),
                     understood = listOfNotNull(
-                        "Price" to money(a.getValue("price")), "Discount" to "${a["discount_percent"]}%",
-                        if (second.isNotEmpty()) "Extra" to "$second%" else null,
-                        if (flat.isNotEmpty()) "Flat off" to money(flat) else null,
+                        text(AskText.L_PRICE) to money(a.getValue("price")), text(AskText.L_DISCOUNT) to "${a["discount_percent"]}%",
+                        if (second.isNotEmpty()) text(AskText.L_EXTRA) to "$second%" else null,
+                        if (flat.isNotEmpty()) text(AskText.L_FLAT_OFF) to money(flat) else null,
                     ),
                 )
             }
@@ -213,14 +289,14 @@ fun ToolCall.toQuickAnswer(today: LocalDate = LocalDate.now()): QuickAnswer? {
                     toolId = id,
                     inputs = mapOf("mode" to mode.key, "amount" to a.getValue("amount"), "rate" to rate),
                     question = when (mode) {
-                        GstMode.Add -> "${money(a.getValue("amount"))} + $rate% GST"
-                        GstMode.Remove -> "${money(a.getValue("amount"))} incl. $rate% GST"
+                        GstMode.Add -> text(AskText.GST_Q_ADD, money(a.getValue("amount")), "$rate%")
+                        GstMode.Remove -> text(AskText.GST_Q_REMOVE, money(a.getValue("amount")), "$rate%")
                     },
                     answer = when (mode) {
                         GstMode.Add -> money(result.gross)
-                        GstMode.Remove -> "${money(result.net)} before GST"
+                        GstMode.Remove -> text(AskText.GST_A_REMOVE, money(result.net))
                     },
-                    understood = listOf("Amount" to money(a.getValue("amount")), "GST" to "$rate%", "Mode" to mode.label),
+                    understood = listOf(text(AskText.L_AMOUNT) to money(a.getValue("amount")), text(AskText.L_GST) to "$rate%", text(AskText.L_MODE) to gstMode(mode)),
                 )
             }
             ToolNames.SPLIT_BILL -> {
@@ -231,11 +307,12 @@ fun ToolCall.toQuickAnswer(today: LocalDate = LocalDate.now()): QuickAnswer? {
                 QuickAnswer(
                     toolId = id,
                     inputs = mapOf("bill" to a.getValue("bill"), "people" to people.toString(), "tip" to tip, "roundUp" to roundUp.toString()),
-                    question = "${money(a.getValue("bill"))} split $people ways" + if (tip.isNotEmpty()) " with $tip% tip" else "",
-                    answer = "${money(result.perPerson)} each",
+                    question = if (tip.isNotEmpty()) text(AskText.SPLIT_Q_TIP, money(a.getValue("bill")), people.toString(), "$tip%")
+                    else text(AskText.SPLIT_Q, money(a.getValue("bill")), people.toString()),
+                    answer = text(AskText.SPLIT_A, money(result.perPerson)),
                     understood = listOfNotNull(
-                        "Bill" to money(a.getValue("bill")), "People" to people.toString(),
-                        if (tip.isNotEmpty()) "Tip" to "$tip%" else null,
+                        text(AskText.L_BILL) to money(a.getValue("bill")), text(AskText.L_PEOPLE) to people.toString(),
+                        if (tip.isNotEmpty()) text(AskText.L_TIP) to "$tip%" else null,
                     ),
                 )
             }
@@ -243,7 +320,7 @@ fun ToolCall.toQuickAnswer(today: LocalDate = LocalDate.now()): QuickAnswer? {
                 val category = UnitCategory.entries.first { it.key == a["category"] }
                 val from = category.units.first { it.id == a["from_unit"] }
                 val to = category.units.first { it.id == a["to_unit"] }
-                QuickAnswers.conversionAnswer(QuickAnswers.Conversion(a.getValue("value"), category, from, to))
+                QuickAnswers.conversionAnswer(QuickAnswers.Conversion(a.getValue("value"), category, from, to), labels)
             }
             ToolNames.AGE -> {
                 val dob = LocalDate.parse(a.getValue("date_of_birth"))
@@ -255,21 +332,21 @@ fun ToolCall.toQuickAnswer(today: LocalDate = LocalDate.now()): QuickAnswer? {
                         put("dob", dob.toString())
                         a["as_of"]?.let { put("asOf", it) }
                     },
-                    question = "Age if born on ${date(dob.toString())}" + (a["as_of"]?.let { " on ${date(it)}" } ?: ""),
-                    answer = "${result.years} y ${result.months} m ${result.days} d",
+                    question = a["as_of"]?.let { text(AskText.AGE_Q_ON, date(dob.toString()), date(it)) } ?: text(AskText.AGE_Q, date(dob.toString())),
+                    answer = text(AskText.AGE_A, result.years.toString(), result.months.toString(), result.days.toString()),
                     understood = listOfNotNull(
-                        "Born" to date(dob.toString()),
-                        a["as_of"]?.let { "As of" to date(it) },
+                        text(AskText.L_BORN) to date(dob.toString()),
+                        a["as_of"]?.let { text(AskText.L_AS_OF) to date(it) },
                     ),
                 )
             }
-            ToolNames.DATES -> datesAnswer(id)
+            ToolNames.DATES -> datesAnswer(id, labels)
             else -> null
         }
     }.getOrNull()
 }
 
-private fun ToolCall.interestAnswer(id: String): QuickAnswer? {
+private fun ToolCall.interestAnswer(id: String, labels: AskLabels): QuickAnswer? = with(labels) {
     val a = arguments
     val inYears = a["time_unit"] != "months"
     val frequency = a["compounding"]?.let { CompoundingFrequency.valueOf(it) }
@@ -281,26 +358,29 @@ private fun ToolCall.interestAnswer(id: String): QuickAnswer? {
     }
     if (result.amount.isNaN() || result.amount <= 0) return null
     val term = duration(time, a["time_unit"])
-    val label = when (name) {
-        ToolNames.SIMPLE_INTEREST -> "Simple interest"
-        ToolNames.FIXED_DEPOSIT -> "FD"
-        else -> "Compound interest"
-    }
+    val label = text(
+        when (name) {
+            ToolNames.SIMPLE_INTEREST -> AskText.K_SIMPLE
+            ToolNames.FIXED_DEPOSIT -> AskText.K_FD
+            else -> AskText.K_COMPOUND
+        },
+    )
     val inputs = linkedMapOf("principal" to principal, "rate" to rate, "time" to time, "isTimeInYears" to inYears.toString())
     frequency?.let { inputs["frequency"] = it.name }
-    return QuickAnswer(
+    QuickAnswer(
         toolId = id,
         inputs = inputs,
-        question = "$label on ${money(principal)} at $rate% for $term" + (frequency?.let { ", ${frequencyLabel[it.name]}" } ?: ""),
-        answer = if (name == ToolNames.SIMPLE_INTEREST) "${money(result.interest)} interest" else "${money(result.amount)} at maturity",
+        question = frequency?.let { text(AskText.INT_Q_FREQ, label, money(principal), "$rate%", term, frequencyText(it)) }
+            ?: text(AskText.INT_Q, label, money(principal), "$rate%", term),
+        answer = if (name == ToolNames.SIMPLE_INTEREST) text(AskText.INT_A_SIMPLE, money(result.interest)) else text(AskText.INT_A_MATURITY, money(result.amount)),
         understood = listOfNotNull(
-            "Amount" to money(principal), "Rate" to "$rate%", "Time" to term,
-            frequency?.let { (if (name == ToolNames.FIXED_DEPOSIT) "Payout" else "Compounding") to frequencyLabel.getValue(it.name) },
+            text(AskText.L_AMOUNT) to money(principal), text(AskText.L_RATE) to "$rate%", text(AskText.L_TIME) to term,
+            frequency?.let { text(if (name == ToolNames.FIXED_DEPOSIT) AskText.L_PAYOUT else AskText.L_COMPOUNDING) to frequencyText(it) },
         ),
     )
 }
 
-private fun ToolCall.percentageAnswer(id: String): QuickAnswer? {
+private fun ToolCall.percentageAnswer(id: String, labels: AskLabels): QuickAnswer? = with(labels) {
     val a = arguments
     val mode = a["mode"] ?: "percent_of"
     val x = a.getValue("x")
@@ -308,16 +388,16 @@ private fun ToolCall.percentageAnswer(id: String): QuickAnswer? {
     val (xv, yv) = x.toDouble() to y.toDouble()
     val direction = ChangeDirection.fromKey(a["direction"])
     val (question, answer) = when (mode) {
-        "percent_of" -> "$x% of ${CalcFormat.number(yv)}" to CalcFormat.number(PercentageCalc.percentOf(xv, yv))
-        "what_percent" -> "${CalcFormat.number(xv)} as a % of ${CalcFormat.number(yv)}" to
+        "percent_of" -> text(AskText.PCT_OF, "$x%", CalcFormat.number(yv)) to CalcFormat.number(PercentageCalc.percentOf(xv, yv))
+        "what_percent" -> text(AskText.PCT_WHAT, CalcFormat.number(xv), CalcFormat.number(yv)) to
             "${CalcFormat.number(PercentageCalc.whatPercent(xv, yv) ?: return null)}%"
-        "change" -> "% change from ${CalcFormat.number(xv)} to ${CalcFormat.number(yv)}" to
+        "change" -> text(AskText.PCT_CHANGE, CalcFormat.number(xv), CalcFormat.number(yv)) to
             (PercentageCalc.percentChange(xv, yv) ?: return null).let { (if (it > 0) "+" else "") + CalcFormat.number(it) + "%" }
         "apply_change" -> "${CalcFormat.number(xv)} ${if (direction == ChangeDirection.Decrease) "−" else "+"} $y%" to
             CalcFormat.number(PercentageCalc.applyChange(xv, yv, direction))
         else -> return null
     }
-    return QuickAnswer(
+    QuickAnswer(
         toolId = id,
         inputs = mapOf("mode" to mode, "first" to x, "second" to y, "direction" to direction.key),
         question = question,
@@ -326,10 +406,10 @@ private fun ToolCall.percentageAnswer(id: String): QuickAnswer? {
     )
 }
 
-private fun ToolCall.datesAnswer(id: String): QuickAnswer? {
+private fun ToolCall.datesAnswer(id: String, labels: AskLabels): QuickAnswer? = with(labels) {
     val a = arguments
     val start = LocalDate.parse(a.getValue("start_date"))
-    return if (a["mode"] == "add") {
+    if (a["mode"] == "add") {
         val amount = a.getValue("amount")
         val unit = DateUnit.fromKey(a["unit"])
         val subtract = a["subtract"] == "true"
@@ -340,9 +420,12 @@ private fun ToolCall.datesAnswer(id: String): QuickAnswer? {
                 "mode" to "add", "start" to start.toString(), "amount" to amount, "unit" to unit.key,
                 "subtract" to subtract.toString(),
             ),
-            question = "$amount ${unit.key} ${if (subtract) "before" else "after"} ${date(start.toString())}",
-            answer = result.format(DateTimeFormatter.ofPattern("EEE, d MMM yyyy", Locale.ENGLISH)),
-            understood = listOf("From" to date(start.toString()), if (subtract) "Minus" to "$amount ${unit.key}" else "Plus" to "$amount ${unit.key}"),
+            question = text(if (subtract) AskText.DATE_BEFORE else AskText.DATE_AFTER, amount, unitText(unit), date(start.toString())),
+            answer = result.format(DateTimeFormatter.ofPattern("EEE, d MMM yyyy", locale)),
+            understood = listOf(
+                text(AskText.L_FROM) to date(start.toString()),
+                text(if (subtract) AskText.L_MINUS else AskText.L_PLUS) to text(AskText.AMOUNT_UNIT, amount, unitText(unit)),
+            ),
         )
     } else {
         val end = LocalDate.parse(a.getValue("end_date"))
@@ -353,9 +436,9 @@ private fun ToolCall.datesAnswer(id: String): QuickAnswer? {
                 "mode" to "between", "start" to start.toString(), "end" to end.toString(),
                 "includeEnd" to (a["include_end_date"] == "true").toString(),
             ),
-            question = "Days from ${date(start.toString())} to ${date(end.toString())}",
-            answer = "${CalcFormat.number(diff.totalDays.toDouble(), 0)} days",
-            understood = listOf("From" to date(start.toString()), "To" to date(end.toString())),
+            question = text(AskText.DAYS_Q, date(start.toString()), date(end.toString())),
+            answer = text(AskText.DAYS_A, CalcFormat.number(diff.totalDays.toDouble(), 0)),
+            understood = listOf(text(AskText.L_FROM) to date(start.toString()), text(AskText.L_TO) to date(end.toString())),
         )
     }
 }
