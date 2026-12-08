@@ -37,6 +37,8 @@ fun PersistentSearchBar(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     placeholder: String = "Search tools",
+    /** Optional pill at the end ("Ask"), a second, clearer label for the same action. */
+    badge: String? = null,
 ) {
     val shape = MaterialTheme.shapes.small
     Row(
@@ -63,7 +65,21 @@ fun PersistentSearchBar(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
         )
+        if (badge != null) {
+            Spacer(Modifier.width(Spacing.s))
+            Text(
+                text = badge,
+                style = MaterialTheme.typography.labelMedium,
+                color = TcTheme.colors.onSignal,
+                maxLines = 1,
+                modifier = Modifier
+                    .clip(MaterialTheme.shapes.extraSmall)
+                    .background(TcTheme.colors.signal)
+                    .padding(horizontal = Spacing.s, vertical = Spacing.xxs),
+            )
+        }
     }
 }
 
@@ -71,6 +87,6 @@ fun PersistentSearchBar(
 @Composable
 private fun PersistentSearchBarPreview() {
     ToolPreviewSurface {
-        PersistentSearchBar(onClick = {}, placeholder = "Search 15 tools")
+        PersistentSearchBar(onClick = {}, placeholder = "Search 15 tools", badge = "Ask")
     }
 }

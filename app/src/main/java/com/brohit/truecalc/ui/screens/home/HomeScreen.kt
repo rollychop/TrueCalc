@@ -173,7 +173,8 @@ private fun DockedSearch(onSearch: () -> Unit, modifier: Modifier = Modifier) {
     ) {
         PersistentSearchBar(
             onClick = onSearch,
-            placeholder = "Search or type 18% of 2500",
+            placeholder = "Search, or ask “emi 25 lakh 9% 20 yrs”",
+            badge = "Ask",
         )
     }
 }
