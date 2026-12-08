@@ -1,0 +1,51 @@
+@font-face{font-family:"Instrument Sans";src:url(/fonts/instrument_sans_400.ttf);font-weight:400;font-display:swap}
+@font-face{font-family:"Instrument Sans";src:url(/fonts/instrument_sans_600.ttf);font-weight:600;font-display:swap}
+@font-face{font-family:"Geist Mono";src:url(/fonts/geist_mono_500.ttf);font-weight:500;font-display:swap}
+:root{--bg:#17191A;--panel:#202324;--ink:#F3EFE3;--muted:#9A9D9E;--line:#303435;--signal:#F4C24A;--charcoal:#1C1E1F}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 "Instrument Sans",system-ui,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:4px 0 12px}
+.top a{color:var(--ink);text-decoration:none;font-weight:600;display:flex;align-items:center;gap:10px}
+.top svg{width:30px;height:30px;border-radius:8px}
+.top nav a{font-weight:400;color:var(--muted);margin-left:14px;font-size:14px}
+h1{font-size:28px;line-height:1.2;margin:8px 0 6px;letter-spacing:-.01em}
+h2{font-size:21px;margin:32px 0 8px}
+h3{font-size:17px;margin:20px 0 4px}
+p,li{color:#D9D5C8}
+.lead{color:var(--muted);margin:0 0 16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.field.full{grid-column:1/-1}
+label{font-size:14px;color:var(--muted)}
+input,select{font:500 17px "Geist Mono",ui-monospace,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:11px 12px;width:100%;min-height:46px}
+input:focus,select:focus,.btn:focus-visible,.seg button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;font:600 15px "Instrument Sans",system-ui,sans-serif;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--signal);color:var(--charcoal);border-color:var(--signal)}
+.readout{background:var(--charcoal);border-radius:14px;padding:18px 20px;margin-top:14px;border:1px solid var(--line)}
+.readout::before{content:"";display:block;width:26px;height:3px;background:var(--signal);border-radius:2px;margin-bottom:12px}
+.readout .k{color:var(--muted);font-size:14px}
+.readout .big{font-weight:600;font-size:30px;line-height:1.2;word-break:break-word}
+.rows{margin-top:10px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.row span:first-child{color:var(--muted)}
+.row span:last-child{font-family:"Geist Mono",ui-monospace,monospace;font-weight:500;text-align:right}
+.err{color:#ff9d8a;font-size:14px;margin-top:8px}
+.btn{display:block;text-align:center;text-decoration:none;font-weight:600;padding:14px;border-radius:12px;background:var(--signal);color:var(--charcoal)}
+.cta{margin:28px 0;text-align:center}
+.cta p{margin:0 0 10px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border:1px solid var(--line);padding:8px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+code{font-family:"Geist Mono",ui-monospace,monospace;background:var(--panel);padding:2px 6px;border-radius:6px;font-size:14px;color:var(--signal)}
+.formula{background:var(--panel);border-left:3px solid var(--signal);padding:10px 14px;border-radius:6px;font-family:"Geist Mono",ui-monospace,monospace;font-size:14px;overflow-x:auto;color:var(--ink)}
+details{border-top:1px solid var(--line);padding:10px 0}
+summary{cursor:pointer;font-weight:600}
+a{color:var(--signal)}
+footer{color:var(--muted);font-size:13px;text-align:center;padding:24px 0}
+ul.tools{list-style:none;padding:0;display:grid;gap:10px}
+ul.tools a{display:block;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;text-decoration:none;color:var(--ink);font-weight:600}
+ul.tools a small{display:block;font-weight:400;color:var(--muted)}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.readout .big{font-size:26px}}

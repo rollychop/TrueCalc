@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EMI Calculator India: Home, Car and Personal Loan EMI | TrueCalc</title>
+<meta name="description" content="Free EMI calculator for home, car and personal loans. Enter amount, rate and tenure to get monthly EMI, total interest and a year-wise schedule. Works in lakhs and crores.">
+<link rel="canonical" href="https://truecalc.klabs.in/emi-calculator/">
+<meta name="theme-color" content="#1C1E1F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TrueCalc">
+<meta property="og:title" content="EMI Calculator India: Home, Car and Personal Loan EMI | TrueCalc">
+<meta property="og:description" content="Free EMI calculator for home, car and personal loans. Enter amount, rate and tenure to get monthly EMI, total interest and a year-wise schedule. Works in lakhs and crores.">
+<meta property="og:url" content="https://truecalc.klabs.in/emi-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"EMI Calculator","url":"https://truecalc.klabs.in/emi-calculator/","description":"Free EMI calculator for home, car and personal loans. Enter amount, rate and tenure to get monthly EMI, total interest and a year-wise schedule. Works in lakhs and crores.","applicationCategory":"FinanceApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":"en-IN","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"isPartOf":{"@type":"WebSite","name":"TrueCalc","url":"https://truecalc.klabs.in/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is this EMI calculator accurate for banks in India?","acceptedAnswer":{"@type":"Answer","text":"It uses the standard reducing-balance formula that Indian banks and NBFCs use. Your lender's figure can differ by a few rupees because of rounding, the date of your first instalment, or fees added to the loan."}},{"@type":"Question","name":"Does a longer tenure save money?","acceptedAnswer":{"@type":"Answer","text":"It lowers the monthly EMI but increases total interest. For example, the same loan stretched from 15 to 25 years costs far more interest overall. Choose the shortest tenure you can comfortably pay."}},{"@type":"Question","name":"What is the difference between flat and reducing rate?","acceptedAnswer":{"@type":"Answer","text":"A flat rate charges interest on the original amount for the whole term, so it is much costlier than a reducing rate of the same number. This calculator assumes a reducing rate, the way home and car loans are normally quoted."}},{"@type":"Question","name":"Does it work for home, car and personal loans?","acceptedAnswer":{"@type":"Answer","text":"Yes. The maths is identical for any loan repaid in equal monthly instalments. Only the typical rate and tenure differ."}}]}]</script>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a href="/"><svg viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" fill="#1C1E1F"/><rect x="26" y="24" width="56" height="18" rx="4" fill="#F6F6F2"/><rect x="26" y="50" width="16" height="16" rx="4" fill="#5A5E60"/><rect x="46" y="50" width="16" height="16" rx="4" fill="#5A5E60"/><rect x="66" y="50" width="16" height="36" rx="4" fill="#F4C24A"/><rect x="26" y="70" width="36" height="16" rx="4" fill="#5A5E60"/></svg>TrueCalc</a><nav><a href="/emi-calculator/">EMI</a><a href="/gst-calculator/">GST</a><a href="/fd-calculator/">FD</a></nav></div>
+<main>
+<h1>EMI Calculator</h1>
+<p class="lead">Monthly instalment, total interest and year-wise schedule for any loan.</p>
+<section class="card" aria-label="Calculator">
+<div class="grid">
+<div class="field"><label for="p">Loan amount (&#8377;)</label><input id="p" inputmode="decimal" value="2500000"></div>
+<div class="field"><label for="r">Interest rate (% per year)</label><input id="r" inputmode="decimal" value="9"></div>
+<div class="field"><label for="t">Tenure</label><input id="t" inputmode="decimal" value="20"></div>
+<div class="field"><label>Tenure unit</label><div class="seg" id="u"><button type="button" data-v="y" aria-pressed="true">Years</button><button type="button" data-v="m" aria-pressed="false">Months</button></div></div>
+</div>
+<div class="readout" aria-live="polite"><div class="k">Monthly EMI</div><div class="big" id="emi">-</div>
+<div class="rows"><div class="row"><span>Total interest</span><span id="int">-</span></div><div class="row"><span>Total payment</span><span id="tot">-</span></div></div></div>
+<div class="err" id="err" role="alert"></div>
+</section>
+<div class="cta"><p>Prefer an app? TrueCalc works offline, has no ads, and lets you type a question like "emi 25 lakh 9% 20 years".</p><a class="btn" href="https://play.google.com/store/apps/details?id=com.brohit.truecalc&amp;referrer=utm_source%3Dweb%26utm_medium%3Demi-calculator" rel="noopener">Get the app on Google Play</a></div>
+<article>
+<h2>How EMI is calculated</h2>
+<p>An EMI (equated monthly instalment) is the fixed amount you pay every month until a loan is cleared. Each payment covers that month's interest first, and whatever is left reduces the principal. Early on most of the EMI is interest; towards the end most of it is principal.</p>
+<div class="formula">EMI = P &times; r &times; (1 + r)<sup>n</sup> / ((1 + r)<sup>n</sup> &minus; 1)</div>
+<p>Here <code>P</code> is the loan amount, <code>r</code> is the monthly rate (annual rate &divide; 12 &divide; 100) and <code>n</code> is the number of monthly instalments. If the rate is 0%, the EMI is simply P &divide; n. This calculator uses the same formula as the TrueCalc app, with interest charged on the reducing balance, which is how banks in India quote home, car and personal loans.</p>
+<h2>Worked example</h2>
+<p>Take a home loan of &#8377;25,00,000 at 9% for 20 years. The monthly rate is 9 &divide; 12 &divide; 100 = 0.0075 and n = 240. Plugging these in gives an EMI of about <strong>&#8377;22,493</strong>. Over 240 months you pay about &#8377;53,98,356, so total interest is roughly &#8377;28,98,356, more than the amount you borrowed.</p>
+<table><tr><th>Year</th><th>Principal paid</th><th>Interest paid</th><th>Balance</th></tr>
+<tr><td>1</td><td>&#8377;46,818</td><td>&#8377;2,23,100</td><td>&#8377;24,53,182</td></tr>
+<tr><td>20</td><td>&#8377;2,57,207</td><td>&#8377;12,711</td><td>&#8377;0</td></tr></table>
+<h2>How to lower your EMI cost</h2>
+<ul><li><strong>Shorter tenure, less interest.</strong> The EMI rises, but total interest falls sharply.</li>
+<li><strong>Part-prepay early.</strong> Extra payments in the first years cut the most interest, because that is when the balance is highest.</li>
+<li><strong>Compare rates.</strong> A 0.5% difference on a 20-year loan can be lakhs of rupees.</li>
+<li><strong>Check fees.</strong> Processing fees and insurance are not in this basic result; the TrueCalc app lets you add them and shows the effective rate.</li></ul>
+<h2>Frequently asked questions</h2>
+<details><summary>Is this EMI calculator accurate for banks in India?</summary><p>It uses the standard reducing-balance formula that Indian banks and NBFCs use. Your lender's figure can differ by a few rupees because of rounding, the date of your first instalment, or fees added to the loan.</p></details>
+<details><summary>Does a longer tenure save money?</summary><p>It lowers the monthly EMI but increases total interest. For example, the same loan stretched from 15 to 25 years costs far more interest overall. Choose the shortest tenure you can comfortably pay.</p></details>
+<details><summary>What is the difference between flat and reducing rate?</summary><p>A flat rate charges interest on the original amount for the whole term, so it is much costlier than a reducing rate of the same number. This calculator assumes a reducing rate, the way home and car loans are normally quoted.</p></details>
+<details><summary>Does it work for home, car and personal loans?</summary><p>Yes. The maths is identical for any loan repaid in equal monthly instalments. Only the typical rate and tenure differ.</p></details>
+</article>
+<div class="cta"><a class="btn" href="https://play.google.com/store/apps/details?id=com.brohit.truecalc&amp;referrer=utm_source%3Dweb%26utm_medium%3Demi-calculator" rel="noopener">Get the app on Google Play</a></div>
+</main>
+<footer>TrueCalc &middot; <a href="/">All calculators</a> &middot; <a href="https://github.com/rollychop/TrueCalc/blob/master/PRIVACY.md">Privacy</a><br>Results are estimates for planning, not financial advice. Calculations run in your browser; nothing is sent anywhere.</footer>
+</div>
+<script src="/assets/calc.js"></script>
+<script>
+(function(){
+var unit=TC.seg("u",calc);
+function calc(){
+ var P=TC.val("p"),R=TC.val("r"),T=TC.val("t"),m=unit()==="y"?Math.round(T*12):Math.round(T);
+ var ok=P>0&&R>=0&&R<=100&&m>=1&&m<=1200;
+ TC.set("err",ok?"":"Enter a loan amount above 0, a rate from 0 to 100 and a tenure up to 100 years.");
+ if(!ok){["emi","int","tot"].forEach(function(i){TC.set(i,"-")});return}
+ var x=TC.emi(P,R,m);
+ TC.set("emi",TC.inr(x.emi));TC.set("int",TC.inr(x.interest));TC.set("tot",TC.inr(x.total));
+}
+TC.watch(["p","r","t"],calc);calc();
+})();
+</script>
+</body>
+</html>
