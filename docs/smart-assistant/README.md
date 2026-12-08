@@ -87,11 +87,12 @@ Use the keys the ViewModels already read from `restorationJson`:
 
 | Tool | Route | restorationJson keys |
 |---|---|---|
-| `calculate_emi` | `Route.Calculator.Emi` | `principal`, `rate`, `term`, `isTermInYears` |
+| `calculate_emi` | `Route.Calculator.Emi` | `principal`, `rate`, `term`, `isTermInYears`; optional `prepayOnce` (= `prepayment`), `prepayOnceMonth` (= `prepayment_month`), `prepayExtra` (= `extra_payment`), `prepayExtraFrequency`, `prepayExtraStartMonth` (= `extra_payment_start_month`), `prepayMode` |
 | `calculate_compound_interest` | `CompoundInterest(COMPOUND)` | `principal`, `rate`, `time`, `isTimeInYears`, `frequency` |
 | `calculate_simple_interest` | `CompoundInterest(SIMPLE)` | `principal`, `rate`, `time`, `isTimeInYears` |
 | `calculate_fixed_deposit` | `CompoundInterest(FIXED)` | `principal`, `rate`, `time`, `isTimeInYears`, `frequency` |
 | `calculate_recurring_deposit` | `RecurringDeposit` | `principal`, `rate`, `time`, `isTimeInYears`, `interval`, `frequency` |
+| `calculate_sip` | `Sip` | `mode` (`SIP`/`LUMPSUM`), `amount`, `rate` (= `annual_return`), `years`, `stepUp` (= `step_up_percent`) |
 | `calculate_bmi` | `Bmi` | `weight`, `height` |
 | `calculate_daily_calories` | `Calorie` | `age`, `weight`, `height`, `gender`, `activity` |
 | `calculate_ideal_weight` | `IdealWeight` | `height`, `gender` |
@@ -107,6 +108,7 @@ The basic calculator (`Route.Calculator.Basic`, keys `expression`, `scientific`,
 tool: free-form arithmetic is better typed than parsed.
 
 Enum values in `tools.json` match the app's own values (`CompoundingFrequency`, `RecurringInterval`,
+`PrepaymentFrequency`, `PrepaymentMode`, `SipMode`,
 `"Male"/"Female"`, the calorie activity labels, and the everyday tools' `mode`/`unit`/category
 keys and unit ids from `domain/calc`), so they can be passed through without conversion.
 
@@ -116,8 +118,8 @@ keys and unit ids from `domain/calc`), so they can be passed through without con
 
 ### Phase 0: desktop trial (about 1 day, no Android needed)
 Files in this folder:
-- `tools.json`: the 15 tools, in Needle/OpenAI function format
-- `test_queries.jsonl`: 55 queries (50 tool calls including 2 multi-call, 5 off-topic refusals)
+- `tools.json`: the 16 tools, in Needle/OpenAI function format
+- `test_queries.jsonl`: 59 queries (54 tool calls including 2 multi-call, 5 off-topic refusals)
 - `spike.py`: runs the model, scores the calls, prints accuracy, confidence buckets and latency
 
 ```sh

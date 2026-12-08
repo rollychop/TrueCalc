@@ -28,6 +28,11 @@ sealed class Route {
         @SerialName("RecurringDepositCalculator")
         data class RecurringDeposit(val restorationJson: String? = null) : Calculator()
 
+        /** SIP, step-up SIP and lumpsum. */
+        @Serializable
+        @SerialName("SipCalculator")
+        data class Sip(val restorationJson: String? = null) : Calculator()
+
         @Serializable
         @SerialName("BmiCalculator")
         data class Bmi(val restorationJson: String? = null) : Calculator()
@@ -98,6 +103,7 @@ fun Route.withRestorationJson(restorationJson: String): Route = when (this) {
     is Route.Calculator.Emi -> copy(restorationJson = restorationJson)
     is Route.Calculator.CompoundInterest -> copy(restorationJson = restorationJson)
     is Route.Calculator.RecurringDeposit -> copy(restorationJson = restorationJson)
+    is Route.Calculator.Sip -> copy(restorationJson = restorationJson)
     is Route.Calculator.Bmi -> copy(restorationJson = restorationJson)
     is Route.Calculator.Calorie -> copy(restorationJson = restorationJson)
     is Route.Calculator.IdealWeight -> copy(restorationJson = restorationJson)

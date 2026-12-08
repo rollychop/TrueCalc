@@ -13,7 +13,7 @@ class ToolRegistryTest {
         assertEquals(
             listOf(
                 "emi", "compound_interest", "simple_interest", "fixed_deposit",
-                "recurring_deposit", "bmi", "calories", "ideal_weight",
+                "recurring_deposit", "sip", "bmi", "calories", "ideal_weight",
                 "calculator", "percentage", "discount", "gst", "split_bill", "age", "date_calc",
                 "unit_converter",
             ),
@@ -39,7 +39,7 @@ class ToolRegistryTest {
             listOf(ToolCategory.Finance, ToolCategory.Health, ToolCategory.Everyday, ToolCategory.Convert),
             grouped.keys.toList(),
         )
-        assertEquals(5, grouped.getValue(ToolCategory.Finance).size)
+        assertEquals(6, grouped.getValue(ToolCategory.Finance).size)
         assertEquals(3, grouped.getValue(ToolCategory.Health).size)
         assertEquals(7, grouped.getValue(ToolCategory.Everyday).size)
         assertEquals(listOf("unit_converter"), grouped.getValue(ToolCategory.Convert).map { it.id })
@@ -49,7 +49,7 @@ class ToolRegistryTest {
     fun newestTools_areMarkedNew() {
         val newIds = ToolRegistry.all.filter { it.isNew }.map { it.id }.toSet()
         assertEquals(
-            setOf("calculator", "gst", "unit_converter"),
+            setOf("calculator", "gst", "unit_converter", "sip"),
             newIds,
         )
     }
@@ -78,5 +78,13 @@ class ToolRegistryTest {
         assertEquals("ideal_weight", ToolRegistry.search("weight").first().id)
         assertEquals(listOf("fixed_deposit", "recurring_deposit"), ToolRegistry.search("deposit").map { it.id })
         assertEquals(emptyList<ToolSpec>(), ToolRegistry.search(""))
+    }
+
+    @Test
+    fun search_findsSip() {
+        assertEquals("sip", ToolRegistry.search("sip").first().id)
+        assertEquals("sip", ToolRegistry.search("mutual fund").first().id)
+        assertEquals("sip", ToolRegistry.search("step up").first().id)
+        assertEquals("sip", ToolRegistry.forRoute(Route.Calculator.Sip("{\"amount\":\"1\"}"))?.id)
     }
 }

@@ -21,6 +21,7 @@ import androidx.compose.material.icons.rounded.Scale
 import androidx.compose.material.icons.rounded.Straighten
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Timeline
+import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -172,6 +173,20 @@ object ToolRegistry {
             icon = Icons.Rounded.Timeline,
             route = Route.Calculator.RecurringDeposit(),
             keywords = listOf("rd", "monthly deposit", "recurring", "maturity", "savings", "post office"),
+        ),
+        ToolSpec(
+            id = "sip",
+            name = "SIP Calculator",
+            description = "Mutual fund SIP, step-up SIP or lumpsum: future value and gains",
+            category = ToolCategory.Finance,
+            icon = Icons.AutoMirrored.Rounded.TrendingUp,
+            route = Route.Calculator.Sip(),
+            keywords = listOf(
+                "systematic investment plan", "mutual fund", "mf", "step up sip", "step-up",
+                "top up sip", "lumpsum", "lump sum", "one time investment", "wealth", "returns",
+                "equity", "index fund", "elss", "investment", "corpus",
+            ),
+            isNew = true,
         ),
         ToolSpec(
             id = "bmi",

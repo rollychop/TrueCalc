@@ -115,6 +115,6 @@ class ToolRouteResolutionTest {
         assertEquals(ToolCategory.Finance, ToolRegistry.categoryForKey("Finance"))
         assertEquals(ToolCategory.Health, ToolRegistry.categoryForKey("Health"))
         assertNull(ToolRegistry.categoryForKey("Financial"))
-        assertEquals(5, ToolRegistry.inCategory(ToolCategory.Finance).size)
+        assertEquals(6, ToolRegistry.inCategory(ToolCategory.Finance).size)
     }
 }
