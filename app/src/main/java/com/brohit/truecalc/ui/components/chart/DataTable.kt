@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.components.chart
 
+import com.brohit.truecalc.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -56,7 +58,7 @@ fun DataTable(
         if (collapsible) {
             TcDivider()
             TcButton(
-                text = if (expanded) "Show less" else "Show all ${rows.size} rows",
+                text = if (expanded) stringResource(R.string.table_show_less) else stringResource(R.string.table_show_all_rows, rows.size),
                 onClick = { expanded = !expanded },
                 style = TcButtonStyle.Quiet,
                 modifier = Modifier.padding(top = Spacing.xs),

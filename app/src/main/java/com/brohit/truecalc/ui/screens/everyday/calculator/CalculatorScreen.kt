@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.screens.everyday.calculator
 
+import com.brohit.truecalc.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -97,7 +99,7 @@ fun CalculatorScreen(
         CalculatorContent(
             expression = viewModel.expression,
             preview = viewModel.preview,
-            error = viewModel.error?.message,
+            error = viewModel.error?.let { stringResource(it.messageRes()) },
             scientific = viewModel.scientific,
             angleUnit = viewModel.angleUnit,
             tape = viewModel.tape,
@@ -129,6 +131,7 @@ fun CalculatorContent(
     modifier: Modifier = Modifier,
 ) {
     var showTape by rememberSaveable { mutableStateOf(false) }
+    val context = androidx.compose.ui.platform.LocalContext.current
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
         Row(
@@ -139,12 +142,12 @@ fun CalculatorContent(
                 options = listOf(false, true),
                 selected = scientific,
                 onSelect = onScientificChange,
-                label = { if (it) "Scientific" else "Basic" },
+                label = { context.getString(if (it) R.string.calc_scientific else R.string.calc_basic) },
                 modifier = Modifier.weight(1f),
             )
             TcIconButton(
                 icon = Icons.AutoMirrored.Rounded.ReceiptLong,
-                contentDescription = "Tape: recent calculations",
+                contentDescription = stringResource(R.string.calc_tape_cd),
                 onClick = { showTape = true },
                 tint = MaterialTheme.colorScheme.onSurface,
             )
@@ -215,6 +218,7 @@ private fun CalculatorDisplay(
         }
         Spacer(modifier = Modifier.weight(1f))
         val shown = CalculatorEditor.displayText(expression).ifEmpty { "0" }
+        val expressionDescription = stringResource(R.string.calc_expression_cd, shown)
         // End-aligned; a long expression scrolls, and reverse scrolling keeps its end in view.
         Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
             Text(
@@ -225,7 +229,7 @@ private fun CalculatorDisplay(
                 softWrap = false,
                 modifier = Modifier
                     .horizontalScroll(rememberScrollState(), reverseScrolling = true)
-                    .semantics { contentDescription = "Expression $shown" },
+                    .semantics { contentDescription = expressionDescription },
             )
         }
         val secondary = error ?: preview?.let { "= $it" }
@@ -315,6 +319,7 @@ private fun KeypadKey(
     val haptics = LocalHapticFeedback.current
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
+    val keyDescription = keyDescription(androidx.compose.ui.platform.LocalContext.current, key, label)
     val scale by animateFloatAsState(targetValue = if (pressed) 0.96f else 1f, label = "keyScale")
     val isBackspace = key == CalcKey.Backspace
 
@@ -334,8 +339,8 @@ private fun KeypadKey(
                 interactionSource = interactionSource,
                 indication = ripple(color = style.content),
                 role = Role.Button,
-                onClickLabel = if (isBackspace) "Delete" else null,
-                onLongClickLabel = if (onLongClick != null) "Clear all" else null,
+                onClickLabel = if (isBackspace) stringResource(R.string.calc_delete) else null,
+                onLongClickLabel = if (onLongClick != null) stringResource(R.string.calc_clear_all) else null,
                 // combinedClickable performs the long-press haptic itself.
                 onLongClick = onLongClick,
                 onClick = {
@@ -345,14 +350,14 @@ private fun KeypadKey(
             )
             .then(
                 if (isBackspace) Modifier
-                else Modifier.semantics { contentDescription = keyDescription(key, label) }
+                else Modifier.semantics { contentDescription = keyDescription }
             ),
         contentAlignment = Alignment.Center,
     ) {
         if (isBackspace) {
             Icon(
                 Icons.AutoMirrored.Rounded.Backspace,
-                contentDescription = "Backspace (hold to clear)",
+                contentDescription = stringResource(R.string.calc_backspace_cd),
                 tint = style.content,
                 modifier = Modifier.size(Sizes.icon),
             )
@@ -369,26 +374,28 @@ private fun KeypadKey(
 }
 
 /** Spoken names for symbol keys. */
-private fun keyDescription(key: CalcKey, label: String): String = when (key) {
-    CalcKey.Add -> "Plus"
-    CalcKey.Subtract -> "Minus"
-    CalcKey.Multiply -> "Multiply"
-    CalcKey.Divide -> "Divide"
-    CalcKey.Percent -> "Percent"
-    CalcKey.Parens -> "Parentheses"
-    CalcKey.Dot -> "Decimal point"
-    CalcKey.Clear -> "All clear"
-    CalcKey.Equals -> "Equals"
-    CalcKey.Sqrt -> "Square root"
-    CalcKey.Square -> "Square"
-    CalcKey.Power -> "Power"
-    CalcKey.Factorial -> "Factorial"
-    CalcKey.Pi -> "Pi"
-    CalcKey.E -> "Euler's number"
-    CalcKey.Ans -> "Last answer"
-    CalcKey.OpenParen -> "Open parenthesis"
-    CalcKey.CloseParen -> "Close parenthesis"
-    CalcKey.AngleToggle -> if (label == AngleUnit.Degrees.label) "Degrees, switch to radians" else "Radians, switch to degrees"
+private fun keyDescription(context: android.content.Context, key: CalcKey, label: String): String = when (key) {
+    CalcKey.Add -> context.getString(R.string.calc_key_plus)
+    CalcKey.Subtract -> context.getString(R.string.calc_key_minus)
+    CalcKey.Multiply -> context.getString(R.string.calc_key_multiply)
+    CalcKey.Divide -> context.getString(R.string.calc_key_divide)
+    CalcKey.Percent -> context.getString(R.string.calc_key_percent)
+    CalcKey.Parens -> context.getString(R.string.calc_key_parens)
+    CalcKey.Dot -> context.getString(R.string.calc_key_dot)
+    CalcKey.Clear -> context.getString(R.string.calc_key_clear)
+    CalcKey.Equals -> context.getString(R.string.calc_key_equals)
+    CalcKey.Sqrt -> context.getString(R.string.calc_key_sqrt)
+    CalcKey.Square -> context.getString(R.string.calc_key_square)
+    CalcKey.Power -> context.getString(R.string.calc_key_power)
+    CalcKey.Factorial -> context.getString(R.string.calc_key_factorial)
+    CalcKey.Pi -> context.getString(R.string.calc_key_pi)
+    CalcKey.E -> context.getString(R.string.calc_key_e)
+    CalcKey.Ans -> context.getString(R.string.calc_key_ans)
+    CalcKey.OpenParen -> context.getString(R.string.calc_key_open_paren)
+    CalcKey.CloseParen -> context.getString(R.string.calc_key_close_paren)
+    CalcKey.AngleToggle -> context.getString(
+        if (label == AngleUnit.Degrees.label) R.string.calc_key_deg else R.string.calc_key_rad
+    )
     else -> label
 }
 
@@ -417,12 +424,12 @@ private fun TapeSheet(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "Tape",
+                text = stringResource(R.string.calc_tape),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.weight(1f),
             )
             if (tape.isNotEmpty()) {
-                TcButton(text = "Clear tape", onClick = onClear, style = TcButtonStyle.Quiet)
+                TcButton(text = stringResource(R.string.calc_clear_tape), onClick = onClear, style = TcButtonStyle.Quiet)
             }
         }
         TcDivider()
@@ -433,7 +440,7 @@ private fun TapeSheet(
             if (tape.isEmpty()) {
                 item {
                     Text(
-                        text = "Results appear here when you press =. Tap one to use it again.",
+                        text = stringResource(R.string.calc_tape_empty),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.l),
@@ -445,7 +452,7 @@ private fun TapeSheet(
                     title = entry.result,
                     subtitle = CalculatorEditor.displayText(entry.expression),
                     onClick = { onEntryClick(entry) },
-                    onClickLabel = "Use this result",
+                    onClickLabel = stringResource(R.string.calc_use_result),
                     modifier = Modifier.padding(horizontal = Spacing.xs),
                 )
                 if (index != tape.lastIndex) TcDivider(inset = Spacing.l)
@@ -453,14 +460,8 @@ private fun TapeSheet(
             item {
                 if (tape.isNotEmpty()) TcDivider()
                 ToolInfo(
-                    formula = "× and ÷ before + and −; powers before ×; brackets first.\n" +
-                            "50 + 10% = 55 (10% of 50 added); 200 × 10% = 20.",
-                    notes = "After + or −, a percentage is taken of the number before it, like " +
-                            "phone calculators; elsewhere X% means X ÷ 100. Results show up to " +
-                            "10 significant digits, and + − × ÷ use exact decimals so " +
-                            "0.1 + 0.2 = 0.3. Trig uses degrees or radians (DEG/RAD key). Hold " +
-                            "backspace to clear. The tape keeps this session's last " +
-                            "${CalculatorViewModel.MAX_TAPE} results; History keeps them for good.",
+                    formula = stringResource(R.string.calc_formula),
+                    notes = stringResource(R.string.calc_notes, CalculatorViewModel.MAX_TAPE),
                     modifier = Modifier.padding(horizontal = Spacing.l, vertical = Spacing.s),
                 )
             }

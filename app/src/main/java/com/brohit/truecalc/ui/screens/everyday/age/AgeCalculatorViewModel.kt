@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.screens.everyday.age
 
+import androidx.compose.ui.res.stringResource
+import com.brohit.truecalc.R
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -11,6 +13,7 @@ import com.brohit.truecalc.domain.calc.CalcFormat
 import com.brohit.truecalc.ui.components.tool.BreakdownRow
 import com.brohit.truecalc.ui.components.tool.toToolText
 import com.brohit.truecalc.ui.navigation.Route
+import com.brohit.truecalc.ui.utils.StringProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -22,12 +25,14 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.serialization.json.Json
 import java.time.DayOfWeek
 import java.time.LocalDate
+import androidx.annotation.PluralsRes
 import java.time.format.TextStyle
 import javax.inject.Inject
 
 @HiltViewModel
 class AgeCalculatorViewModel @Inject constructor(
     private val historyManager: HistoryManager,
+    private val strings: StringProvider,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -58,44 +63,53 @@ class AgeCalculatorViewModel @Inject constructor(
                 result
             }
             .flowOn(Dispatchers.Default)
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), AgeResultState())
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), AgeResultState(emptyText = strings.get(R.string.age_empty)))
 
-    private fun plural(n: Long, unit: String): String =
-        "${CalcFormat.number(n.toDouble())} $unit${if (n == 1L) "" else "s"}"
+    private fun plural(n: Long, @PluralsRes id: Int): String =
+        strings.plural(id, n.coerceIn(0L, Int.MAX_VALUE.toLong()).toInt(), CalcFormat.number(n.toDouble()))
 
-    private fun DayOfWeek.label(): String = getDisplayName(TextStyle.FULL, java.util.Locale.ENGLISH)
+    private fun DayOfWeek.label(): String = getDisplayName(TextStyle.FULL, strings.locale())
 
     private fun calculate(dob: LocalDate?, asOf: LocalDate): AgeResultState {
-        if (dob == null) return AgeResultState()
+        if (dob == null) return AgeResultState(emptyText = strings.get(R.string.age_empty))
         val r = AgeCalc.calculate(dob, asOf)
-            ?: return AgeResultState(emptyText = "The date of birth is after the \"as of\" date")
+            ?: return AgeResultState(emptyText = strings.get(R.string.age_dob_after))
 
-        val headline = plural(r.years.toLong(), "year")
-        val rest = "${plural(r.months.toLong(), "month")} and ${plural(r.days.toLong(), "day")}"
+        val headline = plural(r.years.toLong(), R.plurals.n_years)
+        val rest = strings.get(
+            R.string.age_rest, plural(r.months.toLong(), R.plurals.n_months), plural(r.days.toLong(), R.plurals.n_days)
+        )
         val details = listOf(
-            BreakdownRow("Born on", r.bornOn.label()),
-            BreakdownRow("Total months", plural(r.totalMonths, "month")),
+            BreakdownRow(strings.get(R.string.age_row_born_on), r.bornOn.label()),
+            BreakdownRow(strings.get(R.string.age_row_total_months), plural(r.totalMonths, R.plurals.n_months)),
             BreakdownRow(
-                "Total weeks",
-                plural(r.totalWeeks, "week") + if (r.remainderDays > 0) ", ${plural(r.remainderDays, "day")}" else "",
+                strings.get(R.string.age_row_total_weeks),
+                if (r.remainderDays > 0) {
+                    strings.get(
+                        R.string.age_weeks_with_days,
+                        plural(r.totalWeeks, R.plurals.n_weeks), plural(r.remainderDays, R.plurals.n_days),
+                    )
+                } else plural(r.totalWeeks, R.plurals.n_weeks),
             ),
-            BreakdownRow("Total days", plural(r.totalDays, "day")),
+            BreakdownRow(strings.get(R.string.age_row_total_days), plural(r.totalDays, R.plurals.n_days)),
         )
         val next = listOf(
-            BreakdownRow("Date", r.nextBirthday.toToolText(withWeekday = true)),
+            BreakdownRow(strings.get(R.string.age_row_date), r.nextBirthday.toToolText(withWeekday = true)),
             BreakdownRow(
-                "Days to go",
-                if (r.isBirthdayToday) "Today" else plural(r.daysToNextBirthday, "day"),
+                strings.get(R.string.age_row_days_to_go),
+                if (r.isBirthdayToday) strings.get(R.string.history_today) else plural(r.daysToNextBirthday, R.plurals.n_days),
             ),
-            BreakdownRow("Turning", plural(r.nextAge.toLong(), "year")),
+            BreakdownRow(strings.get(R.string.age_row_turning), plural(r.nextAge.toLong(), R.plurals.n_years)),
         )
         return AgeResultState(
             headline = headline,
-            caption = if (r.isBirthdayToday) "$rest. Happy birthday!" else rest,
+            caption = if (r.isBirthdayToday) strings.get(R.string.age_caption_birthday, rest) else rest,
             details = details,
             nextBirthday = next,
-            shareText = "Age on ${asOf.toToolText()}: ${r.years} years, ${r.months} months and " +
-                    "${r.days} days (born on a ${r.bornOn.label()}) — via TrueCalc",
+            emptyText = strings.get(R.string.age_empty),
+            shareText = strings.get(
+                R.string.age_share, asOf.toToolText(), r.years, r.months, r.days, r.bornOn.label()
+            ),
             daysSinceBirthday = java.time.temporal.ChronoUnit.DAYS
                 .between(r.nextBirthday.minusYears(1), asOf).coerceAtLeast(0),
             daysToBirthday = r.daysToNextBirthday.coerceAtLeast(0),
@@ -107,12 +121,12 @@ class AgeCalculatorViewModel @Inject constructor(
             route = Route.Calculator.Age(),
             name = "Age Calculator",
             inputs = mapOf(
-                "Date of birth" to dob.toToolText(),
-                "As of" to asOf.toToolText(),
+                strings.get(R.string.age_dob) to dob.toToolText(),
+                strings.get(R.string.age_hist_as_of) to asOf.toToolText(),
             ),
             results = mapOf(
-                "Age" to "${result.headline}, ${result.caption}",
-            ) + result.nextBirthday.associate { "Next birthday: ${it.label}" to it.value },
+                strings.get(R.string.health_age) to "${result.headline}, ${result.caption}",
+            ) + result.nextBirthday.associate { strings.get(R.string.age_hist_next, it.label) to it.value },
             restorationInputs = mapOf(
                 "dob" to dob.toString(),
                 "asOf" to asOf.toString(),

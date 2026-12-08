@@ -1,5 +1,8 @@
 package com.brohit.truecalc.ui.screens.emi
 
+import androidx.compose.ui.res.pluralStringResource
+import com.brohit.truecalc.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -80,23 +83,26 @@ fun EmiCalculatorContent(
     fixedCharges: List<FixedCharge>,
     onManageCharges: () -> Unit,
 ) {
-    val termUnit = if (inputState.isTermInYears) "years" else "months"
+    val termUnit = if (inputState.isTermInYears) stringResource(R.string.unit_years) else stringResource(R.string.unit_months)
+
+    val yearsTitle = stringResource(R.string.unit_years_title)
+    val monthsTitle = stringResource(R.string.unit_months_title)
 
     InputSection {
         NumberField(
             state = inputState.principal,
-            label = "Loan amount",
+            label = stringResource(R.string.emi_loan_amount),
             currency = true,
             decimal = false, // the principal validator accepts whole rupees only
         )
         NumberField(
             state = inputState.interestRate,
-            label = "Interest rate (p.a.)",
+            label = stringResource(R.string.emi_interest_rate_pa),
             suffix = "%",
         )
         NumberField(
             state = inputState.term,
-            label = "Loan tenure",
+            label = stringResource(R.string.emi_tenure),
             suffix = termUnit,
             decimal = false,
             imeAction = ImeAction.Done,
@@ -105,17 +111,17 @@ fun EmiCalculatorContent(
             options = listOf(true, false),
             selected = inputState.isTermInYears,
             onSelect = { inputState.isTermInYears = it },
-            label = { if (it) "Years" else "Months" },
+            label = { if (it) yearsTitle else monthsTitle },
         )
     }
 
     MoreOptions(
-        title = "Fixed charges",
-        summary = if (fixedCharges.isEmpty()) "None added" else "${fixedCharges.size} added to the loan",
+        title = stringResource(R.string.emi_fixed_charges),
+        summary = if (fixedCharges.isEmpty()) stringResource(R.string.emi_none_added) else pluralStringResource(R.plurals.emi_charges_added, fixedCharges.size, fixedCharges.size),
     ) {
         if (fixedCharges.isEmpty()) {
             Text(
-                text = "Processing fees, insurance or stamp duty are added to the loan amount.",
+                text = stringResource(R.string.emi_charges_hint),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -139,7 +145,7 @@ fun EmiCalculatorContent(
             }
         }
         TcButton(
-            text = "Manage charges",
+            text = stringResource(R.string.emi_manage_charges),
             onClick = onManageCharges,
             style = TcButtonStyle.Quiet,
             icon = Icons.Rounded.Tune,
@@ -148,24 +154,26 @@ fun EmiCalculatorContent(
     }
 
     ResultHero(
-        label = "Monthly EMI",
+        label = stringResource(R.string.emi_monthly),
         value = if (state.hasResult) state.monthlyPayment else null,
-        caption = if (state.hasResult) "for ${inputState.term.text} $termUnit" else null,
-        emptyText = "Enter loan amount, rate and tenure to see your EMI",
+        caption = if (state.hasResult) {
+            stringResource(if (inputState.isTermInYears) R.string.emi_caption_years else R.string.emi_caption_months, inputState.term.text)
+        } else null,
+        emptyText = stringResource(R.string.emi_empty),
     )
 
     if (state.hasResult) {
         val colors = TcTheme.colors
         val slices = buildList {
-            add(ChartSlice("Principal", state.principalAmount, colors.chartInk))
-            add(ChartSlice("Interest", state.ti, colors.chartSignal))
-            if (state.tc > 0) add(ChartSlice("Charges", state.tc, colors.chartSage))
+            add(ChartSlice(stringResource(R.string.label_principal), state.principalAmount, colors.chartInk))
+            add(ChartSlice(stringResource(R.string.label_interest), state.ti, colors.chartSignal))
+            if (state.tc > 0) add(ChartSlice(stringResource(R.string.label_charges), state.tc, colors.chartSage))
         }
         val rows = buildList {
             if (fixedCharges.isNotEmpty()) {
-                add(BreakdownRow("Effective interest rate", state.effectiveInterestRate))
+                add(BreakdownRow(stringResource(R.string.emi_effective_rate), state.effectiveInterestRate))
             }
-            add(BreakdownRow("Total payment", state.totalPaid, emphasized = true))
+            add(BreakdownRow(stringResource(R.string.label_total_payment), state.totalPaid, emphasized = true))
         }
         BreakdownSection(
             rows = rows,
@@ -177,7 +185,7 @@ fun EmiCalculatorContent(
                 ) {
                     DonutChart(
                         slices = slices,
-                        centerLabel = "Interest",
+                        centerLabel = stringResource(R.string.label_interest),
                         centerValue = sharePercent(state.ti, state.tp),
                     )
                     ChartLegend(slices = slices, valueFormatter = { it.toFixed2INR() })
@@ -188,10 +196,8 @@ fun EmiCalculatorContent(
     }
 
     ToolInfo(
-        formula = "EMI = P × r × (1 + r)ⁿ ÷ ((1 + r)ⁿ − 1)",
-        notes = "P is the loan amount plus fixed charges, r the monthly rate (annual rate ÷ 12 ÷ 100) " +
-                "and n the tenure in months. The effective interest rate is the rate at which " +
-                "this EMI would repay only the amount you receive.",
+        formula = stringResource(R.string.emi_formula),
+        notes = stringResource(R.string.emi_formula_notes),
     )
 }
 
@@ -220,9 +226,9 @@ private fun EmiSchedule(state: EmiCalculatorState) {
             )
         }
     }
-    ChartSection(title = "Balance over time") {
+    ChartSection(title = stringResource(R.string.emi_balance_over_time)) {
         LineChart(
-            series = listOf(LineSeries("Balance", balance.first, colors.chartInk, fill = true)),
+            series = listOf(LineSeries(stringResource(R.string.label_balance), balance.first, colors.chartInk, fill = true)),
             xLabels = balance.second,
             yFormatter = ChartFormat::rupeesCompact,
         )
@@ -235,12 +241,12 @@ private fun EmiSchedule(state: EmiCalculatorState) {
             buckets.map { "${it.last().year}y" },
         )
     }
-    ChartSection(title = "Yearly split") {
+    ChartSection(title = stringResource(R.string.emi_yearly_split)) {
         StackedColumnChart(
             columns = split.first,
             colors = listOf(colors.chartInk, colors.chartSignal),
             xLabels = split.second,
-            seriesLabels = listOf("Principal", "Interest"),
+            seriesLabels = listOf(stringResource(R.string.label_principal), stringResource(R.string.label_interest)),
         )
     }
 
@@ -254,9 +260,14 @@ private fun EmiSchedule(state: EmiCalculatorState) {
             )
         }
     }
-    ChartSection(title = "Amortization") {
+    ChartSection(title = stringResource(R.string.emi_amortization)) {
         DataTable(
-            headers = listOf("Year", "Principal", "Interest", "Balance"),
+            headers = listOf(
+                stringResource(R.string.label_year),
+                stringResource(R.string.label_principal),
+                stringResource(R.string.label_interest),
+                stringResource(R.string.label_balance),
+            ),
             rows = tableRows,
         )
     }

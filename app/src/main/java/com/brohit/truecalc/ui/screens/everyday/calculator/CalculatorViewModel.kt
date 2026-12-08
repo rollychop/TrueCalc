@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.screens.everyday.calculator
 
+import androidx.compose.ui.res.stringResource
+import com.brohit.truecalc.R
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -19,6 +21,7 @@ import com.brohit.truecalc.domain.calc.EvalError
 import com.brohit.truecalc.domain.calc.EvalResult
 import com.brohit.truecalc.domain.calc.ExpressionEvaluator
 import com.brohit.truecalc.ui.navigation.Route
+import com.brohit.truecalc.ui.utils.StringProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
@@ -37,6 +40,7 @@ data class TapeEntry(
 @HiltViewModel
 class CalculatorViewModel @Inject constructor(
     private val historyManager: HistoryManager,
+    private val strings: StringProvider,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -157,8 +161,8 @@ class CalculatorViewModel @Inject constructor(
         historyManager.log(
             route = Route.Calculator.Basic(),
             name = "Calculator",
-            inputs = mapOf("Expression" to CalculatorEditor.displayText(expr)),
-            results = mapOf("Result" to result),
+            inputs = mapOf(strings.get(R.string.calc_hist_expression) to CalculatorEditor.displayText(expr)),
+            results = mapOf(strings.get(R.string.calc_hist_result) to result),
             restorationInputs = mapOf(
                 "expression" to expr,
                 "scientific" to scientific.toString(),

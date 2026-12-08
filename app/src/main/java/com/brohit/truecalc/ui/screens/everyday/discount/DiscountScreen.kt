@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.screens.everyday.discount
 
+import com.brohit.truecalc.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -47,42 +49,42 @@ fun DiscountContent(
     state: DiscountResultState,
 ) {
     InputSection {
-        NumberField(state = inputState.price, label = "Original price", currency = true)
+        NumberField(state = inputState.price, label = stringResource(R.string.disc_original_price), currency = true)
         NumberField(
             state = inputState.discount,
-            label = "Discount",
-            suffix = "% off",
+            label = stringResource(R.string.disc_discount),
+            suffix = stringResource(R.string.disc_off_suffix),
             imeAction = ImeAction.Done,
         )
     }
 
     val extras = listOfNotNull(
-        inputState.secondDiscount.text.takeIf { it.isNotBlank() }?.let { "+$it% extra" },
-        inputState.flatOff.text.takeIf { it.isNotBlank() }?.let { "₹$it off" },
+        inputState.secondDiscount.text.takeIf { it.isNotBlank() }?.let { stringResource(R.string.disc_extra_chip, it) },
+        inputState.flatOff.text.takeIf { it.isNotBlank() }?.let { stringResource(R.string.disc_flat_chip, it) },
     )
     MoreOptions(
-        title = "Extra discounts",
-        summary = extras.joinToString(", ").ifEmpty { "Stacked % or flat ₹ off" },
+        title = stringResource(R.string.disc_extra_title),
+        summary = extras.joinToString(", ").ifEmpty { stringResource(R.string.disc_extra_summary_empty) },
     ) {
         NumberField(
             state = inputState.secondDiscount,
-            label = "Extra discount",
+            label = stringResource(R.string.disc_extra_label),
             suffix = "%",
-            supportingText = "Applied on the already discounted price",
+            supportingText = stringResource(R.string.disc_extra_help),
         )
         NumberField(
             state = inputState.flatOff,
-            label = "Flat amount off",
+            label = stringResource(R.string.disc_flat_label),
             currency = true,
-            supportingText = "Taken off after the percentages",
+            supportingText = stringResource(R.string.disc_flat_help),
             imeAction = ImeAction.Done,
         )
     }
 
     ResultHero(
-        label = "Final price",
+        label = stringResource(R.string.disc_final_price),
         value = state.finalPrice,
-        caption = state.finalPrice?.let { "You save ${state.saved} (${state.effectivePercent} off)" },
+        caption = state.finalPrice?.let { stringResource(R.string.disc_caption, state.saved, state.effectivePercent) },
         emptyText = state.emptyText,
     )
 
@@ -94,8 +96,8 @@ fun DiscountContent(
                 {
                     StackedBar(
                         slices = listOf(
-                            ChartSlice("You pay", state.finalAmount, colors.chartInk),
-                            ChartSlice("You save", state.savedAmount, colors.chartSignal),
+                            ChartSlice(stringResource(R.string.disc_you_pay), state.finalAmount, colors.chartInk),
+                            ChartSlice(stringResource(R.string.disc_you_save), state.savedAmount, colors.chartSignal),
                         ),
                         valueFormatter = { it.toFixed2INR() },
                         legendValues = false,
@@ -107,10 +109,8 @@ fun DiscountContent(
     }
 
     ToolInfo(
-        formula = "After discount = price × (1 − d₁ ÷ 100) × (1 − d₂ ÷ 100) − flat\n" +
-                "Effective % = saved ÷ price × 100",
-        notes = "Stacked discounts multiply rather than add: 20% then an extra 10% is 28% off, " +
-                "not 30%. The final price never goes below ₹0.",
+        formula = stringResource(R.string.disc_formula),
+        notes = stringResource(R.string.disc_notes),
     )
 }
 

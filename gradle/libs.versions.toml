@@ -4,6 +4,7 @@ kotlin = "2.3.10"
 ksp = "2.3.10"
 
 coreKtx = "1.19.0"
+appcompat = "1.7.1"
 activityCompose = "1.13.0"
 composeBom = "2026.06.01"
 lifecycleRuntimeKtx = "2.11.0"
@@ -40,6 +41,7 @@ googleGmsGoogleServices = "4.4.4"
 workRuntimeKtx = "2.11.2"
 
 [libraries]
+androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-ui-text-google-fonts = { module = "androidx.compose.ui:ui-text-google-fonts", version.ref = "uiTextGoogleFonts" }
 androidx-work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "workRuntimeKtx" }

@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.screens.health.bmi
 
+import androidx.compose.ui.res.stringResource
+import com.brohit.truecalc.R
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -8,6 +10,8 @@ import androidx.navigation.toRoute
 import com.brohit.truecalc.domain.HistoryManager
 import com.brohit.truecalc.domain.calc.BmiCalc
 import com.brohit.truecalc.ui.navigation.Route
+import com.brohit.truecalc.ui.screens.health.labelRes
+import com.brohit.truecalc.ui.utils.StringProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -23,6 +27,7 @@ import javax.inject.Inject
 @HiltViewModel
 class BMICalculatorViewModel @Inject constructor(
     private val historyManager: HistoryManager,
+    private val strings: StringProvider,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
@@ -69,12 +74,12 @@ class BMICalculatorViewModel @Inject constructor(
             route = Route.Calculator.Bmi(),
             name = "BMI Calculator",
             inputs = mapOf(
-                "Weight" to "$weight kg",
-                "Height" to "$height cm"
+                strings.get(R.string.health_weight) to "$weight kg",
+                strings.get(R.string.health_height) to "$height cm"
             ),
             results = mapOf(
-                "BMI" to result.bmiValue,
-                "Category" to result.category
+                strings.get(R.string.bmi_label) to result.bmiValue,
+                strings.get(R.string.bmi_category) to result.category
             ),
             restorationInputs = mapOf(
                 "weight" to weight,
@@ -90,11 +95,12 @@ class BMICalculatorViewModel @Inject constructor(
         val rangeText = range?.let { "%.1f – %.1f kg".format(it.start, it.endInclusive) }
         return BMIResultState(
             bmiValue = bmiValue,
-            category = result.category.label,
+            category = strings.get(result.category.labelRes()),
             bmiCategory = result.category,
             healthyWeightRange = rangeText,
-            shareText = "My BMI is $bmiValue (${result.category.label}) at $weightText kg and " +
-                    "$heightText cm — via TrueCalc"
+            shareText = strings.get(
+                R.string.bmi_share, bmiValue, strings.get(result.category.labelRes()), weightText, heightText
+            )
         )
     }
 }

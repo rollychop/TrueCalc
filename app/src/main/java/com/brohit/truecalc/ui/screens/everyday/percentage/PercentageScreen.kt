@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.screens.everyday.percentage
 
+import com.brohit.truecalc.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -66,19 +68,20 @@ fun PercentageContent(
     inputState: PercentageInputState,
     state: PercentageResultState,
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val labels = inputState.mode.fieldLabels()
     InputSection {
         OptionPicker(
-            label = "Calculate",
+            label = stringResource(R.string.pct_calculate),
             options = PercentageMode.entries,
             selected = inputState.mode,
             onSelect = { inputState.mode = it },
-            optionLabel = { it.label },
+            optionLabel = { context.getString(it.labelRes()) },
         )
-        NumberField(state = inputState.first, label = labels.first, suffix = labels.firstSuffix)
+        NumberField(state = inputState.first, label = stringResource(labels.first), suffix = labels.firstSuffix)
         NumberField(
             state = inputState.second,
-            label = labels.second,
+            label = stringResource(labels.second),
             suffix = labels.secondSuffix,
             imeAction = ImeAction.Done,
         )
@@ -87,7 +90,7 @@ fun PercentageContent(
                 options = ChangeDirection.entries,
                 selected = inputState.direction,
                 onSelect = { inputState.direction = it },
-                label = { it.label },
+                label = { context.getString(it.labelRes()) },
             )
         }
     }
@@ -102,20 +105,19 @@ fun PercentageContent(
     if (state.value != null && state.rows.isNotEmpty()) {
         BreakdownSection(
             rows = state.rows,
-            title = "Details",
+            title = stringResource(R.string.pct_details),
             chart = percentageChart(state),
         )
     }
 
     ToolInfo(
         formula = when (inputState.mode) {
-            PercentageMode.PercentOf -> "X% of Y = X ÷ 100 × Y"
-            PercentageMode.WhatPercent -> "X as % of Y = X ÷ Y × 100"
-            PercentageMode.Change -> "% change = (new − old) ÷ old × 100"
-            PercentageMode.ApplyChange -> "Increase: Y × (1 + X ÷ 100)\nDecrease: Y × (1 − X ÷ 100)"
+            PercentageMode.PercentOf -> stringResource(R.string.pct_formula_percent_of)
+            PercentageMode.WhatPercent -> stringResource(R.string.pct_formula_what)
+            PercentageMode.Change -> stringResource(R.string.pct_formula_change)
+            PercentageMode.ApplyChange -> stringResource(R.string.pct_formula_apply)
         },
-        notes = "A positive change is an increase and a negative one a decrease. Results are " +
-                "rounded to 4 decimal places for display.",
+        notes = stringResource(R.string.pct_notes),
     )
 }
 
@@ -133,8 +135,8 @@ private fun percentageChart(state: PercentageResultState): (@Composable () -> Un
             {
                 StackedBar(
                     slices = listOf(
-                        ChartSlice("Part", part, colors.chartInk),
-                        ChartSlice("Remainder", (whole - part).coerceAtLeast(0.0), colors.chartSage),
+                        ChartSlice(stringResource(R.string.pct_part), part, colors.chartInk),
+                        ChartSlice(stringResource(R.string.pct_remainder), (whole - part).coerceAtLeast(0.0), colors.chartSage),
                     ),
                     valueFormatter = { CalcFormat.number(it, maxDecimals = 4) },
                     legendValues = false,
@@ -159,21 +161,22 @@ private fun ChangeSummary(before: String, after: String, change: String, sign: I
         else -> scheme.onSurfaceVariant
     }
     val direction = when {
-        sign > 0 -> "Increase"
-        sign < 0 -> "Decrease"
-        else -> "No change"
+        sign > 0 -> stringResource(R.string.pct_change_increase)
+        sign < 0 -> stringResource(R.string.pct_change_decrease)
+        else -> stringResource(R.string.pct_no_change)
     }
+    val changeDescription = stringResource(R.string.pct_change_cd, before, after, direction, change)
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .semantics(mergeDescendants = true) {
-                contentDescription = "Before $before, after $after, $direction $change"
+                contentDescription = changeDescription
             },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.l),
     ) {
-        LabelledNumber(label = "Before", value = before, modifier = Modifier.weight(1f))
-        LabelledNumber(label = "After", value = after, modifier = Modifier.weight(1f))
+        LabelledNumber(label = stringResource(R.string.pct_before), value = before, modifier = Modifier.weight(1f))
+        LabelledNumber(label = stringResource(R.string.pct_after), value = after, modifier = Modifier.weight(1f))
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.xs),

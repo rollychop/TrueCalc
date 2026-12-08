@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.screens.everyday.gst
 
+import androidx.compose.ui.res.stringResource
+import com.brohit.truecalc.R
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -12,6 +14,7 @@ import com.brohit.truecalc.domain.calc.GstCalc
 import com.brohit.truecalc.domain.calc.GstMode
 import com.brohit.truecalc.ui.components.tool.BreakdownRow
 import com.brohit.truecalc.ui.navigation.Route
+import com.brohit.truecalc.ui.utils.StringProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -26,6 +29,7 @@ import javax.inject.Inject
 @HiltViewModel
 class GstViewModel @Inject constructor(
     private val historyManager: HistoryManager,
+    private val strings: StringProvider,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -59,34 +63,41 @@ class GstViewModel @Inject constructor(
                 result
             }
             .flowOn(Dispatchers.Default)
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), GstResultState())
+            .stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(),
+                GstResultState(heroLabel = strings.get(R.string.gst_total_incl), emptyText = strings.get(R.string.gst_empty)),
+            )
 
     private fun calculate(inputs: Inputs): GstResultState {
-        val heroLabel = if (inputs.mode == GstMode.Add) "Total incl. GST" else "Amount before GST"
-        val amount = CalcFormat.parse(inputs.amount) ?: return GstResultState(heroLabel = heroLabel)
+        val heroLabel = strings.get(if (inputs.mode == GstMode.Add) R.string.gst_total_incl else R.string.gst_amount_before)
+        val emptyText = strings.get(R.string.gst_empty)
+        val amount = CalcFormat.parse(inputs.amount) ?: return GstResultState(heroLabel = heroLabel, emptyText = emptyText)
         val rate = CalcFormat.parse(inputs.rate)
-            ?: return GstResultState(heroLabel = heroLabel, emptyText = "Choose a GST rate")
+            ?: return GstResultState(heroLabel = heroLabel, emptyText = strings.get(R.string.gst_choose_rate))
         val r = GstCalc.calculate(amount, rate, inputs.mode)
-            ?: return GstResultState(heroLabel = heroLabel, emptyText = "The GST rate must be between 0 and 100%")
+            ?: return GstResultState(heroLabel = heroLabel, emptyText = strings.get(R.string.gst_rate_range))
 
         val rateText = CalcFormat.number(rate, maxDecimals = 3) + "%"
         val halfRateText = CalcFormat.number(rate / 2, maxDecimals = 3) + "%"
         val hero = if (inputs.mode == GstMode.Add) r.gross else r.net
         val rows = listOf(
-            BreakdownRow("Net amount (before GST)", r.net.toFixed2INR()),
-            BreakdownRow("CGST ($halfRateText)", r.cgst.toFixed2INR()),
-            BreakdownRow("SGST ($halfRateText)", r.sgst.toFixed2INR()),
-            BreakdownRow("Total GST ($rateText)", r.gst.toFixed2INR()),
-            BreakdownRow("Gross amount (incl. GST)", r.gross.toFixed2INR(), emphasized = true),
+            BreakdownRow(strings.get(R.string.gst_net_row), r.net.toFixed2INR()),
+            BreakdownRow(strings.get(R.string.gst_cgst_row, halfRateText), r.cgst.toFixed2INR()),
+            BreakdownRow(strings.get(R.string.gst_sgst_row, halfRateText), r.sgst.toFixed2INR()),
+            BreakdownRow(strings.get(R.string.gst_total_row, rateText), r.gst.toFixed2INR()),
+            BreakdownRow(strings.get(R.string.gst_gross_row), r.gross.toFixed2INR(), emphasized = true),
         )
         return GstResultState(
             heroLabel = heroLabel,
             heroValue = hero.toFixed2INR(),
-            caption = "GST ${r.gst.toFixed2INR()} at $rateText",
+            caption = strings.get(R.string.gst_caption, r.gst.toFixed2INR(), rateText),
             rows = rows,
-            shareText = "Net ${r.net.toFixed2INR()} + GST $rateText ${r.gst.toFixed2INR()} " +
-                    "(CGST ${r.cgst.toFixed2INR()} + SGST ${r.sgst.toFixed2INR()}) = " +
-                    "${r.gross.toFixed2INR()} — via TrueCalc",
+            emptyText = emptyText,
+            shareText = strings.get(
+                R.string.gst_share,
+                r.net.toFixed2INR(), r.gst.toFixed2INR(), rateText, r.cgst.toFixed2INR(), r.sgst.toFixed2INR(), r.gross.toFixed2INR(),
+            ),
             net = r.net,
             cgst = r.cgst,
             sgst = r.sgst,
@@ -98,9 +109,9 @@ class GstViewModel @Inject constructor(
             route = Route.Calculator.Gst(),
             name = "GST Calculator",
             inputs = mapOf(
-                "Mode" to inputs.mode.label,
-                "Amount" to "₹${inputs.amount}",
-                "GST rate" to "${inputs.rate}%",
+                strings.get(R.string.label_mode) to strings.get(inputs.mode.labelRes()),
+                strings.get(R.string.label_amount) to "₹${inputs.amount}",
+                strings.get(R.string.gst_rate) to "${inputs.rate}%",
             ),
             results = mapOf(result.heroLabel to result.heroValue.orEmpty()) + result.rows.associate { it.label to it.value },
             restorationInputs = mapOf(

@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.components
 
+import com.brohit.truecalc.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -22,8 +24,8 @@ fun ConfirmationDialog(
     onConfirm: () -> Unit,
     title: String,
     text: String,
-    confirmText: String = "Confirm",
-    dismissText: String = "Cancel",
+    confirmText: String = stringResource(R.string.action_confirm),
+    dismissText: String = stringResource(R.string.action_cancel),
     confirmButtonColor: Color = MaterialTheme.colorScheme.error
 ) {
     if (show) {

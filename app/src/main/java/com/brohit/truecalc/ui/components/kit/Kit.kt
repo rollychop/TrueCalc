@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.components.kit
 
+import com.brohit.truecalc.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -292,7 +294,7 @@ fun TcTopBar(
         if (onBack != null) {
             TcIconButton(
                 icon = Icons.AutoMirrored.Rounded.ArrowBack,
-                contentDescription = "Back",
+                contentDescription = stringResource(R.string.action_back),
                 onClick = onBack,
             )
         } else {

@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui
 
+import com.brohit.truecalc.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -93,9 +95,9 @@ fun MainAppScreen(
 
         // Pinned tools and categories live on Home, so three tabs are enough.
         val items = listOf(
-            BottomNavItem("Home", Route.MainScreen, Icons.Rounded.Home),
-            BottomNavItem("History", Route.HistoryScreen(), Icons.Rounded.History),
-            BottomNavItem("Settings", Route.SettingsScreen, Icons.Rounded.Settings)
+            BottomNavItem(stringResource(R.string.nav_home), Route.MainScreen, Icons.Rounded.Home),
+            BottomNavItem(stringResource(R.string.toolbar_history), Route.HistoryScreen(), Icons.Rounded.History),
+            BottomNavItem(stringResource(R.string.nav_settings), Route.SettingsScreen, Icons.Rounded.Settings)
         )
 
         Scaffold(

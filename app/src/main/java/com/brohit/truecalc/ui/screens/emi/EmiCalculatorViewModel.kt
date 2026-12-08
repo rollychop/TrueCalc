@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.screens.emi
 
+import androidx.compose.ui.res.stringResource
+import com.brohit.truecalc.R
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -20,6 +22,7 @@ import com.brohit.truecalc.domain.calc.EmiMonthRow
 import com.brohit.truecalc.domain.calc.EmiYearRow
 import com.brohit.truecalc.domain.model.TextFieldState
 import com.brohit.truecalc.ui.navigation.Route
+import com.brohit.truecalc.ui.utils.StringProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -104,6 +107,7 @@ data class EmiInput(
 class EmiCalculatorViewModel @Inject constructor(
     private val repository: FixedChargesRepository,
     private val historyManager: HistoryManager,
+    private val strings: StringProvider,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
@@ -175,14 +179,16 @@ class EmiCalculatorViewModel @Inject constructor(
             route = Route.Calculator.Emi(),
             name = "EMI Calculator",
             inputs = mapOf(
-                "Principal" to "₹${input.principal}",
-                "Interest Rate" to "${input.rate}%",
-                "Term" to "${input.term} ${if (input.isTermInYears) "Years" else "Months"}"
+                strings.get(R.string.label_principal) to "₹${input.principal}",
+                strings.get(R.string.label_interest_rate) to "${input.rate}%",
+                strings.get(R.string.label_term) to strings.get(
+                    if (input.isTermInYears) R.string.fmt_years else R.string.fmt_months, input.term
+                )
             ),
             results = mapOf(
-                "Monthly EMI" to result.monthlyPayment,
-                "Total Interest" to result.totalInterest,
-                "Total Payment" to result.totalPaid
+                strings.get(R.string.emi_monthly) to result.monthlyPayment,
+                strings.get(R.string.label_total_interest) to result.totalInterest,
+                strings.get(R.string.label_total_payment) to result.totalPaid
             ),
             restorationInputs = mapOf(
                 "principal" to input.principal,
@@ -223,9 +229,10 @@ class EmiCalculatorViewModel @Inject constructor(
 
     private fun shareTextFor(input: EmiInput, state: EmiCalculatorState): String {
         val principal = input.principal.toDoubleOrNull()?.toFixed2INR() ?: "₹${input.principal}"
-        val unit = if (input.isTermInYears) "years" else "months"
-        return "EMI ${state.monthlyPayment}/month for $principal at ${input.rate}% over " +
-                "${input.term} $unit (total interest ${state.totalInterest}) — via TrueCalc"
+        return strings.get(
+            if (input.isTermInYears) R.string.emi_share_years else R.string.emi_share_months,
+            state.monthlyPayment, principal, input.rate, input.term, state.totalInterest,
+        )
     }
 
 

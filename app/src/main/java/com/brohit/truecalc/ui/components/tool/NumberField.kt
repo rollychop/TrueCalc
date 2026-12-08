@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.components.tool
 
+import com.brohit.truecalc.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -157,6 +159,7 @@ fun NumberField(
     val isError = state.showErrors()
     val errorText = state.getError()?.takeIf { it.isNotBlank() }
     val helper = errorText ?: supportingText
+    val invalidValueText = stringResource(R.string.field_invalid_value)
 
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
@@ -183,7 +186,7 @@ fun NumberField(
                 }
                 .semantics {
                     contentDescription = label
-                    if (isError) error(errorText ?: "Invalid value")
+                    if (isError) error(errorText ?: invalidValueText)
                 },
             enabled = enabled,
             singleLine = true,
@@ -239,7 +242,7 @@ fun NumberField(
                         ) {
                             TcIconButton(
                                 icon = Icons.Rounded.Close,
-                                contentDescription = "Clear $label",
+                                contentDescription = stringResource(R.string.field_clear_cd, label),
                                 onClick = { state.updateText("") },
                                 tint = scheme.onSurfaceVariant,
                             )
@@ -257,12 +260,13 @@ fun NumberField(
 @Composable
 private fun SignToggle(enabled: Boolean, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
+    val toggleSignLabel = stringResource(R.string.field_toggle_sign)
     Box(
         modifier = Modifier
             .size(40.dp)
             .clip(MaterialTheme.shapes.small)
-            .clickable(enabled = enabled, role = Role.Button, onClickLabel = "Toggle sign", onClick = onClick)
-            .semantics { contentDescription = "Toggle sign" },
+            .clickable(enabled = enabled, role = Role.Button, onClickLabel = toggleSignLabel, onClick = onClick)
+            .semantics { contentDescription = toggleSignLabel },
         contentAlignment = Alignment.Center,
     ) {
         Text(

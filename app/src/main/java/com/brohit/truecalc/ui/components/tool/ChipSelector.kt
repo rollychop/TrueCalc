@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.components.tool
 
+import com.brohit.truecalc.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -36,7 +38,7 @@ fun ChipSelector(
     state: TextFieldState,
     modifier: Modifier = Modifier,
     presetLabel: (String) -> String = { it },
-    customLabel: String = "Custom",
+    customLabel: String = stringResource(R.string.chip_custom),
     customFieldLabel: String = label,
     suffix: String? = null,
 ) {

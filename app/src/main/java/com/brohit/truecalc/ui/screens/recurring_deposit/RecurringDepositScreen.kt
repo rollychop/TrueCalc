@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.screens.recurring_deposit
 
+import com.brohit.truecalc.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -60,29 +62,32 @@ fun RecurringDepositContent(
     inputState: RecurringDepositInputState,
     state: InvestmentResultState,
 ) {
-    val timeUnit = if (inputState.isTimeInYears) "years" else "months"
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val timeUnit = if (inputState.isTimeInYears) stringResource(R.string.unit_years) else stringResource(R.string.unit_months)
+    val yearsTitle = stringResource(R.string.unit_years_title)
+    val monthsTitle = stringResource(R.string.unit_months_title)
 
     InputSection {
         NumberField(
             state = inputState.principal,
-            label = "Installment amount",
+            label = stringResource(R.string.rd_installment_amount),
             currency = true,
         )
         OptionPicker(
-            label = "Installment frequency",
+            label = stringResource(R.string.rd_installment_freq),
             options = RecurringInterval.entries,
             selected = inputState.recurringInterval,
             onSelect = { inputState.recurringInterval = it },
-            optionLabel = { it.label },
+            optionLabel = { context.getString(it.labelRes()) },
         )
         NumberField(
             state = inputState.interestRate,
-            label = "Interest rate (p.a.)",
+            label = stringResource(R.string.emi_interest_rate_pa),
             suffix = "%",
         )
         NumberField(
             state = inputState.time,
-            label = "Time period",
+            label = stringResource(R.string.ci_time_period),
             suffix = timeUnit,
             imeAction = ImeAction.Done,
         )
@@ -90,38 +95,38 @@ fun RecurringDepositContent(
             options = listOf(true, false),
             selected = inputState.isTimeInYears,
             onSelect = { inputState.isTimeInYears = it },
-            label = { if (it) "Years" else "Months" },
+            label = { if (it) yearsTitle else monthsTitle },
         )
     }
 
     MoreOptions(
-        summary = "${inputState.compoundingFrequency.getLabelFor(CalculationType.FIXED)} interest payout",
+        summary = stringResource(R.string.rd_summary_payout, stringResource(inputState.compoundingFrequency.getLabelFor(CalculationType.FIXED))),
     ) {
         OptionPicker(
-            label = "Interest payout",
+            label = stringResource(R.string.rd_interest_payout),
             options = CompoundingFrequency.entries,
             selected = inputState.compoundingFrequency,
             onSelect = { inputState.compoundingFrequency = it },
-            optionLabel = { it.getLabelFor(CalculationType.FIXED) },
+            optionLabel = { context.getString(it.getLabelFor(CalculationType.FIXED)) },
         )
     }
 
     ResultHero(
-        label = "Maturity amount",
+        label = stringResource(R.string.ci_maturity_amount),
         value = if (state.hasResult) state.finalAmount else null,
-        caption = if (state.hasResult) "Interest earned ${state.interestEarned}" else null,
-        emptyText = "Enter installment, rate and time to see the maturity amount",
+        caption = if (state.hasResult) stringResource(R.string.ci_interest_earned_caption, state.interestEarned) else null,
+        emptyText = stringResource(R.string.rd_empty),
     )
 
     if (state.hasResult) {
         val colors = TcTheme.colors
         BreakdownSection(
-            rows = listOf(BreakdownRow("Maturity amount", state.finalAmount, emphasized = true)),
+            rows = listOf(BreakdownRow(stringResource(R.string.ci_maturity_amount), state.finalAmount, emphasized = true)),
             chart = {
                 StackedBar(
                     slices = listOf(
-                        ChartSlice("Total invested", state.principal, colors.chartInk),
-                        ChartSlice("Interest earned", state.interest, colors.chartSignal),
+                        ChartSlice(stringResource(R.string.ci_total_invested), state.principal, colors.chartInk),
+                        ChartSlice(stringResource(R.string.ci_interest_earned), state.interest, colors.chartSignal),
                     ),
                     valueFormatter = { it.toFixed2INR() },
                 )
@@ -131,10 +136,8 @@ fun RecurringDepositContent(
     }
 
     ToolInfo(
-        formula = "M = I × ((1 + R/n)^(n × T) − 1) ÷ (1 − (1 + R/n)^(−n/p))",
-        notes = "I is the installment, R the annual rate ÷ 100, n the interest payouts per year, " +
-                "p the installments per year and T the time in years. Each installment earns " +
-                "compound interest until maturity.",
+        formula = stringResource(R.string.rd_formula),
+        notes = stringResource(R.string.rd_notes),
     )
 }
 
@@ -151,12 +154,12 @@ private fun DepositGrowth(state: InvestmentResultState) {
             sampled.map { CalcFormat.number(it.years, 1) + "y" },
         )
     }
-    ChartSection(title = "Invested and interest") {
+    ChartSection(title = stringResource(R.string.rd_invested_and_interest)) {
         StackedColumnChart(
             columns = columns.first,
             colors = listOf(colors.chartInk, colors.chartSignal),
             xLabels = columns.second,
-            seriesLabels = listOf("Invested", "Interest"),
+            seriesLabels = listOf(stringResource(R.string.ci_invested), stringResource(R.string.label_interest)),
         )
     }
 
@@ -170,8 +173,16 @@ private fun DepositGrowth(state: InvestmentResultState) {
             )
         }
     }
-    ChartSection(title = "Year by year") {
-        DataTable(headers = listOf("Year", "Invested", "Interest", "Balance"), rows = rows)
+    ChartSection(title = stringResource(R.string.ci_year_by_year)) {
+        DataTable(
+            headers = listOf(
+                stringResource(R.string.label_year),
+                stringResource(R.string.ci_invested),
+                stringResource(R.string.label_interest),
+                stringResource(R.string.label_balance),
+            ),
+            rows = rows,
+        )
     }
 }
 

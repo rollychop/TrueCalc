@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.screens.recurring_deposit
 
+import androidx.compose.ui.res.stringResource
+import com.brohit.truecalc.R
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -16,6 +18,7 @@ import com.brohit.truecalc.domain.model.InvestmentResultState
 import com.brohit.truecalc.ui.navigation.Route
 import com.brohit.truecalc.ui.screens.compund_interest.CalculationType
 import com.brohit.truecalc.ui.screens.compund_interest.getLabelFor
+import com.brohit.truecalc.ui.utils.StringProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -33,6 +36,7 @@ import javax.inject.Inject
 @HiltViewModel
 class RecurringDepositViewModel @Inject constructor(
     private val historyManager: HistoryManager,
+    private val strings: StringProvider,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
     val inputState = RecurringDepositInputState()
@@ -97,16 +101,18 @@ class RecurringDepositViewModel @Inject constructor(
             route = Route.Calculator.RecurringDeposit(),
             name = "Recurring Deposit",
             inputs = mapOf(
-                "Installment" to "₹${input.principal}",
-                "Interval" to input.interval.label,
-                "Interest Rate" to "${input.rate}%",
-                "Time" to "${input.time} ${if (input.isTimeInYears) "Years" else "Months"}",
-                "Payout" to input.compoundingFrequency.getLabelFor(CalculationType.FIXED)
+                strings.get(R.string.label_installment) to "₹${input.principal}",
+                strings.get(R.string.label_interval) to strings.get(input.interval.labelRes()),
+                strings.get(R.string.label_interest_rate) to "${input.rate}%",
+                strings.get(R.string.label_time) to strings.get(
+                    if (input.isTimeInYears) R.string.fmt_years else R.string.fmt_months, input.time
+                ),
+                strings.get(R.string.label_payout) to strings.get(input.compoundingFrequency.getLabelFor(CalculationType.FIXED))
             ),
             results = mapOf(
-                "Maturity Amount" to result.finalAmount,
-                "Interest Earned" to result.interestEarned,
-                "Total Invested" to result.totalInvestment
+                strings.get(R.string.ci_maturity_amount) to result.finalAmount,
+                strings.get(R.string.ci_interest_earned) to result.interestEarned,
+                strings.get(R.string.ci_total_invested) to result.totalInvestment
             ),
             restorationInputs = mapOf(
                 "principal" to input.principal,
@@ -154,10 +160,11 @@ class RecurringDepositViewModel @Inject constructor(
 
     private fun shareTextFor(input: RecurringDepositInput, state: InvestmentResultState): String {
         val installment = input.principal.toDoubleOrNull()?.toFixed2INR() ?: "₹${input.principal}"
-        val unit = if (input.isTimeInYears) "years" else "months"
-        return "Recurring deposit: $installment ${input.interval.label.lowercase()} at ${input.rate}% " +
-                "for ${input.time} $unit matures to ${state.finalAmount} " +
-                "(invested ${state.totalInvestment}, interest ${state.interestEarned}) — via TrueCalc"
+        return strings.get(
+            if (input.isTimeInYears) R.string.rd_share_years else R.string.rd_share_months,
+            installment, strings.get(input.interval.labelRes()).lowercase(), input.rate, input.time,
+            state.finalAmount, state.totalInvestment, state.interestEarned,
+        )
     }
 }
 

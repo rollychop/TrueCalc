@@ -58,7 +58,7 @@ internal object ShareImage {
         try {
             context.startActivity(Intent.createChooser(send, null))
         } catch (_: ActivityNotFoundException) {
-            Toast.makeText(context, "No app available to share", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, R.string.share_no_app, Toast.LENGTH_SHORT).show()
         }
     }
 

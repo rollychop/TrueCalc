@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.components.chart
 
+import com.brohit.truecalc.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -93,8 +95,9 @@ fun DonutChart(
     }
     val parts = slices.drawable()
     val total = parts.sumOf { it.value }
+    val donutLabel = stringResource(R.string.chart_donut)
     val description = buildString {
-        append("Donut chart")
+        append(donutLabel)
         if (centerLabel != null && centerValue != null) append(", $centerLabel $centerValue")
         if (total > 0) parts.forEach { append(", ${it.label} ${percent(it.value / total)}") }
     }
@@ -174,8 +177,9 @@ fun StackedBar(
     val colors = TcTheme.colors
     val parts = slices.drawable()
     val total = parts.sumOf { it.value }
+    val stackedBarLabel = stringResource(R.string.chart_stacked_bar)
     val description = buildString {
-        append("Stacked bar")
+        append(stackedBarLabel)
         if (total > 0) parts.forEach { append(", ${it.label} ${percent(it.value / total)}") }
     }
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {

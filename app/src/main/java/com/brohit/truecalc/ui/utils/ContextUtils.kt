@@ -1,5 +1,6 @@
 package com.brohit.truecalc.ui.utils
 
+import com.brohit.truecalc.R
 import android.content.Context
 import android.widget.Toast
 import androidx.browser.customtabs.CustomTabsIntent
@@ -13,6 +14,6 @@ fun Context.openUrl(url: String) {
             .build()
         customTabsIntent.launchUrl(this, uri)
     } catch (e: Exception) {
-        Toast.makeText(this, "Could not open link", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, R.string.link_open_failed, Toast.LENGTH_SHORT).show()
     }
 }

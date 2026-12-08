@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.components.tool
 
+import com.brohit.truecalc.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -82,14 +84,15 @@ fun <T> OptionPicker(
     } else {
         var showSheet by rememberSaveable { mutableStateOf(false) }
         val selectedLabel = optionLabel(selected)
+        val optionDescription = stringResource(R.string.option_selected_cd, label, selectedLabel)
 
         Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             ToolFieldLabel(label)
             ToolFieldFrame(
                 modifier = Modifier
                     .clip(MaterialTheme.shapes.small)
-                    .clickable(role = Role.Button, onClickLabel = "Choose $label") { showSheet = true }
-                    .semantics { contentDescription = "$label: $selectedLabel" },
+                    .clickable(role = Role.Button, onClickLabel = stringResource(R.string.option_choose_cd, label)) { showSheet = true }
+                    .semantics { contentDescription = optionDescription },
                 endPadding = Spacing.m,
             ) {
                 Text(
@@ -151,7 +154,7 @@ fun <T> OptionPicker(
                                 {
                                     Icon(
                                         Icons.Rounded.Check,
-                                        contentDescription = "Selected",
+                                        contentDescription = stringResource(R.string.action_selected),
                                         tint = scheme.primary,
                                         modifier = Modifier.size(Sizes.icon),
                                     )

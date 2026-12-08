@@ -1,9 +1,11 @@
 package com.brohit.truecalc.ui.screens.everyday.percentage
 
+import com.brohit.truecalc.R
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.brohit.truecalc.domain.calc.ChangeDirection
+import androidx.annotation.StringRes
 import com.brohit.truecalc.domain.calc.PercentageMode
 import com.brohit.truecalc.domain.model.TextFieldState
 import com.brohit.truecalc.ui.components.tool.BreakdownRow
@@ -28,17 +30,17 @@ class PercentageInputState {
 
 /** Field labels and suffixes for a mode. */
 data class PercentageFieldLabels(
-    val first: String,
+    @StringRes val first: Int,
     val firstSuffix: String?,
-    val second: String,
+    @StringRes val second: Int,
     val secondSuffix: String?,
 )
 
 fun PercentageMode.fieldLabels(): PercentageFieldLabels = when (this) {
-    PercentageMode.PercentOf -> PercentageFieldLabels("Percentage", "%", "Of value", null)
-    PercentageMode.WhatPercent -> PercentageFieldLabels("Value", null, "Total", null)
-    PercentageMode.Change -> PercentageFieldLabels("From", null, "To", null)
-    PercentageMode.ApplyChange -> PercentageFieldLabels("Value", null, "Percentage", "%")
+    PercentageMode.PercentOf -> PercentageFieldLabels(R.string.pct_field_percentage, "%", R.string.pct_field_of_value, null)
+    PercentageMode.WhatPercent -> PercentageFieldLabels(R.string.pct_field_value, null, R.string.pct_field_total, null)
+    PercentageMode.Change -> PercentageFieldLabels(R.string.pct_field_from, null, R.string.pct_field_to, null)
+    PercentageMode.ApplyChange -> PercentageFieldLabels(R.string.pct_field_value, null, R.string.pct_field_percentage, "%")
 }
 
 data class PercentageResultState(

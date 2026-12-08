@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.screens.settings
 
+import com.brohit.truecalc.R
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.brohit.truecalc.domain.FavoritesRepository
@@ -48,7 +50,7 @@ class SettingsViewModel @Inject constructor(
     fun clearFavorites() {
         viewModelScope.launch {
             favoritesRepository.clearAllFavorites()
-            _eventChannel.send(SettingsEvent.DataCleared("Pinned tools cleared"))
+            _eventChannel.send(SettingsEvent.DataCleared(R.string.pinned_cleared))
         }
     }
 
@@ -56,11 +58,11 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             usageRepository.clearHistory()
             historyRepository.clearAllHistory()
-            _eventChannel.send(SettingsEvent.DataCleared("History cleared"))
+            _eventChannel.send(SettingsEvent.DataCleared(R.string.history_cleared))
         }
     }
 }
 
 sealed class SettingsEvent {
-    data class DataCleared(val message: String) : SettingsEvent()
+    data class DataCleared(@StringRes val messageRes: Int) : SettingsEvent()
 }

@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.screens.everyday.split_bill
 
+import androidx.compose.ui.res.stringResource
+import com.brohit.truecalc.R
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -11,6 +13,7 @@ import com.brohit.truecalc.domain.calc.CalcFormat
 import com.brohit.truecalc.domain.calc.SplitBillCalc
 import com.brohit.truecalc.ui.components.tool.BreakdownRow
 import com.brohit.truecalc.ui.navigation.Route
+import com.brohit.truecalc.ui.utils.StringProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -25,6 +28,7 @@ import javax.inject.Inject
 @HiltViewModel
 class SplitBillViewModel @Inject constructor(
     private val historyManager: HistoryManager,
+    private val strings: StringProvider,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -61,38 +65,39 @@ class SplitBillViewModel @Inject constructor(
                 result
             }
             .flowOn(Dispatchers.Default)
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), SplitBillResultState())
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), blank())
+
+    /** An empty result with the hero text in the app's language. */
+    private fun blank(emptyText: String = strings.get(R.string.sb_empty)) = SplitBillResultState(emptyText = emptyText)
 
     private fun calculate(inputs: Inputs): SplitBillResultState {
-        val bill = CalcFormat.parse(inputs.bill) ?: return SplitBillResultState()
+        val bill = CalcFormat.parse(inputs.bill) ?: return blank()
         val people = inputs.people.toIntOrNull()
-            ?: return SplitBillResultState(emptyText = "Enter how many people are splitting")
+            ?: return blank(strings.get(R.string.sb_enter_people))
         val tipPercent = if (inputs.tip.isBlank()) 0.0 else CalcFormat.parse(inputs.tip)
-            ?: return SplitBillResultState()
+            ?: return blank()
         val r = SplitBillCalc.calculate(bill, people, tipPercent, inputs.roundUp)
-            ?: return SplitBillResultState(emptyText = "At least 1 person has to pay")
+            ?: return blank(strings.get(R.string.sb_min_people))
 
         val tipText = CalcFormat.number(tipPercent) + "%"
         val rows = buildList {
-            add(BreakdownRow("Bill", r.bill.toFixed2INR()))
-            add(BreakdownRow("Tip ($tipText)", r.tip.toFixed2INR()))
-            add(BreakdownRow("Total with tip", r.total.toFixed2INR()))
-            add(BreakdownRow("People", r.people.toString()))
-            if (r.tip > 0.0) add(BreakdownRow("Tip per person", r.tipPerPerson.toFixed2INR()))
+            add(BreakdownRow(strings.get(R.string.sb_bill), r.bill.toFixed2INR()))
+            add(BreakdownRow(strings.get(R.string.sb_row_tip, tipText), r.tip.toFixed2INR()))
+            add(BreakdownRow(strings.get(R.string.sb_row_total_tip), r.total.toFixed2INR()))
+            add(BreakdownRow(strings.get(R.string.sb_people), r.people.toString()))
+            if (r.tip > 0.0) add(BreakdownRow(strings.get(R.string.sb_row_tip_each), r.tipPerPerson.toFixed2INR()))
             if (inputs.roundUp) {
-                add(BreakdownRow("Collected (rounded up)", r.collected.toFixed2INR()))
-                add(BreakdownRow("Extra from rounding", r.roundingExtra.toFixed2INR()))
+                add(BreakdownRow(strings.get(R.string.sb_row_collected), r.collected.toFixed2INR()))
+                add(BreakdownRow(strings.get(R.string.sb_row_extra), r.roundingExtra.toFixed2INR()))
             }
-            add(BreakdownRow("Each person pays", r.perPerson.toFixed2INR(), emphasized = true))
+            add(BreakdownRow(strings.get(R.string.sb_each_pays), r.perPerson.toFixed2INR(), emphasized = true))
         }
         val perPerson = r.perPerson.toFixed2INR()
         return SplitBillResultState(
             perPerson = perPerson,
-            caption = "Total ${r.total.toFixed2INR()} incl. ${r.tip.toFixed2INR()} tip, " +
-                    "split ${r.people} ways",
+            caption = strings.get(R.string.sb_caption, r.total.toFixed2INR(), r.tip.toFixed2INR(), r.people),
             rows = rows,
-            shareText = "Bill ${r.total.toFixed2INR()} (incl. $tipText tip) split ${r.people} ways: " +
-                    "$perPerson each — via TrueCalc",
+            shareText = strings.get(R.string.sb_share, r.total.toFixed2INR(), tipText, r.people, perPerson),
             billAmount = r.bill,
             tipAmount = r.tip,
         )
@@ -103,12 +108,12 @@ class SplitBillViewModel @Inject constructor(
             route = Route.Calculator.SplitBill(),
             name = "Split Bill & Tip",
             inputs = mapOf(
-                "Bill" to "₹${inputs.bill}",
-                "People" to inputs.people,
-                "Tip" to "${inputs.tip.ifBlank { "0" }}%",
-                "Round up" to if (inputs.roundUp) "Yes" else "No",
+                strings.get(R.string.sb_bill) to "₹${inputs.bill}",
+                strings.get(R.string.sb_people) to inputs.people,
+                strings.get(R.string.sb_tip) to "${inputs.tip.ifBlank { "0" }}%",
+                strings.get(R.string.sb_round_up_label) to strings.get(if (inputs.roundUp) R.string.common_yes else R.string.common_no),
             ),
-            results = mapOf("Per person" to result.perPerson.orEmpty()) + result.rows.associate { it.label to it.value },
+            results = mapOf(strings.get(R.string.sb_per_person) to result.perPerson.orEmpty()) + result.rows.associate { it.label to it.value },
             restorationInputs = mapOf(
                 "bill" to inputs.bill,
                 "people" to inputs.people,

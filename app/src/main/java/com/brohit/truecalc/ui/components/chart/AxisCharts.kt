@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.components.chart
 
+import com.brohit.truecalc.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -7,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -163,11 +166,13 @@ fun LineChart(
         series.map { s -> s.copy(points = s.points.map { if (it.isFinite()) it else 0.0 }) }
     }
     val count = clean.maxOfOrNull { it.points.size } ?: 0
+    val res = LocalContext.current.resources
     val description = remember(clean, xLabels) {
         buildString {
-            append("Line chart")
+            append(res.getString(R.string.chart_line))
             clean.filter { it.points.isNotEmpty() }.forEach {
-                append(", ${it.label} from ${yFormatter(it.points.first())} to ${yFormatter(it.points.last())}")
+                append(", ")
+                append(res.getString(R.string.chart_line_series, it.label, yFormatter(it.points.first()), yFormatter(it.points.last())))
             }
         }
     }
@@ -260,15 +265,18 @@ fun StackedColumnChart(
     fun colorAt(i: Int): Color =
         colors.getOrNull(i) ?: tc.chart.getOrElse(i % tc.chart.size) { tc.hairline }
 
+    val res = LocalContext.current.resources
     val description = remember(clean, xLabels, seriesLabels) {
-        buildString {
-            append("Column chart, ${clean.size} columns")
-            if (clean.isNotEmpty()) {
-                val last = clean.last()
-                append(", last: ")
-                append(last.mapIndexed { i, v -> "${seriesLabels.getOrElse(i) { "series ${i + 1}" }} ${ChartFormat.compact(v)}" }
-                    .joinToString())
-            }
+        if (clean.isEmpty()) {
+            res.getString(R.string.chart_column_desc, clean.size)
+        } else {
+            val last = clean.last()
+            res.getString(
+                R.string.chart_column_desc_last,
+                clean.size,
+                last.mapIndexed { i, v -> "${seriesLabels.getOrElse(i) { res.getString(R.string.chart_series_n, i + 1) }} ${ChartFormat.compact(v)}" }
+                    .joinToString(),
+            )
         }
     }
 

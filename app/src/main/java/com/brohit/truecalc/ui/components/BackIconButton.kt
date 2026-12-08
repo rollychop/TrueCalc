@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.components
 
+import com.brohit.truecalc.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.MaterialTheme
@@ -15,7 +17,7 @@ fun BackIconButton(
 ) {
     TcIconButton(
         icon = Icons.AutoMirrored.Rounded.ArrowBack,
-        contentDescription = "Back",
+        contentDescription = stringResource(R.string.action_back),
         onClick = onClick,
         modifier = modifier,
         tint = MaterialTheme.colorScheme.onSurface,

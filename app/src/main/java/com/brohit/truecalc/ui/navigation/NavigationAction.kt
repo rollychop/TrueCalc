@@ -1,5 +1,6 @@
 package com.brohit.truecalc.ui.navigation
 
+import com.brohit.truecalc.R
 import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -56,7 +57,7 @@ class NavigationController(
                 } ?: run {
                     Toast.makeText(
                         controller.context,
-                        "Failed to navigate",
+                        R.string.nav_failed,
                         Toast.LENGTH_SHORT
                     ).show()
                 }

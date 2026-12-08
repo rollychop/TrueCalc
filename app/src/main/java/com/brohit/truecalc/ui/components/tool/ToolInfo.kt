@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.components.tool
 
+import com.brohit.truecalc.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,7 +21,7 @@ import androidx.compose.ui.Modifier
 fun ToolInfo(
     formula: String,
     modifier: Modifier = Modifier,
-    title: String = "How it's calculated",
+    title: String = stringResource(R.string.how_calculated),
     notes: String? = null,
     initiallyExpanded: Boolean = false,
 ) {

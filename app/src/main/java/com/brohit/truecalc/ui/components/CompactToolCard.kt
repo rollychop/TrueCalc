@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.components
 
+import com.brohit.truecalc.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -82,8 +84,8 @@ fun CompactToolCard(
                 .clip(MaterialTheme.shapes.small)
                 .combinedClickable(
                     role = Role.Button,
-                    onClickLabel = "Open",
-                    onLongClickLabel = if (isPinned) "Unpin" else "Pin",
+                    onClickLabel = stringResource(R.string.action_open),
+                    onLongClickLabel = if (isPinned) stringResource(R.string.action_unpin) else stringResource(R.string.action_pin),
                     // combinedClickable already performs the long-press haptic tick.
                     onLongClick = { menuOpen = true },
                     onClick = onClick,
@@ -105,7 +107,7 @@ fun CompactToolCard(
                 }
             }
             Text(
-                text = tool.name,
+                text = stringResource(tool.nameRes),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
@@ -115,7 +117,7 @@ fun CompactToolCard(
         }
         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
             DropdownMenuItem(
-                text = { Text(if (isPinned) "Unpin" else "Pin") },
+                text = { Text(if (isPinned) stringResource(R.string.action_unpin) else stringResource(R.string.action_pin)) },
                 leadingIcon = {
                     Icon(
                         imageVector = if (isPinned) Icons.Outlined.PushPin else Icons.Rounded.PushPin,
@@ -153,7 +155,7 @@ fun ToolChip(
         ToolIcon(tool = tool, size = ChipGlyphSize, shape = MaterialTheme.shapes.extraSmall)
         Spacer(Modifier.width(Spacing.s))
         Text(
-            text = tool.name,
+            text = stringResource(tool.nameRes),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
@@ -197,7 +199,7 @@ fun PinIconButton(
 ) {
     TcIconButton(
         icon = if (isPinned) Icons.Rounded.PushPin else Icons.Outlined.PushPin,
-        contentDescription = if (isPinned) "Unpin $toolName" else "Pin $toolName",
+        contentDescription = if (isPinned) stringResource(R.string.unpin_tool, toolName) else stringResource(R.string.pin_tool, toolName),
         onClick = onClick,
         modifier = modifier,
         tint = if (isPinned) MaterialTheme.colorScheme.onSurface

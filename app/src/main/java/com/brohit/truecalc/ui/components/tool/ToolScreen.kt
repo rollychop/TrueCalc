@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.components.tool
 
+import com.brohit.truecalc.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -44,7 +46,7 @@ fun ToolScreen(
         .collectAsStateWithLifecycle(initialValue = false)
 
     ToolScaffold(
-        title = tool.name,
+        title = stringResource(tool.nameRes),
         onBack = { navigator.navigateUp() },
         modifier = modifier,
         isFavorite = isFavorite,

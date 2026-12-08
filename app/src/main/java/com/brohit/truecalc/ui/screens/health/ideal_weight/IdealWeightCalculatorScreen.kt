@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.screens.health.ideal_weight
 
+import com.brohit.truecalc.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -20,6 +22,7 @@ import com.brohit.truecalc.ui.components.tool.ToolPreviews
 import com.brohit.truecalc.ui.components.tool.ToolScreen
 import com.brohit.truecalc.ui.navigation.AppNavigator
 import com.brohit.truecalc.ui.navigation.Route
+import com.brohit.truecalc.ui.screens.health.labelRes
 import com.brohit.truecalc.ui.tools.ToolRegistry
 
 @Composable
@@ -44,37 +47,40 @@ fun IdealWeightCalculatorContent(
     inputState: IdealWeightInputState,
     state: IdealWeightResultState,
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     InputSection {
         NumberField(
             state = inputState.height,
-            label = "Height",
+            label = stringResource(R.string.health_height),
             suffix = "cm",
             imeAction = ImeAction.Done,
         )
         OptionPicker(
-            label = "Gender",
+            label = stringResource(R.string.health_gender),
             options = Gender.entries.map { it.label },
             selected = inputState.gender,
             onSelect = { inputState.gender = it },
+            optionLabel = { context.getString(Gender.fromLabel(it).labelRes()) },
         )
     }
 
     val hasResult = state.idealWeight.isNotEmpty()
+    val healthyBmiLabel = stringResource(R.string.iw_healthy_bmi, BmiCalc.HEALTHY_MIN, BmiCalc.HEALTHY_MAX)
     ResultHero(
-        label = "Ideal body weight",
+        label = stringResource(R.string.iw_ideal),
         value = if (hasResult) "${state.idealWeight} kg" else null,
-        caption = if (hasResult) "Devine formula" else null,
-        emptyText = "Enter your height to see your ideal weight",
+        caption = if (hasResult) stringResource(R.string.iw_caption) else null,
+        emptyText = stringResource(R.string.iw_empty),
     )
 
     if (hasResult && state.formulas.isNotEmpty()) {
-        InputSection(title = "Compare formulas") {
+        InputSection(title = stringResource(R.string.iw_compare)) {
             DataTable(
-                headers = listOf("Formula", "kg"),
+                headers = listOf(stringResource(R.string.iw_formula_header), "kg"),
                 rows = state.formulas.map { (name, kg) -> listOf(name, kg) } +
                         listOfNotNull(
                             state.healthyRange?.let {
-                                listOf("Healthy BMI (${BmiCalc.HEALTHY_MIN} – ${BmiCalc.HEALTHY_MAX})", it)
+                                listOf(healthyBmiLabel, it)
                             }
                         ),
                 modifier = Modifier.fillMaxWidth(),
@@ -83,10 +89,8 @@ fun IdealWeightCalculatorContent(
     }
 
     ToolInfo(
-        formula = "Men: 50 kg + 2.3 kg × (inches over 5 ft)\nWomen: 45.5 kg + 2.3 kg × (inches over 5 ft)",
-        notes = "Height is converted from cm to inches (÷ 2.54). Heights under 5 ft use the base " +
-                "weight. Robinson, Miller and Hamwi use other base weights and slopes and are " +
-                "shown for comparison. It's an estimate that doesn't account for build or muscle mass.",
+        formula = stringResource(R.string.iw_formula),
+        notes = stringResource(R.string.iw_notes),
     )
 }
 

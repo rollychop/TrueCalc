@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.screens.health.calorie
 
+import com.brohit.truecalc.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,6 +26,7 @@ import com.brohit.truecalc.ui.components.tool.ToolScreen
 import com.brohit.truecalc.ui.navigation.AppNavigator
 import com.brohit.truecalc.ui.navigation.Route
 import com.brohit.truecalc.ui.theme.TcTheme
+import com.brohit.truecalc.ui.screens.health.labelRes
 import com.brohit.truecalc.ui.tools.ToolRegistry
 
 @Composable
@@ -48,49 +51,52 @@ fun CaloriesCalculatorContent(
     inputState: CaloriesInputState,
     state: CaloriesResultState,
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     InputSection {
-        NumberField(state = inputState.age, label = "Age", suffix = "years", decimal = false)
+        NumberField(state = inputState.age, label = stringResource(R.string.health_age), suffix = stringResource(R.string.unit_years), decimal = false)
         OptionPicker(
-            label = "Gender",
+            label = stringResource(R.string.health_gender),
             options = Gender.entries.map { it.label },
             selected = inputState.gender,
             onSelect = { inputState.gender = it },
+            optionLabel = { context.getString(Gender.fromLabel(it).labelRes()) },
         )
-        NumberField(state = inputState.height, label = "Height", suffix = "cm")
-        NumberField(state = inputState.weight, label = "Weight", suffix = "kg")
+        NumberField(state = inputState.height, label = stringResource(R.string.health_height), suffix = "cm")
+        NumberField(state = inputState.weight, label = stringResource(R.string.health_weight), suffix = "kg")
         OptionPicker(
-            label = "Activity level",
+            label = stringResource(R.string.cal_activity_level),
             options = ActivityLevel.entries.map { it.label },
             selected = inputState.activityLevel,
             onSelect = { inputState.activityLevel = it },
+            optionLabel = { context.getString(ActivityLevel.fromLabel(it).labelRes()) },
         )
     }
 
     val hasResult = state.caloriesNeeded.isNotEmpty()
     ResultHero(
-        label = "Maintenance calories",
+        label = stringResource(R.string.cal_maintenance),
         value = if (hasResult) "${state.caloriesNeeded} kcal" else null,
-        caption = if (hasResult) "per day to keep your current weight" else null,
-        emptyText = "Enter age, height and weight to see your daily calories",
+        caption = if (hasResult) stringResource(R.string.cal_caption) else null,
+        emptyText = stringResource(R.string.cal_empty),
     )
 
     if (hasResult) {
         BreakdownSection(
             rows = listOf(
-                BreakdownRow("Basal metabolic rate (BMR)", "${state.bmrValue} kcal"),
+                BreakdownRow(stringResource(R.string.cal_bmr_row), "${state.bmrValue} kcal"),
                 BreakdownRow(
-                    "Activity factor (${inputState.activityLevel.lowercase()})",
+                    stringResource(R.string.cal_activity_factor, context.getString(ActivityLevel.fromLabel(inputState.activityLevel).labelRes()).lowercase()),
                     state.activityFactor?.let { "× $it" } ?: "–",
                 ),
-                BreakdownRow("Maintenance calories", "${state.caloriesNeeded} kcal", emphasized = true),
+                BreakdownRow(stringResource(R.string.cal_maintenance), "${state.caloriesNeeded} kcal", emphasized = true),
             ),
             chart = if (state.bmr > 0.0 && state.calories >= state.bmr) {
                 {
                     val colors = TcTheme.colors
                     StackedBar(
                         slices = listOf(
-                            ChartSlice("BMR", state.bmr, colors.chartInk),
-                            ChartSlice("Activity", state.calories - state.bmr, colors.chartSage),
+                            ChartSlice(stringResource(R.string.cal_bmr), state.bmr, colors.chartInk),
+                            ChartSlice(stringResource(R.string.cal_activity), state.calories - state.bmr, colors.chartSage),
                         ),
                         valueFormatter = { "%.0f kcal".format(it) },
                         legendValues = false,
@@ -101,10 +107,10 @@ fun CaloriesCalculatorContent(
         )
 
         if (state.calories > 0.0) {
-            InputSection(title = "Daily goals") {
+            InputSection(title = stringResource(R.string.cal_daily_goals)) {
                 DataTable(
-                    headers = listOf("Goal", "kcal per day"),
-                    rows = calorieGoals(state.calories),
+                    headers = listOf(stringResource(R.string.cal_goal), stringResource(R.string.cal_kcal_per_day_header)),
+                    rows = calorieGoals(context, state.calories),
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -112,26 +118,23 @@ fun CaloriesCalculatorContent(
     }
 
     ToolInfo(
-        formula = "BMR = 10 × weight + 6.25 × height − 5 × age + 5 (men) or − 161 (women)\n" +
-                "Calories = BMR × activity factor",
-        notes = "Mifflin-St Jeor equation with weight in kg and height in cm. Activity factors: " +
-                "sedentary 1.2, lightly active 1.375, moderately active 1.55, very active 1.725, " +
-                "extra active 1.9.",
+        formula = stringResource(R.string.cal_formula),
+        notes = stringResource(R.string.cal_notes),
     )
 }
 
 /** Common goals as offsets from maintenance; about 7,700 kcal per kg of body weight. */
 private val CalorieGoals = listOf(
-    "Lose 0.5 kg a week" to -500,
-    "Mild loss, 0.25 kg a week" to -250,
-    "Maintain weight" to 0,
-    "Mild gain, 0.25 kg a week" to 250,
-    "Gain 0.5 kg a week" to 500,
+    R.string.cal_goal_lose_05 to -500,
+    R.string.cal_goal_lose_025 to -250,
+    R.string.cal_goal_maintain to 0,
+    R.string.cal_goal_gain_025 to 250,
+    R.string.cal_goal_gain_05 to 500,
 )
 
-private fun calorieGoals(maintenance: Double): List<List<String>> =
+private fun calorieGoals(context: android.content.Context, maintenance: Double): List<List<String>> =
     CalorieGoals.map { (goal, offset) ->
-        listOf(goal, "%.0f".format((maintenance + offset).coerceAtLeast(0.0)))
+        listOf(context.getString(goal), "%.0f".format((maintenance + offset).coerceAtLeast(0.0)))
     }
 
 @ToolPreviews

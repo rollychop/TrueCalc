@@ -70,6 +70,25 @@ class ToolRegistryTest {
     }
 
     @Test
+    fun search_findsToolsByHindiNamesAndHinglish() {
+        assertEquals("emi", ToolRegistry.search("kist").first().id)
+        assertEquals("emi", ToolRegistry.search("किस्त").first().id)
+        assertEquals("emi", ToolRegistry.search("ईएमआई").first().id)
+        assertEquals("discount", ToolRegistry.search("chhoot").first().id)
+        assertEquals("percentage", ToolRegistry.search("प्रतिशत").first().id)
+        assertEquals("age", ToolRegistry.search("umar").first().id)
+        assertEquals("unit_converter", ToolRegistry.search("यूनिट").first().id)
+        // "byaj" (interest) is shared by every interest and deposit tool.
+        val byaj = ToolRegistry.search("byaj").map { it.id }.toSet()
+        assertEquals(
+            setOf("emi", "compound_interest", "simple_interest", "fixed_deposit", "recurring_deposit"),
+            byaj,
+        )
+        // The nukta is optional: "डिपॉजिट" finds "डिपॉज़िट".
+        assertEquals(listOf("fixed_deposit", "recurring_deposit"), ToolRegistry.search("डिपॉजिट").map { it.id })
+    }
+
+    @Test
     fun search_usesKeywords() {
         assertEquals("emi", ToolRegistry.search("home loan").first().id)
         assertEquals("emi", ToolRegistry.search("Mortgage").first().id)

@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.components.tool
 
+import com.brohit.truecalc.R
+import androidx.compose.ui.res.stringResource
 import android.os.Build
 import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
@@ -69,7 +71,7 @@ fun ResultHero(
     value: String?,
     modifier: Modifier = Modifier,
     caption: String? = null,
-    emptyText: String = "Enter the details above to see the result",
+    emptyText: String = stringResource(R.string.result_empty_default),
     supporting: (@Composable () -> Unit)? = null,
 ) {
     val clipboard = LocalClipboardManager.current
@@ -77,6 +79,8 @@ fun ResultHero(
     val context = LocalContext.current
     val colors = TcTheme.colors
     val hasValue = !value.isNullOrBlank()
+    val copiedText = stringResource(R.string.copied_label, label)
+    val copyLabel = stringResource(R.string.action_copy)
 
     val copy: () -> Unit = {
         if (hasValue) {
@@ -84,7 +88,7 @@ fun ResultHero(
             haptics.performHapticFeedback(HapticFeedbackType.LongPress)
             // Android 13+ shows its own clipboard confirmation.
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-                Toast.makeText(context, "Copied $label", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, copiedText, Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -99,7 +103,7 @@ fun ResultHero(
                     detectTapGestures(onLongPress = { copy() })
                 }
                 .semantics(mergeDescendants = true) {
-                    if (hasValue) onLongClick(label = "Copy") { copy(); true }
+                    if (hasValue) onLongClick(label = copyLabel) { copy(); true }
                 }
                 .animateContentSize()
                 .padding(horizontal = Spacing.l, vertical = Spacing.l),

@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.screens.everyday.age
 
+import com.brohit.truecalc.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -45,43 +47,48 @@ fun AgeCalculatorContent(
     inputState: AgeInputState,
     state: AgeResultState,
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     InputSection {
         DateField(
-            label = "Date of birth",
+            label = stringResource(R.string.age_dob),
             date = inputState.dateOfBirth,
             onDateChange = { inputState.dateOfBirth = it },
         )
         DateField(
-            label = "Age as of",
+            label = stringResource(R.string.age_as_of),
             date = inputState.asOf,
             onDateChange = { inputState.asOf = it },
-            supportingText = if (inputState.asOf == LocalDate.now()) "Today" else null,
+            supportingText = if (inputState.asOf == LocalDate.now()) stringResource(R.string.history_today) else null,
         )
     }
 
     ResultHero(
-        label = "Age",
+        label = stringResource(R.string.health_age),
         value = state.headline,
         caption = state.caption,
         emptyText = state.emptyText,
     )
 
     if (state.headline != null) {
-        BreakdownSection(rows = state.details, title = "Details")
+        BreakdownSection(rows = state.details, title = stringResource(R.string.pct_details))
         val since = state.daysSinceBirthday
         val toGo = state.daysToBirthday
         val colors = TcTheme.colors
         BreakdownSection(
             rows = state.nextBirthday,
-            title = "Next birthday",
+            title = stringResource(R.string.age_next_birthday),
             chart = if (since + toGo > 0) {
                 {
                     StackedBar(
                         slices = listOf(
-                            ChartSlice("Since last birthday", since.toDouble(), colors.chartInk),
-                            ChartSlice("To go", toGo.toDouble(), colors.chartSage),
+                            ChartSlice(stringResource(R.string.age_since_last), since.toDouble(), colors.chartInk),
+                            ChartSlice(stringResource(R.string.age_to_go), toGo.toDouble(), colors.chartSage),
                         ),
-                        valueFormatter = { CalcFormat.number(it, maxDecimals = 0) + " days" },
+                        valueFormatter = {
+                            context.resources.getQuantityString(
+                                R.plurals.n_days, it.toInt(), CalcFormat.number(it, maxDecimals = 0)
+                            )
+                        },
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
@@ -90,11 +97,8 @@ fun AgeCalculatorContent(
     }
 
     ToolInfo(
-        formula = "Age = whole years since the last birthday, then whole months and days " +
-                "since that birthday",
-        notes = "Months are calendar months, so the day count depends on month lengths. For " +
-                "someone born on 29 February, the birthday in non-leap years is taken as " +
-                "1 March. Totals count every day between the two dates.",
+        formula = stringResource(R.string.age_formula),
+        notes = stringResource(R.string.age_notes),
     )
 }
 

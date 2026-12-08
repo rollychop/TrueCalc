@@ -1,5 +1,6 @@
 package com.brohit.truecalc.ui
 
+import com.brohit.truecalc.R
 import android.app.Activity
 import android.content.Intent
 import android.content.IntentSender
@@ -11,7 +12,7 @@ import com.brohit.truecalc.core.ToolLink
 import android.util.Log
 import android.view.View
 import android.widget.Toast
-import androidx.activity.ComponentActivity
+import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.IntentSenderRequest
@@ -30,7 +31,7 @@ import com.google.android.play.core.install.model.UpdateAvailability
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val TAG = "MainActivity"
@@ -47,7 +48,7 @@ class MainActivity : ComponentActivity() {
         ActivityResultContracts.StartIntentSenderForResult(),
     ) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
-            Toast.makeText(this, "Downloading update", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.update_downloading, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -146,8 +147,8 @@ class MainActivity : ComponentActivity() {
     private fun notifyUpdateDownloaded() {
         if (isFinishing || isDestroyed) return
         rootView.showSnackBar(
-            message = "Update downloaded",
-            actionLabel = "Restart",
+            message = getString(R.string.update_downloaded),
+            actionLabel = getString(R.string.update_restart),
             onAction = {
                 appUpdateManager.completeUpdate()
             }

@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.screens.convert.unit_converter
 
+import com.brohit.truecalc.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -56,24 +58,25 @@ fun UnitConverterContent(
     state: UnitConverterResultState,
 ) {
     val category = inputState.category
+    val context = androidx.compose.ui.platform.LocalContext.current
     InputSection {
         OptionPicker(
-            label = "Category",
+            label = stringResource(R.string.uc_category),
             options = UnitCategory.entries,
             selected = category,
             onSelect = inputState::selectCategory,
-            optionLabel = { it.label },
+            optionLabel = { context.getString(it.labelRes()) },
             chipThreshold = UnitCategory.entries.size,
         )
         NumberField(
             state = inputState.value,
-            label = "Value",
+            label = stringResource(R.string.pct_field_value),
             suffix = inputState.from.symbol,
             allowNegative = category == UnitCategory.Temperature,
             imeAction = ImeAction.Done,
         )
         OptionPicker(
-            label = "From",
+            label = stringResource(R.string.uc_from),
             options = category.units,
             selected = inputState.from,
             onSelect = { inputState.from = it },
@@ -89,14 +92,14 @@ fun UnitConverterContent(
             ) {
                 TcIconButton(
                     icon = Icons.Rounded.SwapVert,
-                    contentDescription = "Swap units",
+                    contentDescription = stringResource(R.string.uc_swap_cd),
                     onClick = inputState::swap,
                     tint = MaterialTheme.colorScheme.onSurface,
                 )
             }
         }
         OptionPicker(
-            label = "To",
+            label = stringResource(R.string.uc_to),
             options = category.units,
             selected = inputState.to,
             onSelect = { inputState.to = it },
@@ -109,18 +112,17 @@ fun UnitConverterContent(
         label = state.label,
         value = state.value,
         caption = listOfNotNull(state.caption, unitReference(inputState)).joinToString(". "),
-        emptyText = "Enter a value to convert",
+        emptyText = stringResource(R.string.uc_empty),
     )
 
     if (state.value != null) {
-        BreakdownSection(rows = state.allUnits, title = "All units")
+        BreakdownSection(rows = state.allUnits, title = stringResource(R.string.uc_all_units))
     }
 
     ToolInfo(
         formula = when (category) {
-            UnitCategory.Temperature -> "°F = °C × 9 ÷ 5 + 32\nK = °C + 273.15"
-            else -> "Value in target = value × (from factor ÷ to factor), through the base unit " +
-                    "(${baseUnitName(category)})"
+            UnitCategory.Temperature -> stringResource(R.string.uc_formula_temperature)
+            else -> stringResource(R.string.uc_formula_generic, stringResource(baseUnitNameRes(category)))
         },
         notes = categoryNotes(category),
     )
@@ -136,36 +138,28 @@ private fun unitReference(inputState: UnitConverterInputState): String? {
     return "1 ${from.symbol} = ${UnitConverter.format(one)} ${to.symbol}"
 }
 
-private fun baseUnitName(category: UnitCategory): String = when (category) {
-    UnitCategory.Length -> "metre"
-    UnitCategory.Weight -> "kilogram"
-    UnitCategory.Temperature -> "degree Celsius"
-    UnitCategory.Area -> "square metre"
-    UnitCategory.Volume -> "litre"
-    UnitCategory.Speed -> "metre per second"
-    UnitCategory.Data -> "byte"
-    UnitCategory.Time -> "second"
+@androidx.annotation.StringRes
+private fun baseUnitNameRes(category: UnitCategory): Int = when (category) {
+    UnitCategory.Length -> R.string.uc_base_length
+    UnitCategory.Weight -> R.string.uc_base_weight
+    UnitCategory.Temperature -> R.string.uc_base_temperature
+    UnitCategory.Area -> R.string.uc_base_area
+    UnitCategory.Volume -> R.string.uc_base_volume
+    UnitCategory.Speed -> R.string.uc_base_speed
+    UnitCategory.Data -> R.string.uc_base_data
+    UnitCategory.Time -> R.string.uc_base_time
 }
 
+@androidx.compose.runtime.Composable
 private fun categoryNotes(category: UnitCategory): String = when (category) {
-    UnitCategory.Length -> "Uses exact international definitions: 1 inch = 2.54 cm, 1 mile = 1,609.344 m."
-    UnitCategory.Weight -> "1 lb = 0.45359237 kg exactly. 1 tola = 11.6638125 g; 1 quintal = 100 kg."
-    UnitCategory.Temperature -> "Temperatures convert with an offset, not just a factor, so 0 °C is " +
-            "32 °F. Negative values are allowed."
-    UnitCategory.Area -> "Bigha has no single standard; it varies by state (from about 12,000 sq ft " +
-            "in parts of Madhya Pradesh, 14,400 sq ft in West Bengal and Assam, to 27,000 sq ft or " +
-            "more in Uttar Pradesh, Bihar and Rajasthan). This converter uses " +
-            "1 bigha = ${UnitConverter.format(UnitConverter.BIGHA_SQ_FT)} sq ft; check your local " +
-            "land records. 1 gaj = 1 sq yd = 9 sq ft, 1 guntha = 1,089 sq ft, 1 cent = 435.6 sq ft, " +
-            "1 acre = 43,560 sq ft."
-    UnitCategory.Volume -> "Cups, spoons, pints and gallons are US measures unless marked UK; " +
-            "1 UK gallon = 4.54609 L."
-    UnitCategory.Speed -> "1 knot = 1 nautical mile per hour = 1.852 km/h."
-    UnitCategory.Data -> "KB, MB, GB and TB are decimal (1 KB = 1,000 bytes), as used by storage " +
-            "makers. KiB, MiB, GiB and TiB are binary (1 KiB = 1,024 bytes), which is what many " +
-            "operating systems show as \"GB\". 1 byte = 8 bits."
-    UnitCategory.Time -> "Month and year are averages over the Gregorian calendar " +
-            "(1 year = 365.2425 days, 1 month = 1/12 of that)."
+    UnitCategory.Length -> stringResource(R.string.uc_notes_length)
+    UnitCategory.Weight -> stringResource(R.string.uc_notes_weight)
+    UnitCategory.Temperature -> stringResource(R.string.uc_notes_temperature)
+    UnitCategory.Area -> stringResource(R.string.uc_notes_area, UnitConverter.format(UnitConverter.BIGHA_SQ_FT))
+    UnitCategory.Volume -> stringResource(R.string.uc_notes_volume)
+    UnitCategory.Speed -> stringResource(R.string.uc_notes_speed)
+    UnitCategory.Data -> stringResource(R.string.uc_notes_data)
+    UnitCategory.Time -> stringResource(R.string.uc_notes_time)
 }
 
 @ToolPreviews
