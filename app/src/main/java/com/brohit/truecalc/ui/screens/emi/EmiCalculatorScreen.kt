@@ -157,10 +157,20 @@ fun EmiCalculatorContent(
 
     PrepaymentOptions(inputState)
 
+    // In reduce-EMI mode the readout shows the EMI after the first prepayment.
+    val reducedEmi = state.prepayment?.takeIf { it.mode == PrepaymentMode.REDUCE_EMI }
     ResultHero(
-        label = "Monthly EMI",
-        value = if (state.hasResult) state.monthlyPayment else null,
-        caption = if (state.hasResult) "for ${inputState.term.text} $termUnit" else null,
+        label = if (reducedEmi != null) "New monthly EMI" else "Monthly EMI",
+        value = when {
+            !state.hasResult -> null
+            reducedEmi != null -> reducedEmi.emiAfterFirstPrepayment.toFixed2INR()
+            else -> state.monthlyPayment
+        },
+        caption = when {
+            !state.hasResult -> null
+            reducedEmi != null -> "was ${state.monthlyPayment} · for ${inputState.term.text} $termUnit"
+            else -> "for ${inputState.term.text} $termUnit"
+        },
         emptyText = "Enter loan amount, rate and tenure to see your EMI",
     )
 
@@ -240,7 +250,6 @@ private fun PrepaymentOptions(inputState: EmiCalculatorInputState) {
             state = inputState.prepayExtra,
             label = "Regular extra payment",
             currency = true,
-            imeAction = ImeAction.Done,
         )
         OptionPicker(
             label = "Extra payment every",
@@ -248,6 +257,14 @@ private fun PrepaymentOptions(inputState: EmiCalculatorInputState) {
             selected = inputState.prepayExtraFrequency,
             onSelect = { inputState.prepayExtraFrequency = it },
             optionLabel = { if (it == PrepaymentFrequency.MONTHLY) "Month" else "Year" },
+        )
+        NumberField(
+            state = inputState.prepayExtraStartMonth,
+            label = "Starts in month",
+            placeholder = inputState.prepayExtraFrequency.everyMonths.toString(),
+            suffix = "of the loan",
+            decimal = false,
+            imeAction = ImeAction.Done,
         )
         OptionPicker(
             label = "Use prepayments to",

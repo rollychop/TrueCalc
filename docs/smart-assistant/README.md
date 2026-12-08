@@ -87,7 +87,7 @@ Use the keys the ViewModels already read from `restorationJson`:
 
 | Tool | Route | restorationJson keys |
 |---|---|---|
-| `calculate_emi` | `Route.Calculator.Emi` | `principal`, `rate`, `term`, `isTermInYears`; optional `prepayOnce` (= `prepayment`), `prepayOnceMonth` (= `prepayment_month`), `prepayExtra` (= `extra_payment`), `prepayExtraFrequency`, `prepayMode` |
+| `calculate_emi` | `Route.Calculator.Emi` | `principal`, `rate`, `term`, `isTermInYears`; optional `prepayOnce` (= `prepayment`), `prepayOnceMonth` (= `prepayment_month`), `prepayExtra` (= `extra_payment`), `prepayExtraFrequency`, `prepayExtraStartMonth` (= `extra_payment_start_month`), `prepayMode` |
 | `calculate_compound_interest` | `CompoundInterest(COMPOUND)` | `principal`, `rate`, `time`, `isTimeInYears`, `frequency` |
 | `calculate_simple_interest` | `CompoundInterest(SIMPLE)` | `principal`, `rate`, `time`, `isTimeInYears` |
 | `calculate_fixed_deposit` | `CompoundInterest(FIXED)` | `principal`, `rate`, `time`, `isTimeInYears`, `frequency` |

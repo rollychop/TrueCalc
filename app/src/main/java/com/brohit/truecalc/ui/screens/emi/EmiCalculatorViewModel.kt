@@ -85,16 +85,25 @@ class EmiCalculatorInputState {
 
     var prepayExtraFrequency by mutableStateOf(PrepaymentFrequency.MONTHLY)
 
+    /** First month of [prepayExtra]; blank means month 1 (monthly) or 12 (yearly). */
+    val prepayExtraStartMonth = TextFieldState(
+        validator = { it.isEmpty() || it.toIntOrNull() in 1..MAX_TERM_MONTHS },
+        maxChar = 4
+    )
+
     var prepayMode by mutableStateOf(PrepaymentMode.REDUCE_TENURE)
 
     /** The prepayment plan from the fields, or null when nothing (valid) is entered. */
     fun prepaymentPlan(): EmiPrepayment? {
-        if (!prepayOnce.isValid || !prepayOnceMonth.isValid || !prepayExtra.isValid) return null
+        if (!prepayOnce.isValid || !prepayOnceMonth.isValid || !prepayExtra.isValid ||
+            !prepayExtraStartMonth.isValid
+        ) return null
         val plan = EmiPrepayment(
             oneTimeAmount = CalcFormat.parse(prepayOnce.text) ?: 0.0,
             oneTimeMonth = prepayOnceMonth.text.toIntOrNull() ?: DEFAULT_PREPAY_MONTH,
             recurringAmount = CalcFormat.parse(prepayExtra.text) ?: 0.0,
             recurringFrequency = prepayExtraFrequency,
+            recurringStartMonth = prepayExtraStartMonth.text.toIntOrNull() ?: prepayExtraFrequency.everyMonths,
             mode = prepayMode,
         )
         return if (plan.isEmpty) null else plan
@@ -104,6 +113,7 @@ class EmiCalculatorInputState {
         prepayOnce.reset()
         prepayOnceMonth.reset()
         prepayExtra.reset()
+        prepayExtraStartMonth.reset()
         prepayExtraFrequency = PrepaymentFrequency.MONTHLY
         prepayMode = PrepaymentMode.REDUCE_TENURE
     }
@@ -181,6 +191,7 @@ class EmiCalculatorViewModel @Inject constructor(
                 inputState.prepayOnce.updateText(data["prepayOnce"] ?: "")
                 inputState.prepayOnceMonth.updateText(data["prepayOnceMonth"] ?: "")
                 inputState.prepayExtra.updateText(data["prepayExtra"] ?: "")
+                inputState.prepayExtraStartMonth.updateText(data["prepayExtraStartMonth"] ?: "")
                 data["prepayExtraFrequency"]
                     ?.let { name -> PrepaymentFrequency.entries.firstOrNull { it.name == name } }
                     ?.let { inputState.prepayExtraFrequency = it }
@@ -269,6 +280,7 @@ class EmiCalculatorViewModel @Inject constructor(
                     if (plan.recurringAmount > 0) {
                         put("prepayExtra", CalcFormat.plain(plan.recurringAmount.toBigDecimal(), grouping = false))
                         put("prepayExtraFrequency", plan.recurringFrequency.name)
+                        put("prepayExtraStartMonth", plan.recurringStartMonth.toString())
                     }
                     put("prepayMode", plan.mode.name)
                 }
@@ -285,7 +297,10 @@ class EmiCalculatorViewModel @Inject constructor(
             }
             if (plan.recurringAmount > 0) {
                 val every = if (plan.recurringFrequency == PrepaymentFrequency.MONTHLY) "month" else "year"
-                put("Extra Payment", "${plan.recurringAmount.toFixed2INR()} every $every")
+                put(
+                    "Extra Payment",
+                    "${plan.recurringAmount.toFixed2INR()} every $every from month ${plan.recurringStartMonth}"
+                )
             }
             put("Prepayment", if (plan.mode == PrepaymentMode.REDUCE_TENURE) "Reduce tenure" else "Reduce EMI")
         }

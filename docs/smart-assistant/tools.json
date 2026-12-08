@@ -13,6 +13,7 @@
         "prepayment_month": {"type": "integer", "description": "Loan month of the one-time prepayment (1 = first EMI)", "minimum": 1, "default": 12},
         "extra_payment": {"type": "number", "description": "Optional regular extra payment in rupees", "exclusiveMinimum": 0},
         "extra_payment_frequency": {"type": "string", "enum": ["MONTHLY", "YEARLY"], "default": "MONTHLY"},
+        "extra_payment_start_month": {"type": "integer", "description": "Loan month of the first extra payment; default 1 for MONTHLY, 12 for YEARLY", "minimum": 1},
         "prepayment_mode": {"type": "string", "enum": ["REDUCE_TENURE", "REDUCE_EMI"], "default": "REDUCE_TENURE", "description": "Keep the EMI and finish sooner, or keep the tenure and lower the EMI"}
       },
       "required": ["principal", "annual_rate", "tenure"]
