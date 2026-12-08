@@ -82,6 +82,7 @@ fun CompoundInterestContent(
 ) {
     val type = inputState.calculationType
     val context = androidx.compose.ui.platform.LocalContext.current
+    val resources = androidx.compose.ui.platform.LocalResources.current
     val timeUnit = if (inputState.isTimeInYears) stringResource(R.string.unit_years) else stringResource(R.string.unit_months)
     val yearsTitle = stringResource(R.string.unit_years_title)
     val monthsTitle = stringResource(R.string.unit_months_title)
@@ -131,7 +132,7 @@ fun CompoundInterestContent(
                 options = CompoundingFrequency.entries,
                 selected = inputState.compoundingFrequency,
                 onSelect = { inputState.compoundingFrequency = it },
-                optionLabel = { context.getString(it.getLabelFor(type)) },
+                optionLabel = { resources.getString(it.getLabelFor(type)) },
             )
         }
     }

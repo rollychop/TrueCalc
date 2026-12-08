@@ -57,6 +57,7 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
+    val resources = androidx.compose.ui.platform.LocalResources.current
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val isDynamicColorEnabled by viewModel.isDynamicColorEnabled.collectAsStateWithLifecycle()
 
@@ -81,8 +82,8 @@ fun SettingsScreen(
         if (!granted) {
             scope.launch {
                 val result = snackbarHostState.showSnackbar(
-                    message = context.getString(R.string.notifications_off_snack),
-                    actionLabel = context.getString(R.string.nav_settings),
+                    message = resources.getString(R.string.notifications_off_snack),
+                    actionLabel = resources.getString(R.string.nav_settings),
                 )
                 if (result == SnackbarResult.ActionPerformed) context.openNotificationSettings()
             }
@@ -92,7 +93,7 @@ fun SettingsScreen(
     LaunchedEffect(viewModel.events) {
         viewModel.events.collectLatest { event ->
             when (event) {
-                is SettingsEvent.DataCleared -> snackbarHostState.showSnackbar(context.getString(event.messageRes))
+                is SettingsEvent.DataCleared -> snackbarHostState.showSnackbar(resources.getString(event.messageRes))
             }
         }
     }

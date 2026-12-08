@@ -88,6 +88,7 @@ fun HistoryScreen(
     viewModel: HistoryViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
+    val resources = androidx.compose.ui.platform.LocalResources.current
     val history by viewModel.history.collectAsStateWithLifecycle()
     var showClearAllDialog by rememberSaveable { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -109,11 +110,11 @@ fun HistoryScreen(
     LaunchedEffect(viewModel.events) {
         viewModel.events.collectLatest { event ->
             when (event) {
-                is HistoryEvent.Cleared -> snackbarHostState.showSnackbar(context.getString(event.messageRes))
+                is HistoryEvent.Cleared -> snackbarHostState.showSnackbar(resources.getString(event.messageRes))
                 is HistoryEvent.EntryDeleted -> {
                     val result = snackbarHostState.showSnackbar(
-                        message = context.getString(R.string.history_deleted),
-                        actionLabel = context.getString(R.string.action_undo),
+                        message = resources.getString(R.string.history_deleted),
+                        actionLabel = resources.getString(R.string.action_undo),
                         duration = SnackbarDuration.Long,
                     )
                     if (result == SnackbarResult.ActionPerformed) viewModel.undoDelete(event.entry)
@@ -212,7 +213,7 @@ fun HistoryScreen(
                                             }
                                         } else {
                                             scope.launch {
-                                                snackbarHostState.showSnackbar(context.getString(R.string.history_cannot_open))
+                                                snackbarHostState.showSnackbar(resources.getString(R.string.history_cannot_open))
                                             }
                                         }
                                     },

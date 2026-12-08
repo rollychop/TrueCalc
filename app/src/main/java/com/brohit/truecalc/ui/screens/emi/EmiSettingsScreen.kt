@@ -89,6 +89,7 @@ fun EmiSettingsScreen(
     }
 
     val context = androidx.compose.ui.platform.LocalContext.current
+    val resources = androidx.compose.ui.platform.LocalResources.current
 
     fun deleteWithUndo(charge: FixedCharge) {
         if (editingChargeId == charge.id) clearForm()
@@ -96,8 +97,8 @@ fun EmiSettingsScreen(
         scope.launch {
             snackbarHostState.currentSnackbarData?.dismiss()
             val result = snackbarHostState.showSnackbar(
-                message = context.getString(R.string.emi_charge_deleted, charge.name),
-                actionLabel = context.getString(R.string.action_undo),
+                message = resources.getString(R.string.emi_charge_deleted, charge.name),
+                actionLabel = resources.getString(R.string.action_undo),
             )
             // Upsert with the same id puts it back where it was.
             if (result == SnackbarResult.ActionPerformed) viewModel.insertFixedCharges(charge)

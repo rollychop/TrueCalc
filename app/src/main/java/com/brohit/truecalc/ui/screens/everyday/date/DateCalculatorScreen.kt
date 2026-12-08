@@ -49,12 +49,13 @@ fun DateCalculatorContent(
     state: DateCalculatorResultState,
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
+    val resources = androidx.compose.ui.platform.LocalResources.current
     InputSection {
         UnitToggle(
             options = DateCalcMode.entries,
             selected = inputState.mode,
             onSelect = { inputState.mode = it },
-            label = { context.getString(it.labelRes()) },
+            label = { resources.getString(it.labelRes()) },
         )
         DateField(
             label = stringResource(R.string.dc_start_date),
@@ -74,7 +75,7 @@ fun DateCalculatorContent(
                     options = listOf(false, true),
                     selected = inputState.subtract,
                     onSelect = { inputState.subtract = it },
-                    label = { context.getString(if (it) R.string.dc_subtract else R.string.dc_add) },
+                    label = { resources.getString(if (it) R.string.dc_subtract else R.string.dc_add) },
                 )
                 NumberField(
                     state = inputState.amount,
@@ -87,7 +88,7 @@ fun DateCalculatorContent(
                     options = DateUnit.entries,
                     selected = inputState.unit,
                     onSelect = { inputState.unit = it },
-                    label = { context.getString(it.labelRes()) },
+                    label = { resources.getString(it.labelRes()) },
                 )
             }
         }

@@ -15,9 +15,10 @@ class MainViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository
 ) : ViewModel() {
 
-    val themeMode: StateFlow<ThemeMode> = settingsRepository.themeMode
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ThemeMode.SYSTEM)
+    /** null until DataStore has answered, so the first frame never uses a guessed theme (the splash stays up). */
+    val themeMode: StateFlow<ThemeMode?> = settingsRepository.themeMode
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     val isDynamicColorEnabled: StateFlow<Boolean> = settingsRepository.isDynamicColorEnabled
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, true)
 }

@@ -23,13 +23,18 @@ data class EmiResult(
     }
 }
 
-/** One month of an amortization schedule. [balance] is the outstanding loan after this payment. */
+/**
+ * One month of an amortization schedule. [balance] is the outstanding loan after this payment
+ * (and after any [prepayment] made that month). [emi] is the installment actually paid.
+ */
 data class EmiMonthRow(
     val month: Int,
     val emi: Double,
     val principalPart: Double,
     val interestPart: Double,
     val balance: Double,
+    /** Extra principal paid this month on top of the installment (see `EmiPrepaymentCalc`). */
+    val prepayment: Double = 0.0,
 )
 
 /** One year of an amortization schedule (sums of that year's months; closing [balance]). */
@@ -38,6 +43,8 @@ data class EmiYearRow(
     val principalPart: Double,
     val interestPart: Double,
     val balance: Double,
+    /** Prepayments made during the year (0 without prepayment). */
+    val prepayment: Double = 0.0,
 )
 
 /**
@@ -79,8 +86,7 @@ object EmiCalc {
             )
         }
 
-        val growth = (1 + nominalRate).pow(termMonths.toDouble())
-        val emi = (totalLoanAmount * nominalRate * growth) / (growth - 1)
+        val emi = installment(totalLoanAmount, annualRatePercent, termMonths)
         val totalPaid = emi * termMonths
         val totalInterest = totalPaid - totalLoanAmount
         val eir = MathUtils.calculateInterestRate(principal, termMonths, emi) ?: Double.NaN
@@ -92,6 +98,17 @@ object EmiCalc {
             totalCharges = totalFixedCharges,
             effectiveInterestRate = eir,
         )
+    }
+
+    /**
+     * The installment that repays [loanAmount] over [termMonths] at [annualRatePercent]:
+     * P × r × (1 + r)ⁿ ÷ ((1 + r)ⁿ − 1), or P ÷ n at a 0% rate.
+     */
+    fun installment(loanAmount: Double, annualRatePercent: Double, termMonths: Int): Double {
+        val r = annualRatePercent / 12 / 100
+        if (r == 0.0) return loanAmount / termMonths
+        val growth = (1 + r).pow(termMonths.toDouble())
+        return (loanAmount * r * growth) / (growth - 1)
     }
 
     /**
@@ -122,12 +139,7 @@ object EmiCalc {
         if (termMonths <= 0 || !loanAmount.isFinite() || loanAmount <= 0.0) return emptyList()
         if (!annualRatePercent.isFinite() || annualRatePercent < 0.0) return emptyList()
         val r = annualRatePercent / 12 / 100
-        val emi = if (r == 0.0) {
-            loanAmount / termMonths
-        } else {
-            val growth = (1 + r).pow(termMonths.toDouble())
-            (loanAmount * r * growth) / (growth - 1)
-        }
+        val emi = installment(loanAmount, annualRatePercent, termMonths)
         if (!emi.isFinite() || emi <= 0.0) return emptyList()
 
         val rows = ArrayList<EmiMonthRow>(termMonths)
@@ -157,6 +169,7 @@ object EmiCalc {
                 principalPart = rows.sumOf { it.principalPart },
                 interestPart = rows.sumOf { it.interestPart },
                 balance = rows.last().balance,
+                prepayment = rows.sumOf { it.prepayment },
             )
         }
 

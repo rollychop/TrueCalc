@@ -54,7 +54,9 @@ To maintain context efficiency, delegate "noisy" or implementation-heavy tasks t
 ## 🔮 Planned: Smart Assistant (on-device natural language)
 Plan, model research (Cactus Needle 3) and a desktop trial kit live in [`docs/smart-assistant/`](docs/smart-assistant/README.md).
 - `tools.json` is the tool contract; keep it in sync with calculators and their `restorationJson` keys.
-- `spike.py`'s `normalize()` is the reference for the future `core/QueryNormalizer.kt`.
+- `spike.py`'s `normalize()` is the reference for `core/QueryNormalizer.kt`.
+- The deterministic parser lives in `domain/calc/ask/` (`IntentParser` → `ToolCall` → `toQuickAnswer`). It must refuse rather than guess.
+- `IntentParserAccuracyTest` scores `test_queries*.jsonl` (≥ 90%, zero wrong-tool); copies live in `app/src/test/resources/smart-assistant/` and must match `docs/`.
 - The cloud container has no Android SDK/NDK: native/JNI work and on-device testing happen on the developer's machine.
 
 ## 🎨 Planned: UI modernization & tool expansion

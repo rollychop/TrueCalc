@@ -63,13 +63,14 @@ import com.brohit.truecalc.ui.theme.TrueCalcTheme
 
 @Composable
 fun MainAppScreen(
+    launchedViaLink: Boolean = false,
     viewModel: MainViewModel = hiltViewModel()
 ) {
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val isDynamicColor by viewModel.isDynamicColorEnabled.collectAsStateWithLifecycle()
 
     val darkTheme = when (themeMode) {
-        ThemeMode.SYSTEM -> isSystemInDarkTheme()
+        ThemeMode.SYSTEM, null -> isSystemInDarkTheme()
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
     }
@@ -84,6 +85,8 @@ fun MainAppScreen(
         val currentDestination = navBackStackEntry?.destination
 
         com.brohit.truecalc.ui.tools.SeedDefaultShortcuts()
+
+        com.brohit.truecalc.ui.components.LanguagePromptSheet(launchedViaLink = launchedViaLink)
 
         // Shared links and launcher shortcuts open their tool on top of Home.
         val externalRoute by ExternalRoutes.pending.collectAsStateWithLifecycle()

@@ -23,6 +23,12 @@ import com.brohit.truecalc.core.TextUtils.toFixed2INR
 import com.brohit.truecalc.data.data_source.local.room.entity.FixedCharge
 import com.brohit.truecalc.domain.calc.CalcFormat
 import com.brohit.truecalc.domain.calc.EmiCalc
+import com.brohit.truecalc.domain.calc.EmiPrepayment
+import com.brohit.truecalc.domain.calc.EmiPrepaymentCalc
+import com.brohit.truecalc.domain.calc.EmiPrepaymentResult
+import com.brohit.truecalc.domain.calc.EmiYearRow
+import com.brohit.truecalc.domain.calc.PrepaymentFrequency
+import com.brohit.truecalc.domain.calc.PrepaymentMode
 import com.brohit.truecalc.ui.components.chart.ChartData
 import com.brohit.truecalc.ui.components.chart.ChartFormat
 import com.brohit.truecalc.ui.components.chart.ChartLegend
@@ -32,6 +38,7 @@ import com.brohit.truecalc.ui.components.chart.DataTable
 import com.brohit.truecalc.ui.components.chart.DonutChart
 import com.brohit.truecalc.ui.components.chart.LineChart
 import com.brohit.truecalc.ui.components.chart.LineSeries
+import com.brohit.truecalc.ui.components.chart.StackedBar
 import com.brohit.truecalc.ui.components.chart.StackedColumnChart
 import com.brohit.truecalc.ui.components.kit.TcButton
 import com.brohit.truecalc.ui.components.kit.TcButtonStyle
@@ -40,6 +47,7 @@ import com.brohit.truecalc.ui.components.tool.BreakdownSection
 import com.brohit.truecalc.ui.components.tool.InputSection
 import com.brohit.truecalc.ui.components.tool.MoreOptions
 import com.brohit.truecalc.ui.components.tool.NumberField
+import com.brohit.truecalc.ui.components.tool.OptionPicker
 import com.brohit.truecalc.ui.components.tool.ResultHero
 import com.brohit.truecalc.ui.components.tool.ToolInfo
 import com.brohit.truecalc.ui.components.tool.ToolPreviewColumn
@@ -153,12 +161,22 @@ fun EmiCalculatorContent(
         )
     }
 
+    PrepaymentOptions(inputState)
+
+    // In reduce-EMI mode the readout shows the EMI after the first prepayment.
+    val reducedEmi = state.prepayment?.takeIf { it.mode == PrepaymentMode.REDUCE_EMI }
     ResultHero(
-        label = stringResource(R.string.emi_monthly),
-        value = if (state.hasResult) state.monthlyPayment else null,
-        caption = if (state.hasResult) {
-            stringResource(if (inputState.isTermInYears) R.string.emi_caption_years else R.string.emi_caption_months, inputState.term.text)
-        } else null,
+        label = stringResource(if (reducedEmi != null) R.string.emi_new_monthly else R.string.emi_monthly),
+        value = when {
+            !state.hasResult -> null
+            reducedEmi != null -> reducedEmi.emiAfterFirstPrepayment.toFixed2INR()
+            else -> state.monthlyPayment
+        },
+        caption = when {
+            !state.hasResult -> null
+            reducedEmi != null -> stringResource(R.string.emi_caption_was, state.monthlyPayment, inputState.term.text, termUnit)
+            else -> stringResource(if (inputState.isTermInYears) R.string.emi_caption_years else R.string.emi_caption_months, inputState.term.text)
+        },
         emptyText = stringResource(R.string.emi_empty),
     )
 
@@ -192,6 +210,7 @@ fun EmiCalculatorContent(
                 }
             },
         )
+        state.prepayment?.let { PrepaymentResultSection(it, state) }
         EmiSchedule(state)
     }
 
@@ -200,6 +219,150 @@ fun EmiCalculatorContent(
         notes = stringResource(R.string.emi_formula_notes),
     )
 }
+
+/** Optional one-time and recurring prepayment, and what to do with it. */
+@Composable
+private fun PrepaymentOptions(inputState: EmiCalculatorInputState) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val resources = androidx.compose.ui.platform.LocalResources.current
+    val plan = inputState.prepaymentPlan()
+    val summary = when {
+        plan == null -> stringResource(R.string.pp_none)
+        inputState.prepayMode == PrepaymentMode.REDUCE_TENURE -> stringResource(R.string.pp_reduce_tenure)
+        else -> stringResource(R.string.pp_reduce_emi)
+    }
+    MoreOptions(
+        title = stringResource(R.string.pp_title),
+        summary = summary,
+        initiallyExpanded = plan != null,
+    ) {
+        NumberField(
+            state = inputState.prepayOnce,
+            label = stringResource(R.string.pp_one_time),
+            currency = true,
+        )
+        NumberField(
+            state = inputState.prepayOnceMonth,
+            label = stringResource(R.string.pp_paid_in_month),
+            placeholder = EmiCalculatorInputState.DEFAULT_PREPAY_MONTH.toString(),
+            suffix = stringResource(R.string.pp_of_the_loan),
+            decimal = false,
+            supportingText = stringResource(R.string.pp_month1),
+        )
+        NumberField(
+            state = inputState.prepayExtra,
+            label = stringResource(R.string.pp_regular_extra),
+            currency = true,
+        )
+        OptionPicker(
+            label = stringResource(R.string.pp_extra_every),
+            options = PrepaymentFrequency.entries,
+            selected = inputState.prepayExtraFrequency,
+            onSelect = { inputState.prepayExtraFrequency = it },
+            optionLabel = { resources.getString(if (it == PrepaymentFrequency.MONTHLY) R.string.pp_month else R.string.pp_year) },
+        )
+        NumberField(
+            state = inputState.prepayExtraStartMonth,
+            label = stringResource(R.string.pp_starts_in),
+            placeholder = inputState.prepayExtraFrequency.everyMonths.toString(),
+            suffix = stringResource(R.string.pp_of_the_loan),
+            decimal = false,
+            imeAction = ImeAction.Done,
+        )
+        OptionPicker(
+            label = stringResource(R.string.pp_use_to),
+            options = PrepaymentMode.entries,
+            selected = inputState.prepayMode,
+            onSelect = { inputState.prepayMode = it },
+            optionLabel = { resources.getString(if (it == PrepaymentMode.REDUCE_TENURE) R.string.pp_reduce_tenure else R.string.pp_reduce_emi) },
+        )
+    }
+}
+
+/** Interest saved, new tenure / EMI and the with-vs-without comparison. */
+@Composable
+private fun PrepaymentResultSection(result: EmiPrepaymentResult, state: EmiCalculatorState) {
+    val colors = TcTheme.colors
+    val rows = buildList {
+        add(BreakdownRow(stringResource(R.string.pp_interest_saved), result.interestSaved.toFixed2INR(), emphasized = true))
+        if (result.mode == PrepaymentMode.REDUCE_EMI) {
+            add(BreakdownRow(stringResource(R.string.pp_new_emi), result.emiAfterFirstPrepayment.toFixed2INR()))
+            if (result.finalEmi < result.emiAfterFirstPrepayment - 0.005) {
+                add(BreakdownRow(stringResource(R.string.pp_emi_after_last), result.finalEmi.toFixed2INR()))
+            }
+        }
+        add(BreakdownRow(stringResource(R.string.pp_closes_in), CalcFormat.tenure(result.months)))
+        if (result.monthsSaved > 0) add(BreakdownRow(stringResource(R.string.pp_time_saved), CalcFormat.tenure(result.monthsSaved)))
+        add(BreakdownRow(stringResource(R.string.pp_total_prepaid), result.totalPrepaid.toFixed2INR()))
+        add(BreakdownRow(stringResource(R.string.pp_interest_without), result.originalInterest.toFixed2INR()))
+        add(BreakdownRow(stringResource(R.string.pp_interest_with), result.totalInterest.toFixed2INR()))
+    }
+    BreakdownSection(
+        title = stringResource(R.string.pp_with),
+        rows = rows,
+        chart = {
+            StackedBar(
+                slices = listOf(
+                    ChartSlice(stringResource(R.string.pp_interest_paid), result.totalInterest, colors.chartSignal),
+                    ChartSlice(stringResource(R.string.pp_interest_saved), result.interestSaved, colors.chartSage),
+                ),
+                legendValues = false,
+            )
+        },
+    )
+
+    val loan = state.principalAmount + state.tc
+    val balance = remember(state.yearly, state.prepaymentYearly, loan) {
+        val without = state.yearly
+        val withPrepay = state.prepaymentYearly
+        val years = without.size
+        val sampled = ChartData.sample((0 until years).toList(), 60)
+        Triple(
+            listOf(loan) + sampled.map { without[it].balance },
+            listOf(loan) + sampled.map { withPrepay.getOrNull(it)?.balance ?: 0.0 },
+            listOf("0y") + sampled.map { "${it + 1}y" },
+        )
+    }
+    ChartSection(title = stringResource(R.string.pp_balance_chart)) {
+        LineChart(
+            series = listOf(
+                LineSeries(stringResource(R.string.pp_without_series), balance.first, colors.chartInk),
+                LineSeries(stringResource(R.string.pp_with_series), balance.second, colors.chartSignal, fill = true),
+            ),
+            xLabels = balance.third,
+            yFormatter = ChartFormat::rupeesCompact,
+        )
+    }
+
+    val tableRows = remember(state.yearly, state.prepaymentYearly) {
+        comparisonRows(state.yearly, state.prepaymentYearly)
+    }
+    ChartSection(title = stringResource(R.string.pp_amort_with)) {
+        DataTable(
+            headers = listOf(
+                stringResource(R.string.label_year), stringResource(R.string.pp_col_prepaid),
+                stringResource(R.string.label_interest), stringResource(R.string.label_balance),
+                stringResource(R.string.pp_col_without),
+            ),
+            rows = tableRows,
+        )
+    }
+}
+
+/**
+ * One row per year with prepayment (prepaid, interest, closing balance) next to the closing
+ * balance without prepayment.
+ */
+private fun comparisonRows(without: List<EmiYearRow>, withPrepay: List<EmiYearRow>): List<List<String>> =
+    withPrepay.map { row ->
+        listOf(
+            "${row.year}",
+            ChartFormat.compact(row.prepayment),
+            ChartFormat.compact(row.interestPart),
+            ChartFormat.compact(row.balance),
+            ChartFormat.compact(without.getOrNull(row.year - 1)?.balance ?: 0.0),
+        )
+    }
 
 /** [part] as a percentage of [whole], e.g. "56.8%". */
 private fun sharePercent(part: Double, whole: Double): String =
@@ -260,7 +423,7 @@ private fun EmiSchedule(state: EmiCalculatorState) {
             )
         }
     }
-    ChartSection(title = stringResource(R.string.emi_amortization)) {
+    ChartSection(title = stringResource(if (state.prepayment != null) R.string.emi_amortization_without else R.string.emi_amortization)) {
         DataTable(
             headers = listOf(
                 stringResource(R.string.label_year),
@@ -280,7 +443,15 @@ private fun EmiCalculatorContentPreview() {
         principal.updateText("1000000")
         interestRate.updateText("10")
         term.updateText("20")
+        prepayExtra.updateText("50000")
+        prepayExtraFrequency = PrepaymentFrequency.YEARLY
     }
+    val previewPrepayment = checkNotNull(
+        EmiPrepaymentCalc.calculate(
+            1_000_200.0, 10.0, 240,
+            EmiPrepayment(recurringAmount = 50_000.0, recurringFrequency = PrepaymentFrequency.YEARLY),
+        )
+    )
     ToolPreviewColumn {
         EmiCalculatorContent(
             inputState = inputState,
@@ -291,6 +462,8 @@ private fun EmiCalculatorContentPreview() {
                 tc = 200.0,
                 eir = 10.0,
                 yearly = EmiCalc.yearlySchedule(1_000_200.0, 10.0, 240),
+                prepayment = previewPrepayment,
+                prepaymentYearly = EmiCalc.yearlySchedule(previewPrepayment.schedule),
             ),
             fixedCharges = listOf(FixedCharge(0, "Stamp duty", 200.0, false)),
             onManageCharges = {},

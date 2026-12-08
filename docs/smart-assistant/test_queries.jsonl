@@ -22,6 +22,10 @@
 {"query": "recurring deposit 2000 rupees every month for 24 months at 7.1%", "expected": [{"name": "calculate_recurring_deposit", "arguments": {"installment": 2000, "annual_rate": 7.1, "time": 24, "time_unit": "months"}}]}
 {"query": "I deposit 25000 every quarter in RD at 7% for 4 years", "expected": [{"name": "calculate_recurring_deposit", "arguments": {"installment": 25000, "annual_rate": 7, "time": 4, "interval": "QUARTERLY"}}]}
 {"query": "weekly rd of 500 for 2 years 6%", "expected": [{"name": "calculate_recurring_deposit", "arguments": {"installment": 500, "annual_rate": 6, "time": 2, "interval": "WEEKLY"}}]}
+{"query": "SIP 10000 per month 12% for 10 years", "expected": [{"name": "calculate_sip", "arguments": {"amount": 10000, "annual_return": 12, "years": 10}}]}
+{"query": "step up sip 5k monthly 10% increase every year 12% return 15 years", "expected": [{"name": "calculate_sip", "arguments": {"amount": 5000, "annual_return": 12, "years": 15, "step_up_percent": 10}}]}
+{"query": "lumpsum 1 lakh in mutual fund at 12% for 10 years", "expected": [{"name": "calculate_sip", "arguments": {"mode": "LUMPSUM", "amount": 100000, "annual_return": 12, "years": 10}}]}
+{"query": "home loan 25 lakh 9% 20 years prepay 2 lakh after 1 year", "expected": [{"name": "calculate_emi", "arguments": {"principal": 2500000, "annual_rate": 9, "tenure": 20, "prepayment": 200000, "prepayment_month": 12}}]}
 {"query": "bmi 72kg 175cm", "expected": [{"name": "calculate_bmi", "arguments": {"weight_kg": 72, "height_cm": 175}}]}
 {"query": "what's my BMI if I weigh 85 kg and I'm 180 cm tall", "expected": [{"name": "calculate_bmi", "arguments": {"weight_kg": 85, "height_cm": 180}}]}
 {"query": "I am 5 ft 9 in and 68 kg, am I overweight?", "expected": [{"name": "calculate_bmi", "arguments": {"weight_kg": 68, "height_cm": 175.3}}]}
@@ -53,3 +57,5 @@
 {"query": "set an alarm for 6 am", "expected": []}
 {"query": "convert 30 celsius to fahrenheit", "expected": [{"name": "convert_units", "arguments": {"value": 30, "category": "temperature", "from_unit": "c", "to_unit": "f"}}]}
 {"query": "which mutual fund is best", "expected": []}
+{"query": "sip 10000 12% 10y", "expected": [{"name": "calculate_sip", "arguments": {"amount": 10000, "annual_return": 12, "years": 10}}]}
+{"query": "1 lakh lumpsum 12% 10 years", "expected": [{"name": "calculate_sip", "arguments": {"mode": "LUMPSUM", "amount": 100000, "annual_return": 12, "years": 10}}]}

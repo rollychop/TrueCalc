@@ -52,6 +52,7 @@ fun CaloriesCalculatorContent(
     state: CaloriesResultState,
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
+    val resources = androidx.compose.ui.platform.LocalResources.current
     InputSection {
         NumberField(state = inputState.age, label = stringResource(R.string.health_age), suffix = stringResource(R.string.unit_years), decimal = false)
         OptionPicker(
@@ -59,7 +60,7 @@ fun CaloriesCalculatorContent(
             options = Gender.entries.map { it.label },
             selected = inputState.gender,
             onSelect = { inputState.gender = it },
-            optionLabel = { context.getString(Gender.fromLabel(it).labelRes()) },
+            optionLabel = { resources.getString(Gender.fromLabel(it).labelRes()) },
         )
         NumberField(state = inputState.height, label = stringResource(R.string.health_height), suffix = "cm")
         NumberField(state = inputState.weight, label = stringResource(R.string.health_weight), suffix = "kg")
@@ -68,7 +69,7 @@ fun CaloriesCalculatorContent(
             options = ActivityLevel.entries.map { it.label },
             selected = inputState.activityLevel,
             onSelect = { inputState.activityLevel = it },
-            optionLabel = { context.getString(ActivityLevel.fromLabel(it).labelRes()) },
+            optionLabel = { resources.getString(ActivityLevel.fromLabel(it).labelRes()) },
         )
     }
 
@@ -85,7 +86,7 @@ fun CaloriesCalculatorContent(
             rows = listOf(
                 BreakdownRow(stringResource(R.string.cal_bmr_row), "${state.bmrValue} kcal"),
                 BreakdownRow(
-                    stringResource(R.string.cal_activity_factor, context.getString(ActivityLevel.fromLabel(inputState.activityLevel).labelRes()).lowercase()),
+                    stringResource(R.string.cal_activity_factor, resources.getString(ActivityLevel.fromLabel(inputState.activityLevel).labelRes()).lowercase()),
                     state.activityFactor?.let { "× $it" } ?: "–",
                 ),
                 BreakdownRow(stringResource(R.string.cal_maintenance), "${state.caloriesNeeded} kcal", emphasized = true),

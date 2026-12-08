@@ -5,8 +5,11 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.brohit.truecalc.data.data_source.local.room.entity.CalculationHistory
+import com.brohit.truecalc.domain.AppAnalytics
 import com.brohit.truecalc.domain.SearchRepository
 import com.brohit.truecalc.domain.UsageRepository
+import com.brohit.truecalc.domain.calc.QuickAnswer
+import com.brohit.truecalc.domain.calc.ask.Assistant
 import com.brohit.truecalc.ui.tools.ToolRegistry
 import com.brohit.truecalc.ui.tools.ToolSpec
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -24,6 +27,7 @@ import javax.inject.Inject
 class SearchViewModel @Inject constructor(
     private val repository: SearchRepository,
     usageRepository: UsageRepository,
+    private val analytics: AppAnalytics,
 ) : ViewModel() {
 
     var query = mutableStateOf(TextFieldValue(""))
@@ -33,9 +37,12 @@ class SearchViewModel @Inject constructor(
     private val _filteredTools = MutableStateFlow<List<ToolSpec>>(emptyList())
     val filteredTools = _filteredTools.asStateFlow()
 
-    /** An instant answer for queries like "18% of 2500" or "5 km to mi". */
-    private val _quickAnswer = MutableStateFlow<com.brohit.truecalc.domain.calc.QuickAnswer?>(null)
-    val quickAnswer = _quickAnswer.asStateFlow()
+    /**
+     * Ask: answers for the query in plain words ("emi 25 lakh 8.5% 20 saal", "18% of 2500"),
+     * one per question asked; empty when it isn't understood ([Assistant]).
+     */
+    private val _answers = MutableStateFlow<List<QuickAnswer>>(emptyList())
+    val answers = _answers.asStateFlow()
 
     /** Completions for the half-typed query, each with its answer ("2500" → "18% of 2500"). */
     private val _suggestions = MutableStateFlow<List<com.brohit.truecalc.domain.calc.QuerySuggestion>>(emptyList())
@@ -70,19 +77,34 @@ class SearchViewModel @Inject constructor(
         if (text.isBlank()) {
             _filteredTools.value = emptyList()
             _filteredHistory.value = emptyList()
-            _quickAnswer.value = null
+            _answers.value = emptyList()
             _suggestions.value = emptyList()
             return
         }
         // Tool search is in-memory: update immediately, no debounce or loading state.
         _filteredTools.value = ToolRegistry.search(text)
-        _quickAnswer.value = com.brohit.truecalc.domain.calc.QuickAnswers.answer(text)
+        _answers.value = Assistant.answers(text)
         _suggestions.value = com.brohit.truecalc.domain.calc.QuerySuggestions.suggest(text)
         searchJob = viewModelScope.launch {
             repository.searchCalculationHistory(text).collect { history ->
                 _filteredHistory.value = history
             }
         }
+    }
+
+    /** The search was submitted from the keyboard: count whether Ask understood it (no text logged). */
+    fun onSubmit() {
+        val text = query.value.text
+        if (text.isBlank()) return
+        addRecentQuery(text)
+        val answers = _answers.value
+        analytics.logAsk(answered = answers.isNotEmpty(), toolId = answers.firstOrNull()?.toolId)
+    }
+
+    /** An answer card was opened. */
+    fun onAnswerOpened(answer: QuickAnswer) {
+        addRecentQuery(query.value.text)
+        analytics.logAsk(answered = true, toolId = answer.toolId)
     }
 
     fun addRecentQuery(q: String) {

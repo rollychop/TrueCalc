@@ -50,12 +50,13 @@ fun GstContent(
     state: GstResultState,
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
+    val resources = androidx.compose.ui.platform.LocalResources.current
     InputSection {
         UnitToggle(
             options = GstMode.entries,
             selected = inputState.mode,
             onSelect = { inputState.mode = it },
-            label = { context.getString(it.labelRes()) },
+            label = { resources.getString(it.labelRes()) },
         )
         NumberField(
             state = inputState.amount,

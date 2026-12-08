@@ -48,6 +48,7 @@ fun IdealWeightCalculatorContent(
     state: IdealWeightResultState,
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
+    val resources = androidx.compose.ui.platform.LocalResources.current
     InputSection {
         NumberField(
             state = inputState.height,
@@ -60,7 +61,7 @@ fun IdealWeightCalculatorContent(
             options = Gender.entries.map { it.label },
             selected = inputState.gender,
             onSelect = { inputState.gender = it },
-            optionLabel = { context.getString(Gender.fromLabel(it).labelRes()) },
+            optionLabel = { resources.getString(Gender.fromLabel(it).labelRes()) },
         )
     }
 

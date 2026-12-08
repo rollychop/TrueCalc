@@ -55,7 +55,7 @@
     <string name="tool_calculator_name">Calculator</string>
     <string name="tool_calculator_desc">Basic and scientific calculator with a tape of recent results</string>
     <string name="tool_percentage_name">Percentage</string>
-    <string name="tool_percentage_desc">X% of Y, what percent, % change and adding or removing a percentage</string>
+    <string name="tool_percentage_desc" formatted="false">X% of Y, what percent, % change and adding or removing a percentage</string>
     <string name="tool_discount_name">Discount</string>
     <string name="tool_discount_desc">Final price and savings, with stacked and flat discounts</string>
     <string name="tool_gst_name">GST Calculator</string>
@@ -102,7 +102,7 @@
     <string name="home_pinned">Pinned</string>
     <string name="home_recent">Recent</string>
     <string name="home_pin_hint">Long-press a tool to pin it here</string>
-    <string name="home_search_placeholder">Search or type 18% of 2500</string>
+    <string name="home_search_placeholder" formatted="false">Search, or ask “emi 25 lakh 9% 20 yrs”</string>
     <string name="home_no_tools">No tools here yet</string>
     <string name="tools_title">Tools</string>
     <string name="more_icon_rate">Leave feedback</string>
@@ -130,7 +130,7 @@
     <string name="search_use_this">Use this search</string>
     <string name="search_try_this">Try this search</string>
     <string name="search_open_in">Open in %1$s</string>
-    <string name="search_field_placeholder">Search tools or calculate</string>
+    <string name="search_field_placeholder">Search tools or ask a question</string>
     <string name="search_clear_cd">Clear search</string>
     <string name="search_again">Search again</string>
     <string name="search_remove_cd">Remove “%1$s”</string>
@@ -236,7 +236,7 @@
     <string name="emi_charges_title">EMI charges</string>
     <string name="emi_charge_edit">Edit charge</string>
     <string name="emi_charge_add_title">Add a charge</string>
-    <string name="emi_charge_pct">% of loan</string>
+    <string name="emi_charge_pct" formatted="false">% of loan</string>
     <string name="emi_charge_fixed">Fixed amount</string>
     <string name="emi_charge_update">Update charge</string>
     <string name="emi_charge_add">Add charge</string>
@@ -363,10 +363,10 @@
     <string name="label_direction">Direction</string>
     <string name="label_price">Price</string>
     <string name="pct_calculate">Calculate</string>
-    <string name="pct_mode_percent_of">X% of Y</string>
-    <string name="pct_mode_what">X is what % of Y</string>
-    <string name="pct_mode_change">% change</string>
-    <string name="pct_mode_apply">Add / remove %</string>
+    <string name="pct_mode_percent_of" formatted="false">X% of Y</string>
+    <string name="pct_mode_what" formatted="false">X is what % of Y</string>
+    <string name="pct_mode_change" formatted="false">% change</string>
+    <string name="pct_mode_apply" formatted="false">Add / remove %</string>
     <string name="pct_dir_increase">Increase</string>
     <string name="pct_dir_decrease">Decrease</string>
     <string name="pct_change_increase">Increase</string>
@@ -379,9 +379,9 @@
     <string name="pct_field_from">From</string>
     <string name="pct_field_to">To</string>
     <string name="pct_details">Details</string>
-    <string name="pct_formula_percent_of">X% of Y = X ÷ 100 × Y</string>
-    <string name="pct_formula_what">X as % of Y = X ÷ Y × 100</string>
-    <string name="pct_formula_change">% change = (new − old) ÷ old × 100</string>
+    <string name="pct_formula_percent_of" formatted="false">X% of Y = X ÷ 100 × Y</string>
+    <string name="pct_formula_what" formatted="false">X as % of Y = X ÷ Y × 100</string>
+    <string name="pct_formula_change" formatted="false">% change = (new − old) ÷ old × 100</string>
     <string name="pct_formula_apply">Increase: Y × (1 + X ÷ 100)\nDecrease: Y × (1 − X ÷ 100)</string>
     <string name="pct_notes">A positive change is an increase and a negative one a decrease. Results are rounded to 4 decimal places for display.</string>
     <string name="pct_part">Part</string>
@@ -402,7 +402,7 @@
     <string name="pct_start_zero">The starting value can\'t be 0</string>
     <string name="pct_label_change">Change from %1$s to %2$s</string>
     <string name="pct_difference">Difference</string>
-    <string name="pct_new_as_pct">New value as % of old</string>
+    <string name="pct_new_as_pct" formatted="false">New value as % of old</string>
     <string name="pct_share_increase">From %1$s to %2$s is a %3$s%% increase — via TrueCalc</string>
     <string name="pct_share_decrease">From %1$s to %2$s is a %3$s%% decrease — via TrueCalc</string>
     <string name="pct_share_same">From %1$s to %2$s is no change (%3$s%%) — via TrueCalc</string>
@@ -419,7 +419,7 @@
     <string name="gst_custom_rate">Custom GST rate</string>
     <string name="gst_total_incl">Total incl. GST</string>
     <string name="gst_choose_rate">Choose a GST rate</string>
-    <string name="gst_rate_range">The GST rate must be between 0 and 100%</string>
+    <string name="gst_rate_range" formatted="false">The GST rate must be between 0 and 100%</string>
     <string name="gst_empty">Enter an amount to see the GST</string>
     <string name="gst_net_row">Net amount (before GST)</string>
     <string name="gst_cgst_row">CGST (%1$s)</string>
@@ -430,14 +430,14 @@
     <string name="gst_share">Net %1$s + GST %2$s %3$s (CGST %4$s + SGST %5$s) = %6$s — via TrueCalc</string>
     <string name="gst_net_amount">Net amount</string>
     <string name="gst_formula">Add GST: GST = amount × rate ÷ 100; total = amount + GST\nRemove GST: net = amount × 100 ÷ (100 + rate); GST = amount − net</string>
-    <string name="gst_notes">Within a state, GST is split equally into CGST (central) and SGST (state, or UTGST in union territories). For a sale to another state the whole GST is charged as IGST at the full rate instead. The rate chips follow GST 2.0 (from 22 Sep 2025): 5% and 18% are the main slabs and 40% applies to luxury and sin goods. Check the rate that applies to your item or service, and use Custom for any other rate.</string>
+    <string name="gst_notes" formatted="false">Within a state, GST is split equally into CGST (central) and SGST (state, or UTGST in union territories). For a sale to another state the whole GST is charged as IGST at the full rate instead. The rate chips follow GST 2.0 (from 22 Sep 2025): 5% and 18% are the main slabs and 40% applies to luxury and sin goods. Check the rate that applies to your item or service, and use Custom for any other rate.</string>
     <string name="disc_original_price">Original price</string>
     <string name="disc_discount">Discount</string>
-    <string name="disc_off_suffix">% off</string>
+    <string name="disc_off_suffix" formatted="false">% off</string>
     <string name="disc_extra_chip">+%1$s%% extra</string>
     <string name="disc_flat_chip">₹%1$s off</string>
     <string name="disc_extra_title">Extra discounts</string>
-    <string name="disc_extra_summary_empty">Stacked % or flat ₹ off</string>
+    <string name="disc_extra_summary_empty" formatted="false">Stacked % or flat ₹ off</string>
     <string name="disc_extra_label">Extra discount</string>
     <string name="disc_extra_help">Applied on the already discounted price</string>
     <string name="disc_flat_label">Flat amount off</string>
@@ -446,10 +446,10 @@
     <string name="disc_caption">You save %1$s (%2$s off)</string>
     <string name="disc_you_pay">You pay</string>
     <string name="disc_you_save">You save</string>
-    <string name="disc_formula">After discount = price × (1 − d₁ ÷ 100) × (1 − d₂ ÷ 100) − flat\nEffective % = saved ÷ price × 100</string>
-    <string name="disc_notes">Stacked discounts multiply rather than add: 20% then an extra 10% is 28% off, not 30%. The final price never goes below ₹0.</string>
+    <string name="disc_formula" formatted="false">After discount = price × (1 − d₁ ÷ 100) × (1 − d₂ ÷ 100) − flat\nEffective % = saved ÷ price × 100</string>
+    <string name="disc_notes" formatted="false">Stacked discounts multiply rather than add: 20% then an extra 10% is 28% off, not 30%. The final price never goes below ₹0.</string>
     <string name="disc_empty">Enter the price and discount to see the final price</string>
-    <string name="disc_range">Discounts must be between 0 and 100%</string>
+    <string name="disc_range" formatted="false">Discounts must be between 0 and 100%</string>
     <string name="disc_row_discount">Discount (%1$s%%)</string>
     <string name="disc_row_extra">Extra discount (%1$s%%)</string>
     <string name="disc_row_flat">Flat off</string>
@@ -468,7 +468,7 @@
     <string name="sb_round_help">Each share goes up to the next whole rupee</string>
     <string name="sb_each_pays">Each person pays</string>
     <string name="sb_bill">Bill</string>
-    <string name="sb_formula">Tip = bill × tip % ÷ 100\nEach person = (bill + tip) ÷ people</string>
+    <string name="sb_formula" formatted="false">Tip = bill × tip % ÷ 100\nEach person = (bill + tip) ÷ people</string>
     <string name="sb_notes">With round up on, each share goes up to the next whole rupee and the extra collected is shown. In India a service charge on the bill is optional; tip on the amount before any service charge.</string>
     <string name="sb_empty">Enter the bill amount to split it</string>
     <string name="sb_enter_people">Enter how many people are splitting</string>
@@ -574,7 +574,7 @@
     <string name="calc_clear_tape">Clear tape</string>
     <string name="calc_tape_empty">Results appear here when you press =. Tap one to use it again.</string>
     <string name="calc_use_result">Use this result</string>
-    <string name="calc_formula">× and ÷ before + and −; powers before ×; brackets first.\n50 + 10% = 55 (10% of 50 added); 200 × 10% = 20.</string>
+    <string name="calc_formula" formatted="false">× and ÷ before + and −; powers before ×; brackets first.\n50 + 10% = 55 (10% of 50 added); 200 × 10% = 20.</string>
     <string name="calc_notes">After + or −, a percentage is taken of the number before it, like phone calculators; elsewhere X%% means X ÷ 100. Results show up to 10 significant digits, and + − × ÷ use exact decimals so 0.1 + 0.2 = 0.3. Trig uses degrees or radians (DEG/RAD key). Hold backspace to clear. The tape keeps this session\'s last %1$d results; History keeps them for good.</string>
     <string name="calc_err_malformed">Invalid expression</string>
     <string name="calc_err_div_zero">Can\'t divide by zero</string>
@@ -614,6 +614,96 @@
     <string name="uc_notes_speed">1 knot = 1 nautical mile per hour = 1.852 km/h.</string>
     <string name="uc_notes_data">KB, MB, GB and TB are decimal (1 KB = 1,000 bytes), as used by storage makers. KiB, MiB, GiB and TiB are binary (1 KiB = 1,024 bytes), which is what many operating systems show as \"GB\". 1 byte = 8 bits.</string>
     <string name="uc_notes_time">Month and year are averages over the Gregorian calendar (1 year = 365.2425 days, 1 month = 1/12 of that).</string>
+    <string name="home_ask_badge">Ask</string>
+    <string name="ask_header">Ask in plain words</string>
+    <string name="ask_hint">Type a question with its numbers. The answer opens the right calculator, filled in. Works offline.</string>
+    <string name="search_answer">Answer</string>
+    <string name="search_answers">Answers</string>
+    <string name="ask_change_in_calc">Change %1$s in the calculator</string>
+    <string name="emi_new_monthly">New monthly EMI</string>
+    <string name="emi_caption_was">was %1$s · for %2$s %3$s</string>
+    <string name="emi_amortization_without">Amortization without prepayment</string>
+    <string name="emi_share_years_base">EMI %1$s/month for %2$s at %3$s%% over %4$s years (total interest %5$s)</string>
+    <string name="emi_share_months_base">EMI %1$s/month for %2$s at %3$s%% over %4$s months (total interest %5$s)</string>
+    <string name="emi_share_prepay_tenure">. Prepaying %1$s closes the loan in %2$s and saves %3$s in interest</string>
+    <string name="emi_share_prepay_emi">. Prepaying %1$s brings the EMI to %2$s and saves %3$s in interest</string>
+    <string name="emi_share_full">%1$s%2$s — via TrueCalc</string>
+    <string name="emi_interest_saved">Interest saved</string>
+    <string name="pp_title">Prepayment</string>
+    <string name="pp_none">None</string>
+    <string name="pp_reduce_tenure">Reduce tenure</string>
+    <string name="pp_reduce_emi">Reduce EMI</string>
+    <string name="pp_one_time">One-time prepayment</string>
+    <string name="pp_paid_in_month">Paid in month</string>
+    <string name="pp_of_the_loan">of the loan</string>
+    <string name="pp_month1">Month 1 is the first EMI</string>
+    <string name="pp_regular_extra">Regular extra payment</string>
+    <string name="pp_extra_every">Extra payment every</string>
+    <string name="pp_month">Month</string>
+    <string name="pp_year">Year</string>
+    <string name="pp_starts_in">Starts in month</string>
+    <string name="pp_use_to">Use prepayments to</string>
+    <string name="pp_interest_saved">Interest saved</string>
+    <string name="pp_new_emi">New EMI</string>
+    <string name="pp_emi_after_last">EMI after last prepayment</string>
+    <string name="pp_closes_in">Loan closes in</string>
+    <string name="pp_time_saved">Time saved</string>
+    <string name="pp_total_prepaid">Total prepaid</string>
+    <string name="pp_interest_without">Interest without prepayment</string>
+    <string name="pp_interest_with">Interest with prepayment</string>
+    <string name="pp_with">With prepayment</string>
+    <string name="pp_interest_paid">Interest paid</string>
+    <string name="pp_balance_chart">Balance with and without prepayment</string>
+    <string name="pp_without_series">Without prepayment</string>
+    <string name="pp_with_series">With prepayment</string>
+    <string name="pp_amort_with">Amortization with prepayment</string>
+    <string name="pp_col_prepaid">Prepaid</string>
+    <string name="pp_col_without">Without</string>
+    <string name="pp_hist_once">One-time Prepayment</string>
+    <string name="pp_hist_once_val">%1$s in month %2$s</string>
+    <string name="pp_hist_extra">Extra Payment</string>
+    <string name="pp_hist_extra_month">%1$s every month from month %2$s</string>
+    <string name="pp_hist_extra_year">%1$s every year from month %2$s</string>
+    <string name="tool_sip_name">SIP Calculator</string>
+    <string name="tool_sip_desc">Mutual fund SIP, step-up SIP or lumpsum: future value and gains</string>
+    <string name="sip_monthly">Monthly SIP</string>
+    <string name="sip_lumpsum">Lumpsum</string>
+    <string name="sip_monthly_investment">Monthly investment</string>
+    <string name="sip_total_investment">Total investment</string>
+    <string name="sip_expected_return">Expected return (p.a.)</string>
+    <string name="sip_time_period">Time period</string>
+    <string name="sip_stepup">Annual step-up (optional)</string>
+    <string name="sip_stepup_help">Raise the SIP by this much every year</string>
+    <string name="sip_future_value">Future value</string>
+    <string name="sip_caption">after %1$s years, gains %2$s</string>
+    <string name="sip_empty_sip">Enter the monthly amount, expected return and period to see your SIP\'s value</string>
+    <string name="sip_empty_lump">Enter the amount, expected return and period to see its value</string>
+    <string name="sip_invested">Invested</string>
+    <string name="sip_gains_est">Estimated gains</string>
+    <string name="sip_gains">Gains</string>
+    <string name="sip_monthly_in_year">Monthly SIP in year %1$s</string>
+    <string name="sip_formula_sip">FV = P × ((1 + i)ⁿ − 1) ÷ i × (1 + i)</string>
+    <string name="sip_formula_lump">FV = P × (1 + R)ᵗ</string>
+    <string name="sip_notes_sip" formatted="false">P is the monthly investment, i the expected annual return ÷ 12 ÷ 100 and n the number of months. Each installment is invested at the start of the month and compounds monthly. With a step-up, the installment rises by that % every 12 months. Returns are assumed constant; actual fund returns vary.</string>
+    <string name="sip_notes_lump">P is the amount invested once, R the expected annual return ÷ 100 and t the years, compounded yearly. Returns are assumed constant; actual fund returns vary.</string>
+    <string name="sip_chart_invested_gains">Invested and gains</string>
+    <string name="sip_year_by_year">Year by year</string>
+    <string name="sip_col_year">Year</string>
+    <string name="sip_col_sip">SIP</string>
+    <string name="sip_col_value">Value</string>
+    <string name="sip_share_sip">SIP of %1$s/month at %2$s%% for %3$s</string>
+    <string name="sip_share_sip_step">SIP of %1$s/month (+%2$s%% a year) at %3$s%% for %4$s</string>
+    <string name="sip_share_lump">Lumpsum of %1$s at %2$s%% for %3$s</string>
+    <string name="sip_share">%1$s grows to %2$s (invested %3$s, gains %4$s) — via TrueCalc</string>
+    <string name="sip_hist_type">Type</string>
+    <string name="sip_hist_monthly_amt">Monthly amount</string>
+    <string name="sip_hist_amount">Amount</string>
+    <string name="sip_hist_return">Expected return</string>
+    <string name="sip_hist_period">Period</string>
+    <string name="sip_hist_stepup">Annual step-up</string>
+    <string name="language_prompt_title">Choose your language</string>
+    <string name="language_prompt_hint">You can change this anytime in Settings.</string>
+    <string name="language_prompt_continue">Continue</string>
     <plurals name="emi_charges_added">
         <item quantity="one">%1$d added to the loan</item>
         <item quantity="other">%1$d added to the loan</item>

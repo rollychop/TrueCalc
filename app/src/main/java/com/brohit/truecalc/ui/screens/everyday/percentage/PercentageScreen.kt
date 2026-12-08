@@ -69,6 +69,7 @@ fun PercentageContent(
     state: PercentageResultState,
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
+    val resources = androidx.compose.ui.platform.LocalResources.current
     val labels = inputState.mode.fieldLabels()
     InputSection {
         OptionPicker(
@@ -76,7 +77,7 @@ fun PercentageContent(
             options = PercentageMode.entries,
             selected = inputState.mode,
             onSelect = { inputState.mode = it },
-            optionLabel = { context.getString(it.labelRes()) },
+            optionLabel = { resources.getString(it.labelRes()) },
         )
         NumberField(state = inputState.first, label = stringResource(labels.first), suffix = labels.firstSuffix)
         NumberField(
@@ -90,7 +91,7 @@ fun PercentageContent(
                 options = ChangeDirection.entries,
                 selected = inputState.direction,
                 onSelect = { inputState.direction = it },
-                label = { context.getString(it.labelRes()) },
+                label = { resources.getString(it.labelRes()) },
             )
         }
     }

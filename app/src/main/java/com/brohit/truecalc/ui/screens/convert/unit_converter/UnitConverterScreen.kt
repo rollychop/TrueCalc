@@ -59,13 +59,14 @@ fun UnitConverterContent(
 ) {
     val category = inputState.category
     val context = androidx.compose.ui.platform.LocalContext.current
+    val resources = androidx.compose.ui.platform.LocalResources.current
     InputSection {
         OptionPicker(
             label = stringResource(R.string.uc_category),
             options = UnitCategory.entries,
             selected = category,
             onSelect = inputState::selectCategory,
-            optionLabel = { context.getString(it.labelRes()) },
+            optionLabel = { resources.getString(it.labelRes()) },
             chipThreshold = UnitCategory.entries.size,
         )
         NumberField(

@@ -24,6 +24,8 @@ object Sizes {
     val topBar: Dp = 52.dp
     /** Small icon inside rows. */
     val icon: Dp = 20.dp
+    /** Pill / chip minimum height. */
+    val chip: Dp = 36.dp
     /** Tool glyph tile. */
     val glyph: Dp = 32.dp
 }

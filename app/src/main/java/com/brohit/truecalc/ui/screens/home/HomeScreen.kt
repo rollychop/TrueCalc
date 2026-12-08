@@ -178,6 +178,7 @@ private fun DockedSearch(onSearch: () -> Unit, modifier: Modifier = Modifier) {
         PersistentSearchBar(
             onClick = onSearch,
             placeholder = stringResource(R.string.home_search_placeholder),
+            badge = stringResource(R.string.home_ask_badge),
         )
     }
 }

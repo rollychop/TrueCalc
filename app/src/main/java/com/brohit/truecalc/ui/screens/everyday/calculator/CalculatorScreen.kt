@@ -132,6 +132,7 @@ fun CalculatorContent(
 ) {
     var showTape by rememberSaveable { mutableStateOf(false) }
     val context = androidx.compose.ui.platform.LocalContext.current
+    val resources = androidx.compose.ui.platform.LocalResources.current
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
         Row(
@@ -142,7 +143,7 @@ fun CalculatorContent(
                 options = listOf(false, true),
                 selected = scientific,
                 onSelect = onScientificChange,
-                label = { context.getString(if (it) R.string.calc_scientific else R.string.calc_basic) },
+                label = { resources.getString(if (it) R.string.calc_scientific else R.string.calc_basic) },
                 modifier = Modifier.weight(1f),
             )
             TcIconButton(

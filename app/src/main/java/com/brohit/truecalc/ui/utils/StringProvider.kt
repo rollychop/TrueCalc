@@ -20,7 +20,7 @@ import javax.inject.Singleton
 class StringProvider @Inject constructor(
     @ApplicationContext private val appContext: Context,
 ) {
-    fun get(@StringRes id: Int, vararg args: Any): String = localized().getString(id, *args)
+    fun get(@StringRes id: Int, vararg args: Any): String = localized().let { if (args.isEmpty()) it.getString(id) else it.getString(id, *args) }
 
     fun plural(@PluralsRes id: Int, count: Int, vararg args: Any): String =
         localized().resources.getQuantityString(id, count, *args)

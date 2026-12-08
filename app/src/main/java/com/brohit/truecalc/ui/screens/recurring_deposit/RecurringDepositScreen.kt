@@ -63,6 +63,7 @@ fun RecurringDepositContent(
     state: InvestmentResultState,
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
+    val resources = androidx.compose.ui.platform.LocalResources.current
     val timeUnit = if (inputState.isTimeInYears) stringResource(R.string.unit_years) else stringResource(R.string.unit_months)
     val yearsTitle = stringResource(R.string.unit_years_title)
     val monthsTitle = stringResource(R.string.unit_months_title)
@@ -78,7 +79,7 @@ fun RecurringDepositContent(
             options = RecurringInterval.entries,
             selected = inputState.recurringInterval,
             onSelect = { inputState.recurringInterval = it },
-            optionLabel = { context.getString(it.labelRes()) },
+            optionLabel = { resources.getString(it.labelRes()) },
         )
         NumberField(
             state = inputState.interestRate,
@@ -107,7 +108,7 @@ fun RecurringDepositContent(
             options = CompoundingFrequency.entries,
             selected = inputState.compoundingFrequency,
             onSelect = { inputState.compoundingFrequency = it },
-            optionLabel = { context.getString(it.getLabelFor(CalculationType.FIXED)) },
+            optionLabel = { resources.getString(it.getLabelFor(CalculationType.FIXED)) },
         )
     }
 

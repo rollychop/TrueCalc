@@ -20,6 +20,16 @@ object QuerySuggestions {
         "12*7+3",
     )
 
+    /** Plain-language questions for the "Ask" section, shown before anything is typed. */
+    val askExamples: List<String> = listOf(
+        "emi 25 lakh 8.5% 20 saal",
+        "fd 2 lakh 7% 5 yrs",
+        "2500 ka 18%",
+        "bmi 72 kg 5 ft 9 in",
+        "split 2400 between 4 with 10% tip",
+        "90 days from today",
+    )
+
     private const val MAX = 4
     private val NUM = """\d+(?:\.\d+)?"""
     private val bareNumber = Regex("""^($NUM)\s*(k|l|lakh|lakhs|lac|cr|crore)?$""")
