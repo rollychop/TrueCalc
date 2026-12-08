@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.components.tool
 
+import com.brohit.truecalc.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -11,6 +13,7 @@ import com.brohit.truecalc.ui.navigation.AppNavigator
 import com.brohit.truecalc.ui.navigation.Route
 import com.brohit.truecalc.ui.screens.favorites.FavoritesViewModel
 import com.brohit.truecalc.ui.tools.ToolSpec
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 
 /**
@@ -44,7 +47,7 @@ fun ToolScreen(
         .collectAsStateWithLifecycle(initialValue = false)
 
     ToolScaffold(
-        title = tool.name,
+        title = stringResource(tool.nameRes),
         onBack = { navigator.navigateUp() },
         modifier = modifier,
         isFavorite = isFavorite,
@@ -76,7 +79,17 @@ fun ToolScreen(
 @dagger.hilt.android.lifecycle.HiltViewModel
 class ShareLinkViewModel @javax.inject.Inject constructor(
     private val historyManager: com.brohit.truecalc.domain.HistoryManager,
+    private val reviewPromptTracker: com.brohit.truecalc.domain.ReviewPromptTracker,
+    private val appScope: kotlinx.coroutines.CoroutineScope,
 ) : androidx.lifecycle.ViewModel() {
-    fun linkFor(tool: ToolSpec): String? =
-        com.brohit.truecalc.ui.navigation.toolLinkFor(tool.id, historyManager.latestInputs(tool.route))
+    /** Share link for the tool's current result; sharing counts as a completed calculation. */
+    fun linkFor(tool: ToolSpec): String? {
+        appScope.launch { reviewPromptTracker.calculationCompleted() }
+        return com.brohit.truecalc.ui.navigation.toolLinkFor(tool.id, historyManager.latestInputs(tool.route))
+    }
+
+    /** The user left the tool (screen popped): a safe moment to ask for a review if one is due. */
+    override fun onCleared() {
+        appScope.launch { reviewPromptTracker.toolClosed() }
+    }
 }

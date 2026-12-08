@@ -46,6 +46,7 @@
   .btn:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
   footer { color: var(--muted); font-size: 13px; text-align: center; margin-top: 12px; }
   footer a { color: inherit; }
+  .row a { color: inherit; font-weight: 600; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -64,6 +65,12 @@
 
   <section class="panel" id="inputs" hidden></section>
 
+  <nav class="panel" id="calcs" aria-label="Online calculators">
+    <div class="row"><span><a href="/emi-calculator/">EMI Calculator</a></span><span>Loans</span></div>
+    <div class="row"><span><a href="/gst-calculator/">GST Calculator</a></span><span>Add / remove GST</span></div>
+    <div class="row"><span><a href="/fd-calculator/">FD Calculator</a></span><span>Fixed deposit</span></div>
+  </nav>
+
   <div class="actions">
     <a class="btn btn-ink" id="open" href="https://play.google.com/store/apps/details?id=com.brohit.truecalc">Get TrueCalc on Google Play</a>
     <a class="btn btn-quiet" id="store" href="https://play.google.com/store/apps/details?id=com.brohit.truecalc" hidden>Get the app</a>
@@ -78,11 +85,13 @@
     fixed_deposit: "Fixed Deposit", recurring_deposit: "Recurring Deposit", bmi: "BMI Calculator",
     calories: "Calorie Calculator", ideal_weight: "Ideal Weight Calculator", calculator: "Calculator",
     percentage: "Percentage", discount: "Discount", gst: "GST Calculator", split_bill: "Split Bill & Tip",
-    age: "Age Calculator", date_calc: "Date Calculator", unit_converter: "Unit Converter"
+    age: "Age Calculator", date_calc: "Date Calculator", unit_converter: "Unit Converter",
+    sip: "SIP Calculator"
   };
   var PLAY = "https://play.google.com/store/apps/details?id=com.brohit.truecalc";
   var m = location.pathname.match(/^\/t\/([a-z_]+)\/?$/);
   if (!m || !TOOLS[m[1]]) return;
+  document.getElementById("calcs").hidden = true;
 
   var name = TOOLS[m[1]];
   document.title = name + " · TrueCalc";

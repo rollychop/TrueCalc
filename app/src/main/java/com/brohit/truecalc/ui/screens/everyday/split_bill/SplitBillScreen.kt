@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.screens.everyday.split_bill
 
+import com.brohit.truecalc.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -48,29 +50,29 @@ fun SplitBillContent(
     state: SplitBillResultState,
 ) {
     InputSection {
-        NumberField(state = inputState.bill, label = "Bill amount", currency = true)
-        NumberField(state = inputState.people, label = "People", decimal = false, suffix = "people")
+        NumberField(state = inputState.bill, label = stringResource(R.string.sb_bill_amount), currency = true)
+        NumberField(state = inputState.people, label = stringResource(R.string.sb_people), decimal = false, suffix = stringResource(R.string.unit_people))
         ChipSelector(
-            label = "Tip",
+            label = stringResource(R.string.sb_tip),
             presets = TipPresets,
             state = inputState.tip,
             presetLabel = { "$it%" },
-            customFieldLabel = "Custom tip",
+            customFieldLabel = stringResource(R.string.sb_custom_tip),
             suffix = "%",
         )
     }
 
-    MoreOptions(summary = if (inputState.roundUp) "Rounding up each share" else "Exact shares") {
+    MoreOptions(summary = if (inputState.roundUp) stringResource(R.string.sb_summary_round) else stringResource(R.string.sb_summary_exact)) {
         SwitchRow(
-            label = "Round up per person",
+            label = stringResource(R.string.sb_round_up),
             checked = inputState.roundUp,
             onCheckedChange = { inputState.roundUp = it },
-            supportingText = "Each share goes up to the next whole rupee",
+            supportingText = stringResource(R.string.sb_round_help),
         )
     }
 
     ResultHero(
-        label = "Each person pays",
+        label = stringResource(R.string.sb_each_pays),
         value = state.perPerson,
         caption = state.caption,
         emptyText = state.emptyText,
@@ -85,8 +87,8 @@ fun SplitBillContent(
                 {
                     StackedBar(
                         slices = listOf(
-                            ChartSlice("Bill", state.billAmount, colors.chartInk),
-                            ChartSlice("Tip", state.tipAmount, colors.chartSignal),
+                            ChartSlice(stringResource(R.string.sb_bill), state.billAmount, colors.chartInk),
+                            ChartSlice(stringResource(R.string.sb_tip), state.tipAmount, colors.chartSignal),
                         ),
                         valueFormatter = { it.toFixed2INR() },
                         legendValues = false,
@@ -98,10 +100,8 @@ fun SplitBillContent(
     }
 
     ToolInfo(
-        formula = "Tip = bill × tip % ÷ 100\nEach person = (bill + tip) ÷ people",
-        notes = "With round up on, each share goes up to the next whole rupee and the extra " +
-                "collected is shown. In India a service charge on the bill is optional; tip " +
-                "on the amount before any service charge.",
+        formula = stringResource(R.string.sb_formula),
+        notes = stringResource(R.string.sb_notes),
     )
 }
 

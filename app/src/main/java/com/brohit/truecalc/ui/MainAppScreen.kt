@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui
 
+import com.brohit.truecalc.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -61,13 +63,14 @@ import com.brohit.truecalc.ui.theme.TrueCalcTheme
 
 @Composable
 fun MainAppScreen(
+    launchedViaLink: Boolean = false,
     viewModel: MainViewModel = hiltViewModel()
 ) {
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val isDynamicColor by viewModel.isDynamicColorEnabled.collectAsStateWithLifecycle()
 
     val darkTheme = when (themeMode) {
-        ThemeMode.SYSTEM -> isSystemInDarkTheme()
+        ThemeMode.SYSTEM, null -> isSystemInDarkTheme()
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
     }
@@ -83,6 +86,8 @@ fun MainAppScreen(
 
         com.brohit.truecalc.ui.tools.SeedDefaultShortcuts()
 
+        com.brohit.truecalc.ui.components.LanguagePromptSheet(launchedViaLink = launchedViaLink)
+
         // Shared links and launcher shortcuts open their tool on top of Home.
         val externalRoute by ExternalRoutes.pending.collectAsStateWithLifecycle()
         LaunchedEffect(externalRoute) {
@@ -93,9 +98,9 @@ fun MainAppScreen(
 
         // Pinned tools and categories live on Home, so three tabs are enough.
         val items = listOf(
-            BottomNavItem("Home", Route.MainScreen, Icons.Rounded.Home),
-            BottomNavItem("History", Route.HistoryScreen(), Icons.Rounded.History),
-            BottomNavItem("Settings", Route.SettingsScreen, Icons.Rounded.Settings)
+            BottomNavItem(stringResource(R.string.nav_home), Route.MainScreen, Icons.Rounded.Home),
+            BottomNavItem(stringResource(R.string.toolbar_history), Route.HistoryScreen(), Icons.Rounded.History),
+            BottomNavItem(stringResource(R.string.nav_settings), Route.SettingsScreen, Icons.Rounded.Settings)
         )
 
         Scaffold(

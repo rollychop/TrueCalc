@@ -23,6 +23,7 @@ import com.brohit.truecalc.ui.screens.home.HomeScreen
 import com.brohit.truecalc.ui.screens.recurring_deposit.RecurringDepositScreen
 import com.brohit.truecalc.ui.screens.search.SearchScreen
 import com.brohit.truecalc.ui.screens.settings.SettingsScreen
+import com.brohit.truecalc.ui.screens.sip.SipScreen
 
 fun NavGraphBuilder.createNavGraph(navigator: AppNavigator) {
 
@@ -45,6 +46,9 @@ fun NavGraphBuilder.createNavGraph(navigator: AppNavigator) {
     }
     composable<Route.Calculator.RecurringDeposit> {
         RecurringDepositScreen(navigator)
+    }
+    composable<Route.Calculator.Sip> {
+        SipScreen(navigator)
     }
 
     //health screens

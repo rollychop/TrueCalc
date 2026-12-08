@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.screens.history
 
+import com.brohit.truecalc.R
+import androidx.compose.ui.res.stringResource
 import android.text.format.DateFormat
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
@@ -86,6 +88,7 @@ fun HistoryScreen(
     viewModel: HistoryViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
+    val resources = androidx.compose.ui.platform.LocalResources.current
     val history by viewModel.history.collectAsStateWithLifecycle()
     var showClearAllDialog by rememberSaveable { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -94,9 +97,11 @@ fun HistoryScreen(
     val filterTool = remember(toolRouteFilter) { toolRouteFilter?.let { ToolRegistry.forRouteKey(it) } }
     val is24Hour = remember(context) { DateFormat.is24HourFormat(context) }
 
-    val days = remember(history, toolRouteFilter, is24Hour) {
+    val todayLabel = stringResource(R.string.history_today)
+    val yesterdayLabel = stringResource(R.string.history_yesterday)
+    val days = remember(history, toolRouteFilter, is24Hour, todayLabel) {
         val entries = if (toolRouteFilter == null) history else history.filter { it.toolRoute == toolRouteFilter }
-        groupByDay(entries)
+        groupByDay(entries, todayLabel, yesterdayLabel)
     }
     val timeFormatter = remember(is24Hour) {
         DateTimeFormatter.ofPattern(if (is24Hour) "HH:mm" else "h:mm a", Locale.getDefault())
@@ -105,11 +110,11 @@ fun HistoryScreen(
     LaunchedEffect(viewModel.events) {
         viewModel.events.collectLatest { event ->
             when (event) {
-                is HistoryEvent.Cleared -> snackbarHostState.showSnackbar(event.message)
+                is HistoryEvent.Cleared -> snackbarHostState.showSnackbar(resources.getString(event.messageRes))
                 is HistoryEvent.EntryDeleted -> {
                     val result = snackbarHostState.showSnackbar(
-                        message = "Calculation deleted",
-                        actionLabel = "Undo",
+                        message = resources.getString(R.string.history_deleted),
+                        actionLabel = resources.getString(R.string.action_undo),
                         duration = SnackbarDuration.Long,
                     )
                     if (result == SnackbarResult.ActionPerformed) viewModel.undoDelete(event.entry)
@@ -119,16 +124,16 @@ fun HistoryScreen(
     }
 
     val title = when {
-        toolRouteFilter == null -> "History"
-        filterTool != null -> "${filterTool.name} history"
-        else -> "Calculation history"
+        toolRouteFilter == null -> stringResource(R.string.toolbar_history)
+        filterTool != null -> stringResource(R.string.history_title_tool, stringResource(filterTool.nameRes))
+        else -> stringResource(R.string.history_title_calc)
     }
     val onBack: (() -> Unit)? = if (toolRouteFilter != null) {
         { navigator.navigateUp(); Unit }
     } else {
         null
     }
-    val clearLabel = if (toolRouteFilter != null) "Clear this tool's history" else "Clear all history"
+    val clearLabel = if (toolRouteFilter != null) stringResource(R.string.history_clear_tool) else stringResource(R.string.history_clear_all)
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -208,7 +213,7 @@ fun HistoryScreen(
                                             }
                                         } else {
                                             scope.launch {
-                                                snackbarHostState.showSnackbar("This calculation can't be opened anymore")
+                                                snackbarHostState.showSnackbar(resources.getString(R.string.history_cannot_open))
                                             }
                                         }
                                     },
@@ -229,13 +234,13 @@ fun HistoryScreen(
             else viewModel.clearAllHistory()
             showClearAllDialog = false
         },
-        title = if (toolRouteFilter != null) "Clear this tool's history?" else "Clear all history?",
+        title = if (toolRouteFilter != null) stringResource(R.string.history_clear_tool_q) else stringResource(R.string.history_clear_all_q),
         text = if (toolRouteFilter != null) {
-            "Every saved calculation for this tool will be removed. This can't be undone."
+            stringResource(R.string.history_clear_tool_msg)
         } else {
-            "Every saved calculation will be removed. This can't be undone."
+            stringResource(R.string.history_clear_all_msg)
         },
-        confirmText = "Clear",
+        confirmText = stringResource(R.string.action_clear),
     )
 }
 
@@ -252,15 +257,16 @@ private fun HistoryEntryRow(
     val inputs = remember(entry.inputsJson) { decodeMap(entry.inputsJson) }
     val results = remember(entry.resultsJson) { decodeMap(entry.resultsJson) }
     val keyResult = results.values.firstOrNull()
+    val stateText = if (isExpanded) stringResource(R.string.state_expanded) else stringResource(R.string.state_collapsed)
 
     Column(Modifier.fillMaxWidth()) {
         TcRow(
-            title = tool?.name ?: entry.toolName,
+            title = tool?.let { stringResource(it.nameRes) } ?: entry.toolName,
             subtitle = time,
             onClick = onToggle,
-            onClickLabel = if (isExpanded) "Hide details" else "Show details",
+            onClickLabel = if (isExpanded) stringResource(R.string.history_hide_details) else stringResource(R.string.history_show_details),
             modifier = Modifier.semantics {
-                stateDescription = if (isExpanded) "Expanded" else "Collapsed"
+                stateDescription = stateText
             },
             leading = {
                 if (tool != null) {
@@ -301,14 +307,14 @@ private fun HistoryEntryRow(
                     horizontalArrangement = Arrangement.spacedBy(Spacing.xs, Alignment.End),
                 ) {
                     TcButton(
-                        text = "Open",
+                        text = stringResource(R.string.action_open),
                         onClick = onRestore,
                         style = TcButtonStyle.Quiet,
                         icon = Icons.Rounded.Restore,
                     )
                     TcIconButton(
                         icon = Icons.Rounded.DeleteOutline,
-                        contentDescription = "Delete calculation",
+                        contentDescription = stringResource(R.string.history_delete_cd),
                         onClick = onDelete,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -374,21 +380,21 @@ private fun HistoryEmptyState(
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = "No calculations yet",
+            text = stringResource(R.string.history_empty_title),
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onBackground,
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(Spacing.xs))
         Text(
-            text = if (filtered) "Results from this tool are saved here." else "Results from any tool are saved here so you can reopen them.",
+            text = if (filtered) stringResource(R.string.history_empty_tool) else stringResource(R.string.history_empty_all),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(Spacing.l))
         TcButton(
-            text = if (filtered) "Back to tool" else "Open a tool",
+            text = if (filtered) stringResource(R.string.history_back_to_tool) else stringResource(R.string.history_open_tool),
             onClick = onAction,
             modifier = Modifier.heightIn(min = Sizes.row),
         )
@@ -402,7 +408,7 @@ private fun decodeMap(json: String): Map<String, String> =
         emptyMap()
     }
 
-private fun groupByDay(entries: List<CalculationHistory>): List<HistoryDay> {
+private fun groupByDay(entries: List<CalculationHistory>, todayLabel: String, yesterdayLabel: String): List<HistoryDay> {
     val zone = ZoneId.systemDefault()
     val today = LocalDate.now(zone)
     val sameYear = DateTimeFormatter.ofPattern("EEE, d MMM", Locale.getDefault())
@@ -411,8 +417,8 @@ private fun groupByDay(entries: List<CalculationHistory>): List<HistoryDay> {
         .groupBy { Instant.ofEpochMilli(it.timestamp).atZone(zone).toLocalDate() }
         .map { (date, dayEntries) ->
             val label = when {
-                date == today -> "Today"
-                date == today.minusDays(1) -> "Yesterday"
+                date == today -> todayLabel
+                date == today.minusDays(1) -> yesterdayLabel
                 date.year == today.year -> sameYear.format(date)
                 else -> otherYear.format(date)
             }

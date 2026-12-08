@@ -1,5 +1,6 @@
 package com.brohit.truecalc.ui.utils
 
+import com.brohit.truecalc.R
 import android.content.Intent
 import android.provider.Settings
 import android.view.View
@@ -24,8 +25,8 @@ fun View.showSnackBar(
 fun View.showAllowNotificationSnackbar() {
     if (!NotificationHelper.hasNotificationPermission(context)) {
         showSnackBar(
-            message = "Notification permission not granted",
-            actionLabel = "Allow",
+            message = context.getString(R.string.notification_permission_missing),
+            actionLabel = context.getString(R.string.action_allow),
             duration = Snackbar.LENGTH_LONG,
             onAction = {
                 // Go to app notification settings

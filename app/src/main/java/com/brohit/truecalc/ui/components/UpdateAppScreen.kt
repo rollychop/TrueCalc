@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.components
 
+import com.brohit.truecalc.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -82,7 +84,7 @@ fun UpdateAppScreen(
             }
             Spacer(Modifier.height(Spacing.l))
             Text(
-                text = "Update required",
+                text = stringResource(R.string.update_required),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onBackground,
                 textAlign = TextAlign.Center,
@@ -90,14 +92,14 @@ fun UpdateAppScreen(
             if (!versionName.isNullOrBlank()) {
                 Spacer(Modifier.height(Spacing.xs))
                 Text(
-                    text = "Version $versionName",
+                    text = stringResource(R.string.update_version, versionName),
                     style = MaterialTheme.typography.numberSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Spacer(Modifier.height(Spacing.s))
             Text(
-                text = "This version is no longer supported. Update to keep using TrueCalc.",
+                text = stringResource(R.string.update_unsupported),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -105,7 +107,7 @@ fun UpdateAppScreen(
 
             if (releaseNote.isNotBlank()) {
                 Spacer(Modifier.height(Spacing.l))
-                TcSectionLabel(text = "What's new")
+                TcSectionLabel(text = stringResource(R.string.update_whats_new))
                 TcPanel(modifier = Modifier.fillMaxWidth()) {
                     Box(
                         modifier = Modifier
@@ -130,7 +132,7 @@ fun UpdateAppScreen(
                 verticalArrangement = Arrangement.spacedBy(Spacing.s),
             ) {
                 TcButton(
-                    text = "Update now",
+                    text = stringResource(R.string.update_now),
                     onClick = onUpdate,
                     style = TcButtonStyle.Ink,
                     modifier = Modifier
@@ -138,7 +140,7 @@ fun UpdateAppScreen(
                         .heightIn(min = Sizes.row),
                 )
                 TcButton(
-                    text = "Close app",
+                    text = stringResource(R.string.close_app),
                     onClick = onCloseApp,
                     style = TcButtonStyle.Quiet,
                     modifier = Modifier

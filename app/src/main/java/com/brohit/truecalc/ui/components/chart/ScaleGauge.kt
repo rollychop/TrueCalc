@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.components.chart
 
+import com.brohit.truecalc.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -60,9 +62,11 @@ fun ScaleGauge(
     val current = sorted.firstOrNull { value >= it.start && value < it.end }
         ?: if (sorted.isNotEmpty() && value >= sorted.last().end) sorted.last()
         else sorted.firstOrNull()
+    val scaleLabel = stringResource(R.string.chart_scale)
+    val scaleValueLabel = valueLabel?.let { stringResource(R.string.chart_scale_value, it) }
     val description = buildString {
-        append("Scale")
-        if (valueLabel != null) append(", value $valueLabel")
+        append(scaleLabel)
+        if (scaleValueLabel != null) append(", ").append(scaleValueLabel)
         if (current != null && value.isFinite()) append(", ${current.label}")
     }
 

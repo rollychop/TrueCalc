@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.components.tool
 
+import com.brohit.truecalc.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -69,12 +71,13 @@ fun DateField(
     date: LocalDate?,
     onDateChange: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
-    placeholder: String = "Select a date",
+    placeholder: String = stringResource(R.string.date_select_placeholder),
     supportingText: String? = null,
     yearRange: IntRange = 1900..2100,
 ) {
     var showDialog by rememberSaveable { mutableStateOf(false) }
     val valueText = date?.toToolText(withWeekday = true) ?: placeholder
+    val fieldDescription = stringResource(R.string.date_field_cd, label, valueText)
 
     val scheme = MaterialTheme.colorScheme
     val colors = TcTheme.colors
@@ -84,8 +87,8 @@ fun DateField(
         ToolFieldFrame(
             modifier = Modifier
                 .clip(MaterialTheme.shapes.small)
-                .clickable(role = Role.Button, onClickLabel = "Change $label") { showDialog = true }
-                .semantics { contentDescription = "$label: $valueText. Tap to change" },
+                .clickable(role = Role.Button, onClickLabel = stringResource(R.string.date_change_cd, label)) { showDialog = true }
+                .semantics { contentDescription = fieldDescription },
             endPadding = Spacing.m,
         ) {
             Text(
@@ -135,7 +138,7 @@ fun DateField(
             onDismissRequest = { showDialog = false },
             confirmButton = {
                 TcButton(
-                    text = "OK",
+                    text = stringResource(R.string.action_ok),
                     onClick = {
                         pickerState.selectedDateMillis?.let { onDateChange(pickerMillisToDate(it)) }
                         showDialog = false
@@ -145,7 +148,7 @@ fun DateField(
                 )
             },
             dismissButton = {
-                TcButton(text = "Cancel", onClick = { showDialog = false }, style = TcButtonStyle.Quiet)
+                TcButton(text = stringResource(R.string.action_cancel), onClick = { showDialog = false }, style = TcButtonStyle.Quiet)
             },
             shape = MaterialTheme.shapes.large,
             tonalElevation = 0.dp,

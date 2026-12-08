@@ -167,7 +167,7 @@ Picked for daily use in India, offline, minimal inputs. ★ = highest value.
 | **1. Foundation** (1–2 wk) | Theme tokens and full schemes · shared tool components · `domain/calc` + tests · `ToolRegistry` · migrate the 6 existing tools · `KeyboardType.Decimal` | ✅ Done. Audit items 1–10 closed; screenshots still to check on a device |
 | **2. Navigation & Home** (3–4 days) | 3-tab nav · new Home (pinned, recent, sections) · search by keywords · clean-up (item 12) | ✅ Done |
 | **3. Everyday pack** (1–2 wk) | Basic calculator, Percentage, Discount, GST, Split bill, Unit converter, Age, Date | ✅ Done. GST uses the GST 2.0 slabs (0/0.25/3/5/18/40) |
-| **4. Finance pack** (1–2 wk) | SIP/Lumpsum/Step-up, Loan prepayment/compare, CAGR, Inflation, PPF | ⏸ Deferred |
+| **4. Finance pack** (1–2 wk) | SIP/Lumpsum/Step-up, Loan prepayment/compare, CAGR, Inflation, PPF | 🟡 SIP/Lumpsum/Step-up (`SipCalc`) and EMI prepayment (`EmiPrepaymentCalc`) done; loan compare, CAGR, Inflation, PPF to do |
 | **5. Polish** | Share result as an image/text card, home-screen widgets (Glance) for the calculator and a pinned tool, a11y pass, baseline profiles | |
 | **6. Smart assistant** | See [`../smart-assistant/`](../smart-assistant/README.md). Every new tool adds an entry to `tools.json`. | |
 

@@ -96,5 +96,8 @@ object TextSearch {
     }
 
     private fun normalize(s: String): String =
-        s.lowercase().trim().replace(Regex("\\s+"), " ")
+        // NFD then dropping the Devanagari nukta makes "ज़" and "ज" match, since keyboards vary.
+        java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD)
+            .replace("\u093C", "")
+            .lowercase().trim().replace(Regex("\\s+"), " ")
 }

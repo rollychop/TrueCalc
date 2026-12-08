@@ -1,5 +1,6 @@
 package com.brohit.truecalc.ui.utils
 
+import com.brohit.truecalc.R
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
@@ -11,7 +12,7 @@ object NotificationHelper {
 
 
     fun createOfferNotificationChannel(context: Context) {
-        createNotificationChannel(context, OFFER_NOTIFICATION_CHANNEL_ID, "Offers")
+        createNotificationChannel(context, OFFER_NOTIFICATION_CHANNEL_ID, context.getString(R.string.notification_channel_offers))
     }
 
     fun createNotificationChannel(

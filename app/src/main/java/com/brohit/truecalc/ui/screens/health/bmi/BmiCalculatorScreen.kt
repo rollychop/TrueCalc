@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.screens.health.bmi
 
+import com.brohit.truecalc.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -31,6 +33,7 @@ import com.brohit.truecalc.ui.navigation.AppNavigator
 import com.brohit.truecalc.ui.navigation.Route
 import com.brohit.truecalc.ui.theme.Spacing
 import com.brohit.truecalc.ui.theme.TcTheme
+import com.brohit.truecalc.ui.screens.health.labelRes
 import com.brohit.truecalc.ui.tools.ToolRegistry
 
 @Composable
@@ -56,10 +59,10 @@ fun BmiCalculatorContent(
     state: BMIResultState,
 ) {
     InputSection {
-        NumberField(state = inputState.weight, label = "Weight", suffix = "kg")
+        NumberField(state = inputState.weight, label = stringResource(R.string.health_weight), suffix = "kg")
         NumberField(
             state = inputState.height,
-            label = "Height",
+            label = stringResource(R.string.health_height),
             suffix = "cm",
             imeAction = ImeAction.Done,
         )
@@ -67,21 +70,22 @@ fun BmiCalculatorContent(
 
     val hasResult = state.bmiValue.isNotEmpty()
     ResultHero(
-        label = "Your BMI",
+        label = stringResource(R.string.bmi_your),
         value = state.bmiValue.ifEmpty { null },
         caption = if (hasResult) {
-            "Healthy range ${BmiCalc.HEALTHY_MIN} – ${BmiCalc.HEALTHY_MAX}"
+            stringResource(R.string.bmi_healthy_range, BmiCalc.HEALTHY_MIN, BmiCalc.HEALTHY_MAX)
         } else null,
-        emptyText = "Enter weight and height to see your BMI",
+        emptyText = stringResource(R.string.bmi_empty),
         supporting = state.bmiCategory?.let { category -> { BmiCategoryLabel(category) } },
     )
 
     val bmi = state.bmiValue.toDoubleOrNull()
+    val healthyWeightLabel = stringResource(R.string.bmi_healthy_weight)
     if (hasResult && bmi != null) {
         BreakdownSection(
-            title = "For your height",
+            title = stringResource(R.string.bmi_for_height),
             rows = listOfNotNull(
-                state.healthyWeightRange?.let { BreakdownRow("Healthy weight", it) },
+                state.healthyWeightRange?.let { BreakdownRow(healthyWeightLabel, it) },
             ),
             chart = {
                 ScaleGauge(
@@ -95,9 +99,8 @@ fun BmiCalculatorContent(
     }
 
     ToolInfo(
-        formula = "BMI = weight (kg) ÷ height (m)²",
-        notes = "Under 18.5 is underweight, 18.5 to 24.9 normal, 24.9 to 29.9 overweight and " +
-                "29.9 or more obese. BMI doesn't account for muscle mass, age or build.",
+        formula = stringResource(R.string.bmi_formula),
+        notes = stringResource(R.string.bmi_notes),
     )
 }
 
@@ -123,10 +126,10 @@ private fun categoryColor(category: BmiCategory): Color {
 /** The four WHO bands, with the same thresholds as [BmiCalc.categoryOf]. */
 @Composable
 private fun bmiBands(): List<GaugeBand> = listOf(
-    GaugeBand("Underweight", BMI_SCALE_MIN, BmiCalc.HEALTHY_MIN, categoryColor(BmiCategory.Underweight)),
-    GaugeBand("Healthy", BmiCalc.HEALTHY_MIN, BmiCalc.HEALTHY_MAX, categoryColor(BmiCategory.Normal)),
-    GaugeBand("Overweight", BmiCalc.HEALTHY_MAX, OVERWEIGHT_MAX, categoryColor(BmiCategory.Overweight)),
-    GaugeBand("Obese", OVERWEIGHT_MAX, BMI_SCALE_MAX, categoryColor(BmiCategory.Obesity)),
+    GaugeBand(stringResource(R.string.bmi_underweight), BMI_SCALE_MIN, BmiCalc.HEALTHY_MIN, categoryColor(BmiCategory.Underweight)),
+    GaugeBand(stringResource(R.string.bmi_band_healthy), BmiCalc.HEALTHY_MIN, BmiCalc.HEALTHY_MAX, categoryColor(BmiCategory.Normal)),
+    GaugeBand(stringResource(R.string.bmi_overweight), BmiCalc.HEALTHY_MAX, OVERWEIGHT_MAX, categoryColor(BmiCategory.Overweight)),
+    GaugeBand(stringResource(R.string.bmi_band_obese), OVERWEIGHT_MAX, BMI_SCALE_MAX, categoryColor(BmiCategory.Obesity)),
 )
 
 /** Calm category label: a colour dot matching the gauge band, then the name. */
@@ -137,7 +140,7 @@ private fun BmiCategoryLabel(category: BmiCategory) {
         horizontalArrangement = Arrangement.spacedBy(Spacing.s),
     ) {
         TcDot(color = categoryColor(category))
-        Text(text = category.label, style = MaterialTheme.typography.labelLarge)
+        Text(text = stringResource(category.labelRes()), style = MaterialTheme.typography.labelLarge)
     }
 }
 

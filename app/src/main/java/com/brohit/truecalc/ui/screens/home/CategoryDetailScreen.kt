@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.screens.home
 
+import com.brohit.truecalc.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,7 +52,7 @@ fun CategoryDetailScreen(
     val pinnedIds = remember(pinned) { pinned.mapTo(HashSet()) { it.id } }
 
     CategoryDetailContent(
-        title = category?.title ?: "Tools",
+        title = category?.let { stringResource(it.titleRes) } ?: stringResource(R.string.tools_title),
         tools = tools,
         pinnedIds = pinnedIds,
         onBack = { navigator.navigateUp() },
@@ -86,7 +88,7 @@ fun CategoryDetailContent(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = "No tools here yet",
+                    text = stringResource(R.string.home_no_tools),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -106,10 +108,10 @@ fun CategoryDetailContent(
                         tools.forEachIndexed { index, tool ->
                             if (index > 0) TcDivider(inset = Spacing.m + Sizes.glyph + Spacing.m)
                             TcRow(
-                                title = tool.name,
-                                subtitle = tool.description,
+                                title = stringResource(tool.nameRes),
+                                subtitle = stringResource(tool.descriptionRes),
                                 onClick = { onOpenTool(tool) },
-                                onClickLabel = "Open",
+                                onClickLabel = stringResource(R.string.action_open),
                                 leading = {
                                     ToolIcon(
                                         tool = tool,
@@ -120,7 +122,7 @@ fun CategoryDetailContent(
                                 trailing = {
                                     PinIconButton(
                                         isPinned = tool.id in pinnedIds,
-                                        toolName = tool.name,
+                                        toolName = stringResource(tool.nameRes),
                                         onClick = { onTogglePin(tool) },
                                     )
                                 },

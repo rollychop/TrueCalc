@@ -18,4 +18,11 @@ class AppAnalyticsImpl(appContext: Context) : AppAnalytics {
             FirebaseAnalytics.Param.SCREEN_NAME to screenName
         ))
     }
+
+    override fun logAsk(answered: Boolean, toolId: String?) {
+        analytics.logEvent("ask", bundleOf(
+            "answered" to answered.toString(),
+            "tool" to (toolId ?: "none"),
+        ))
+    }
 }

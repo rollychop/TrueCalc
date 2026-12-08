@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.screens.health.ideal_weight
 
+import androidx.compose.ui.res.stringResource
+import com.brohit.truecalc.R
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -10,6 +12,8 @@ import com.brohit.truecalc.domain.calc.BmiCalc
 import com.brohit.truecalc.domain.calc.Gender
 import com.brohit.truecalc.domain.calc.IdealWeightCalc
 import com.brohit.truecalc.ui.navigation.Route
+import com.brohit.truecalc.ui.screens.health.labelRes
+import com.brohit.truecalc.ui.utils.StringProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -25,6 +29,7 @@ import javax.inject.Inject
 @HiltViewModel
 class IdealWeightCalculatorViewModel @Inject constructor(
     private val historyManager: HistoryManager,
+    private val strings: StringProvider,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
@@ -70,11 +75,11 @@ class IdealWeightCalculatorViewModel @Inject constructor(
             route = Route.Calculator.IdealWeight(),
             name = "Ideal Weight Calculator",
             inputs = mapOf(
-                "Height" to "$height cm",
-                "Gender" to gender
+                strings.get(R.string.health_height) to "$height cm",
+                strings.get(R.string.health_gender) to strings.get(Gender.fromLabel(gender).labelRes())
             ),
             results = mapOf(
-                "Ideal Weight" to "${result.idealWeight} kg"
+                strings.get(R.string.iw_label) to "${result.idealWeight} kg"
             ),
             restorationInputs = mapOf(
                 "height" to height,
@@ -99,7 +104,7 @@ class IdealWeightCalculatorViewModel @Inject constructor(
             ?.let { "%.1f – %.1f".format(it.start, it.endInclusive) }
         return IdealWeightResultState(
             idealWeight = value,
-            shareText = "My ideal body weight is $value kg at $heightText cm — via TrueCalc",
+            shareText = strings.get(R.string.iw_share, value, heightText),
             formulas = formulas,
             healthyRange = healthy,
         )

@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.screens.everyday.discount
 
+import androidx.compose.ui.res.stringResource
+import com.brohit.truecalc.R
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -11,6 +13,7 @@ import com.brohit.truecalc.domain.calc.CalcFormat
 import com.brohit.truecalc.domain.calc.DiscountCalc
 import com.brohit.truecalc.ui.components.tool.BreakdownRow
 import com.brohit.truecalc.ui.navigation.Route
+import com.brohit.truecalc.ui.utils.StringProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -25,6 +28,7 @@ import javax.inject.Inject
 @HiltViewModel
 class DiscountViewModel @Inject constructor(
     private val historyManager: HistoryManager,
+    private val strings: StringProvider,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -66,26 +70,28 @@ class DiscountViewModel @Inject constructor(
                 result
             }
             .flowOn(Dispatchers.Default)
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), DiscountResultState())
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), DiscountResultState(emptyText = strings.get(R.string.disc_empty)))
 
     private fun pct(value: Double): String = CalcFormat.number(value, maxDecimals = 2) + "%"
 
     private fun calculate(inputs: Inputs): DiscountResultState {
-        if (inputs.price.isBlank() || inputs.discount.isBlank()) return DiscountResultState()
+        if (inputs.price.isBlank() || inputs.discount.isBlank()) {
+            return DiscountResultState(emptyText = strings.get(R.string.disc_empty))
+        }
         val r = DiscountCalc.calculate(inputs.price, inputs.discount, inputs.second, inputs.flat)
-            ?: return DiscountResultState(emptyText = "Discounts must be between 0 and 100%")
+            ?: return DiscountResultState(emptyText = strings.get(R.string.disc_range))
         val rows = buildList {
-            add(BreakdownRow("Original price", r.originalPrice.toFixed2INR()))
-            add(BreakdownRow("Discount (${inputs.discount}%)", "− " + r.firstDiscountAmount.toFixed2INR()))
+            add(BreakdownRow(strings.get(R.string.disc_original_price), r.originalPrice.toFixed2INR()))
+            add(BreakdownRow(strings.get(R.string.disc_row_discount, inputs.discount), "− " + r.firstDiscountAmount.toFixed2INR()))
             if (r.secondDiscountAmount > 0.0) {
-                add(BreakdownRow("Extra discount (${inputs.second}%)", "− " + r.secondDiscountAmount.toFixed2INR()))
+                add(BreakdownRow(strings.get(R.string.disc_row_extra, inputs.second), "− " + r.secondDiscountAmount.toFixed2INR()))
             }
             if (r.flatAmount > 0.0) {
-                add(BreakdownRow("Flat off", "− " + r.flatAmount.toFixed2INR()))
+                add(BreakdownRow(strings.get(R.string.disc_row_flat), "− " + r.flatAmount.toFixed2INR()))
             }
-            add(BreakdownRow("You save", r.saved.toFixed2INR()))
-            add(BreakdownRow("Effective discount", pct(r.effectivePercent)))
-            add(BreakdownRow("Final price", r.finalPrice.toFixed2INR(), emphasized = true))
+            add(BreakdownRow(strings.get(R.string.disc_you_save), r.saved.toFixed2INR()))
+            add(BreakdownRow(strings.get(R.string.disc_row_effective), pct(r.effectivePercent)))
+            add(BreakdownRow(strings.get(R.string.disc_final_price), r.finalPrice.toFixed2INR(), emphasized = true))
         }
         val finalText = r.finalPrice.toFixed2INR()
         return DiscountResultState(
@@ -93,8 +99,9 @@ class DiscountViewModel @Inject constructor(
             saved = r.saved.toFixed2INR(),
             effectivePercent = pct(r.effectivePercent),
             rows = rows,
-            shareText = "${r.originalPrice.toFixed2INR()} with ${pct(r.effectivePercent)} off is " +
-                    "$finalText (save ${r.saved.toFixed2INR()}) — via TrueCalc",
+            shareText = strings.get(
+                R.string.disc_share, r.originalPrice.toFixed2INR(), pct(r.effectivePercent), finalText, r.saved.toFixed2INR()
+            ),
             finalAmount = r.finalPrice,
             savedAmount = r.saved,
         )
@@ -105,15 +112,15 @@ class DiscountViewModel @Inject constructor(
             route = Route.Calculator.Discount(),
             name = "Discount",
             inputs = buildMap {
-                put("Price", "₹${inputs.price}")
-                put("Discount", "${inputs.discount}%")
-                if (inputs.second.isNotBlank()) put("Extra discount", "${inputs.second}%")
-                if (inputs.flat.isNotBlank()) put("Flat off", "₹${inputs.flat}")
+                put(strings.get(R.string.label_price), "₹${inputs.price}")
+                put(strings.get(R.string.disc_discount), "${inputs.discount}%")
+                if (inputs.second.isNotBlank()) put(strings.get(R.string.disc_extra_label), "${inputs.second}%")
+                if (inputs.flat.isNotBlank()) put(strings.get(R.string.disc_row_flat), "₹${inputs.flat}")
             },
             results = mapOf(
-                "Final price" to result.finalPrice.orEmpty(),
-                "You save" to result.saved,
-                "Effective discount" to result.effectivePercent,
+                strings.get(R.string.disc_final_price) to result.finalPrice.orEmpty(),
+                strings.get(R.string.disc_you_save) to result.saved,
+                strings.get(R.string.disc_row_effective) to result.effectivePercent,
             ),
             restorationInputs = mapOf(
                 "price" to inputs.price,

@@ -13,7 +13,7 @@ class ToolRegistryTest {
         assertEquals(
             listOf(
                 "emi", "compound_interest", "simple_interest", "fixed_deposit",
-                "recurring_deposit", "bmi", "calories", "ideal_weight",
+                "recurring_deposit", "sip", "bmi", "calories", "ideal_weight",
                 "calculator", "percentage", "discount", "gst", "split_bill", "age", "date_calc",
                 "unit_converter",
             ),
@@ -39,7 +39,7 @@ class ToolRegistryTest {
             listOf(ToolCategory.Finance, ToolCategory.Health, ToolCategory.Everyday, ToolCategory.Convert),
             grouped.keys.toList(),
         )
-        assertEquals(5, grouped.getValue(ToolCategory.Finance).size)
+        assertEquals(6, grouped.getValue(ToolCategory.Finance).size)
         assertEquals(3, grouped.getValue(ToolCategory.Health).size)
         assertEquals(7, grouped.getValue(ToolCategory.Everyday).size)
         assertEquals(listOf("unit_converter"), grouped.getValue(ToolCategory.Convert).map { it.id })
@@ -49,7 +49,7 @@ class ToolRegistryTest {
     fun newestTools_areMarkedNew() {
         val newIds = ToolRegistry.all.filter { it.isNew }.map { it.id }.toSet()
         assertEquals(
-            setOf("calculator", "gst", "unit_converter"),
+            setOf("calculator", "gst", "unit_converter", "sip"),
             newIds,
         )
     }
@@ -70,6 +70,25 @@ class ToolRegistryTest {
     }
 
     @Test
+    fun search_findsToolsByHindiNamesAndHinglish() {
+        assertEquals("emi", ToolRegistry.search("kist").first().id)
+        assertEquals("emi", ToolRegistry.search("किस्त").first().id)
+        assertEquals("emi", ToolRegistry.search("ईएमआई").first().id)
+        assertEquals("discount", ToolRegistry.search("chhoot").first().id)
+        assertEquals("percentage", ToolRegistry.search("प्रतिशत").first().id)
+        assertEquals("age", ToolRegistry.search("umar").first().id)
+        assertEquals("unit_converter", ToolRegistry.search("यूनिट").first().id)
+        // "byaj" (interest) is shared by every interest and deposit tool.
+        val byaj = ToolRegistry.search("byaj").map { it.id }.toSet()
+        assertEquals(
+            setOf("emi", "compound_interest", "simple_interest", "fixed_deposit", "recurring_deposit"),
+            byaj,
+        )
+        // The nukta is optional: "डिपॉजिट" finds "डिपॉज़िट".
+        assertEquals(listOf("fixed_deposit", "recurring_deposit"), ToolRegistry.search("डिपॉजिट").map { it.id })
+    }
+
+    @Test
     fun search_usesKeywords() {
         assertEquals("emi", ToolRegistry.search("home loan").first().id)
         assertEquals("emi", ToolRegistry.search("Mortgage").first().id)
@@ -78,5 +97,13 @@ class ToolRegistryTest {
         assertEquals("ideal_weight", ToolRegistry.search("weight").first().id)
         assertEquals(listOf("fixed_deposit", "recurring_deposit"), ToolRegistry.search("deposit").map { it.id })
         assertEquals(emptyList<ToolSpec>(), ToolRegistry.search(""))
+    }
+
+    @Test
+    fun search_findsSip() {
+        assertEquals("sip", ToolRegistry.search("sip").first().id)
+        assertEquals("sip", ToolRegistry.search("mutual fund").first().id)
+        assertEquals("sip", ToolRegistry.search("step up").first().id)
+        assertEquals("sip", ToolRegistry.forRoute(Route.Calculator.Sip("{\"amount\":\"1\"}"))?.id)
     }
 }

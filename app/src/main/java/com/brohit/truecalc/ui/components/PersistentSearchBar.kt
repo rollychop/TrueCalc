@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.components
 
+import com.brohit.truecalc.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -36,7 +38,9 @@ internal val SearchFieldHeight = 44.dp
 fun PersistentSearchBar(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    placeholder: String = "Search tools",
+    placeholder: String = stringResource(R.string.search_tools_placeholder),
+    /** Optional pill at the end ("Ask"), a second, clearer label for the same action. */
+    badge: String? = null,
 ) {
     val shape = MaterialTheme.shapes.small
     Row(
@@ -46,7 +50,7 @@ fun PersistentSearchBar(
             .clip(shape)
             .background(TcTheme.colors.panel)
             .border(Sizes.hairline, TcTheme.colors.hairline, shape)
-            .clickable(onClickLabel = "Search", role = Role.Button, onClick = onClick)
+            .clickable(onClickLabel = stringResource(R.string.action_search), role = Role.Button, onClick = onClick)
             .padding(horizontal = Spacing.m, vertical = Spacing.s),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -63,7 +67,21 @@ fun PersistentSearchBar(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
         )
+        if (badge != null) {
+            Spacer(Modifier.width(Spacing.s))
+            Text(
+                text = badge,
+                style = MaterialTheme.typography.labelMedium,
+                color = TcTheme.colors.onSignal,
+                maxLines = 1,
+                modifier = Modifier
+                    .clip(MaterialTheme.shapes.extraSmall)
+                    .background(TcTheme.colors.signal)
+                    .padding(horizontal = Spacing.s, vertical = Spacing.xxs),
+            )
+        }
     }
 }
 
@@ -71,6 +89,6 @@ fun PersistentSearchBar(
 @Composable
 private fun PersistentSearchBarPreview() {
     ToolPreviewSurface {
-        PersistentSearchBar(onClick = {}, placeholder = "Search 15 tools")
+        PersistentSearchBar(onClick = {}, placeholder = "Search 15 tools", badge = "Ask")
     }
 }

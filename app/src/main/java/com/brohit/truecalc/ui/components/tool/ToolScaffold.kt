@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.components.tool
 
+import androidx.compose.ui.res.stringResource
+import com.brohit.truecalc.R
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.automirrored.rounded.AddToHomeScreen
 import androidx.compose.runtime.rememberCoroutineScope
@@ -126,7 +128,7 @@ fun ToolScaffold(
                 if (onToggleFavorite != null) {
                     TcIconButton(
                         icon = if (isFavorite) Icons.Rounded.Star else Icons.Rounded.StarBorder,
-                        contentDescription = if (isFavorite) "Remove from favourites" else "Add to favourites",
+                        contentDescription = if (isFavorite) stringResource(R.string.toolbar_remove_favourite) else stringResource(R.string.toolbar_add_favourite),
                         onClick = onToggleFavorite,
                         tint = if (isFavorite) scheme.primary else scheme.onSurfaceVariant,
                     )
@@ -134,7 +136,7 @@ fun ToolScaffold(
                 if (onHistory != null) {
                     TcIconButton(
                         icon = Icons.Rounded.History,
-                        contentDescription = "History",
+                        contentDescription = stringResource(R.string.toolbar_history),
                         onClick = onHistory,
                         tint = scheme.onSurfaceVariant,
                     )
@@ -225,7 +227,7 @@ private fun ToolOverflowMenu(
     Box {
         TcIconButton(
             icon = Icons.Rounded.MoreVert,
-            contentDescription = "More actions",
+            contentDescription = stringResource(R.string.toolbar_more_actions),
             onClick = { expanded = true },
             tint = scheme.onSurfaceVariant,
         )
@@ -240,7 +242,7 @@ private fun ToolOverflowMenu(
         ) {
             if (showShare) {
                 DropdownMenuItem(
-                    text = { Text("Share as text", style = MaterialTheme.typography.bodyLarge) },
+                    text = { Text(stringResource(R.string.menu_share_text), style = MaterialTheme.typography.bodyLarge) },
                     leadingIcon = {
                         Icon(Icons.Rounded.Share, contentDescription = null, tint = scheme.onSurfaceVariant)
                     },
@@ -251,7 +253,7 @@ private fun ToolOverflowMenu(
                     },
                 )
                 DropdownMenuItem(
-                    text = { Text("Share as image", style = MaterialTheme.typography.bodyLarge) },
+                    text = { Text(stringResource(R.string.menu_share_image), style = MaterialTheme.typography.bodyLarge) },
                     leadingIcon = {
                         Icon(Icons.Rounded.Image, contentDescription = null, tint = scheme.onSurfaceVariant)
                     },
@@ -264,7 +266,7 @@ private fun ToolOverflowMenu(
             }
             if (onAddToHome != null) {
                 DropdownMenuItem(
-                    text = { Text("Add to home screen", style = MaterialTheme.typography.bodyLarge) },
+                    text = { Text(stringResource(R.string.menu_add_home), style = MaterialTheme.typography.bodyLarge) },
                     leadingIcon = {
                         Icon(Icons.AutoMirrored.Rounded.AddToHomeScreen, contentDescription = null, tint = scheme.onSurfaceVariant)
                     },
@@ -276,7 +278,7 @@ private fun ToolOverflowMenu(
             }
             if (onReset != null) {
                 DropdownMenuItem(
-                    text = { Text("Reset", style = MaterialTheme.typography.bodyLarge) },
+                    text = { Text(stringResource(R.string.action_reset), style = MaterialTheme.typography.bodyLarge) },
                     leadingIcon = {
                         Icon(Icons.Rounded.RestartAlt, contentDescription = null, tint = scheme.onSurfaceVariant)
                     },
@@ -300,7 +302,7 @@ internal fun shareResult(context: Context, subject: String, text: String) {
     try {
         context.startActivity(Intent.createChooser(send, null))
     } catch (_: ActivityNotFoundException) {
-        Toast.makeText(context, "No app available to share", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, R.string.share_no_app, Toast.LENGTH_SHORT).show()
     }
 }
 

@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.components.tool
 
+import com.brohit.truecalc.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,7 +41,7 @@ data class BreakdownRow(
 fun BreakdownSection(
     rows: List<BreakdownRow>,
     modifier: Modifier = Modifier,
-    title: String? = "Breakdown",
+    title: String? = stringResource(R.string.breakdown_title),
     chart: (@Composable () -> Unit)? = null,
 ) {
     TcPanel(modifier = modifier.fillMaxWidth()) {

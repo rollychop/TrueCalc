@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.screens.settings
 
+import com.brohit.truecalc.R
+import androidx.compose.ui.res.stringResource
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -44,6 +46,7 @@ import com.brohit.truecalc.ui.components.SettingsSwitchItem
 import com.brohit.truecalc.ui.components.kit.TcDivider
 import com.brohit.truecalc.ui.components.kit.TcTopBar
 import com.brohit.truecalc.ui.theme.Spacing
+import com.brohit.truecalc.ui.utils.AppLanguage
 import com.brohit.truecalc.ui.utils.NotificationHelper
 import com.brohit.truecalc.ui.utils.openUrl
 import kotlinx.coroutines.flow.collectLatest
@@ -54,9 +57,11 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
+    val resources = androidx.compose.ui.platform.LocalResources.current
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val isDynamicColorEnabled by viewModel.isDynamicColorEnabled.collectAsStateWithLifecycle()
 
+    var language by remember { mutableStateOf(AppLanguage.current()) }
     var showClearFavoritesDialog by rememberSaveable { mutableStateOf(false) }
     var showClearHistoryDialog by rememberSaveable { mutableStateOf(false) }
     var notificationsAllowed by remember { mutableStateOf(NotificationHelper.hasNotificationPermission(context)) }
@@ -77,8 +82,8 @@ fun SettingsScreen(
         if (!granted) {
             scope.launch {
                 val result = snackbarHostState.showSnackbar(
-                    message = "Notifications are off",
-                    actionLabel = "Settings",
+                    message = resources.getString(R.string.notifications_off_snack),
+                    actionLabel = resources.getString(R.string.nav_settings),
                 )
                 if (result == SnackbarResult.ActionPerformed) context.openNotificationSettings()
             }
@@ -88,7 +93,7 @@ fun SettingsScreen(
     LaunchedEffect(viewModel.events) {
         viewModel.events.collectLatest { event ->
             when (event) {
-                is SettingsEvent.DataCleared -> snackbarHostState.showSnackbar(event.message)
+                is SettingsEvent.DataCleared -> snackbarHostState.showSnackbar(resources.getString(event.messageRes))
             }
         }
     }
@@ -96,7 +101,7 @@ fun SettingsScreen(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        topBar = { TcTopBar(title = "Settings") }
+        topBar = { TcTopBar(title = stringResource(R.string.settings_title)) }
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -106,30 +111,41 @@ fun SettingsScreen(
                 .padding(start = Spacing.l, end = Spacing.l, bottom = Spacing.xl),
             verticalArrangement = Arrangement.spacedBy(Spacing.s)
         ) {
-            SettingsGroup(title = "Appearance") {
+            SettingsGroup(title = stringResource(R.string.settings_appearance)) {
                 SettingsSegmentedItem(
-                    title = "Theme",
+                    title = stringResource(R.string.settings_theme),
                     options = ThemeMode.entries,
                     selected = themeMode,
                     onSelect = { viewModel.setThemeMode(it) },
-                    label = { it.label() },
+                    label = { it.label(context) },
+                )
+                TcDivider()
+                SettingsSegmentedItem(
+                    title = stringResource(R.string.settings_language),
+                    options = AppLanguage.entries,
+                    selected = language,
+                    onSelect = {
+                        language = it
+                        AppLanguage.apply(it)
+                    },
+                    label = { it.label(context) },
                 )
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     TcDivider()
                     SettingsSwitchItem(
-                        title = "Use wallpaper colours",
-                        subtitle = "Replaces the TrueCalc palette",
+                        title = stringResource(R.string.settings_wallpaper_colours),
+                        subtitle = stringResource(R.string.settings_wallpaper_colours_sub),
                         checked = isDynamicColorEnabled,
                         onCheckedChange = { viewModel.setDynamicColorEnabled(it) }
                     )
                 }
             }
 
-            SettingsGroup(title = "Notifications") {
+            SettingsGroup(title = stringResource(R.string.settings_notifications)) {
                 SettingsClickableItem(
-                    title = "Notifications",
-                    subtitle = if (notificationsAllowed) "On" else "Off. Tap to allow",
-                    onClickLabel = if (notificationsAllowed) "Open notification settings" else "Allow notifications",
+                    title = stringResource(R.string.settings_notifications),
+                    subtitle = if (notificationsAllowed) stringResource(R.string.notifications_on) else stringResource(R.string.notifications_off_tap),
+                    onClickLabel = if (notificationsAllowed) stringResource(R.string.notifications_open_settings) else stringResource(R.string.notifications_allow),
                     onClick = {
                         if (!notificationsAllowed && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                             notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -140,47 +156,47 @@ fun SettingsScreen(
                 )
             }
 
-            SettingsGroup(title = "Data") {
+            SettingsGroup(title = stringResource(R.string.settings_data)) {
                 SettingsClickableItem(
-                    title = "Clear pinned tools",
-                    subtitle = "Unpin every tool on Home",
+                    title = stringResource(R.string.settings_clear_pinned),
+                    subtitle = stringResource(R.string.settings_clear_pinned_sub),
                     onClick = { showClearFavoritesDialog = true }
                 )
                 TcDivider()
                 SettingsClickableItem(
-                    title = "Clear history",
-                    subtitle = "Delete past calculations and recent tools",
+                    title = stringResource(R.string.settings_clear_history),
+                    subtitle = stringResource(R.string.settings_clear_history_sub),
                     onClick = { showClearHistoryDialog = true }
                 )
             }
 
-            SettingsGroup(title = "About") {
+            SettingsGroup(title = stringResource(R.string.settings_about)) {
                 SettingsInfoItem(
-                    title = "Version",
+                    title = stringResource(R.string.settings_version),
                     value = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
                 )
                 TcDivider()
                 SettingsClickableItem(
-                    title = "Privacy policy",
-                    subtitle = "What TrueCalc stores and sends",
+                    title = stringResource(R.string.settings_privacy),
+                    subtitle = stringResource(R.string.settings_privacy_sub),
                     onClick = { context.openUrl(Constant.PRIVACY_POLICY_URL) }
                 )
                 TcDivider()
                 SettingsClickableItem(
-                    title = "Source code",
-                    subtitle = "View the project on GitHub",
+                    title = stringResource(R.string.settings_source),
+                    subtitle = stringResource(R.string.settings_source_sub),
                     onClick = { context.openUrl(Constant.SOURCE_CODE_URL) }
                 )
                 TcDivider()
                 SettingsClickableItem(
-                    title = "Developer",
-                    subtitle = "Made by Rohit",
+                    title = stringResource(R.string.settings_developer),
+                    subtitle = stringResource(R.string.settings_developer_sub),
                     onClick = { context.openUrl(Constant.DEVELOPER_URL) }
                 )
             }
 
             Text(
-                text = "Calculations stay on this device.",
+                text = stringResource(R.string.settings_local_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = Spacing.xs, vertical = Spacing.s),
@@ -195,9 +211,9 @@ fun SettingsScreen(
             viewModel.clearFavorites()
             showClearFavoritesDialog = false
         },
-        title = "Clear pinned tools?",
-        text = "All your tools will be unpinned. This can't be undone.",
-        confirmText = "Clear"
+        title = stringResource(R.string.settings_clear_pinned_q),
+        text = stringResource(R.string.settings_clear_pinned_msg),
+        confirmText = stringResource(R.string.action_clear)
     )
 
     ConfirmationDialog(
@@ -207,9 +223,9 @@ fun SettingsScreen(
             viewModel.clearHistory()
             showClearHistoryDialog = false
         },
-        title = "Clear history?",
-        text = "All past calculations and your recent tools will be deleted. This can't be undone.",
-        confirmText = "Clear"
+        title = stringResource(R.string.settings_clear_history_q),
+        text = stringResource(R.string.settings_clear_history_msg),
+        confirmText = stringResource(R.string.action_clear)
     )
 }
 
@@ -225,8 +241,18 @@ private fun Context.openNotificationSettings() {
     }
 }
 
-private fun ThemeMode.label(): String = when (this) {
-    ThemeMode.SYSTEM -> "System"
-    ThemeMode.LIGHT -> "Light"
-    ThemeMode.DARK -> "Dark"
-}
+private fun ThemeMode.label(context: Context): String = context.getString(
+    when (this) {
+        ThemeMode.SYSTEM -> R.string.theme_system
+        ThemeMode.LIGHT -> R.string.theme_light
+        ThemeMode.DARK -> R.string.theme_dark
+    }
+)
+
+private fun AppLanguage.label(context: Context): String = context.getString(
+    when (this) {
+        AppLanguage.System -> R.string.language_system
+        AppLanguage.English -> R.string.language_english
+        AppLanguage.Hindi -> R.string.language_hindi
+    }
+)

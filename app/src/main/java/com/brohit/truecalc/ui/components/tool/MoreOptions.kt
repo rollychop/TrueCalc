@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.components.tool
 
+import com.brohit.truecalc.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -40,7 +42,7 @@ import com.brohit.truecalc.ui.theme.Spacing
 @Composable
 fun MoreOptions(
     modifier: Modifier = Modifier,
-    title: String = "More options",
+    title: String = stringResource(R.string.more_options),
     summary: String? = null,
     initiallyExpanded: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
@@ -97,7 +99,7 @@ internal fun ExpandableBlock(
                 }
                 Icon(
                     imageVector = Icons.Rounded.ExpandMore,
-                    contentDescription = if (expanded) "Collapse" else "Expand",
+                    contentDescription = if (expanded) stringResource(R.string.action_collapse) else stringResource(R.string.action_expand),
                     tint = scheme.onSurfaceVariant,
                     modifier = Modifier
                         .size(Sizes.icon)

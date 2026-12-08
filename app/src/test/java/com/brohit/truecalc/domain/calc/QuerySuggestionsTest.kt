@@ -53,5 +53,8 @@ class QuerySuggestionsTest {
             QuerySuggestions.suggest(q).forEach { assertTrue(it.answer.answer.isNotBlank()) }
         }
         assertTrue(QuerySuggestions.examples.all { QuickAnswers.answer(it) != null })
+        QuerySuggestions.askExamples.forEach { q ->
+            assertEquals(q, 1, com.brohit.truecalc.domain.calc.ask.Assistant.answers(q).size)
+        }
     }
 }

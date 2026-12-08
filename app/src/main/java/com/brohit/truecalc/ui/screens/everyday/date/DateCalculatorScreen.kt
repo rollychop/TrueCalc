@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.screens.everyday.date
 
+import com.brohit.truecalc.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.text.input.ImeAction
@@ -46,22 +48,24 @@ fun DateCalculatorContent(
     inputState: DateCalculatorInputState,
     state: DateCalculatorResultState,
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val resources = androidx.compose.ui.platform.LocalResources.current
     InputSection {
         UnitToggle(
             options = DateCalcMode.entries,
             selected = inputState.mode,
             onSelect = { inputState.mode = it },
-            label = { it.label },
+            label = { resources.getString(it.labelRes()) },
         )
         DateField(
-            label = "Start date",
+            label = stringResource(R.string.dc_start_date),
             date = inputState.start,
             onDateChange = { inputState.start = it },
         )
         when (inputState.mode) {
             DateCalcMode.Between -> {
                 DateField(
-                    label = "End date",
+                    label = stringResource(R.string.dc_end_date),
                     date = inputState.end,
                     onDateChange = { inputState.end = it },
                 )
@@ -71,32 +75,32 @@ fun DateCalculatorContent(
                     options = listOf(false, true),
                     selected = inputState.subtract,
                     onSelect = { inputState.subtract = it },
-                    label = { if (it) "Subtract" else "Add" },
+                    label = { resources.getString(if (it) R.string.dc_subtract else R.string.dc_add) },
                 )
                 NumberField(
                     state = inputState.amount,
-                    label = "Amount",
+                    label = stringResource(R.string.label_amount),
                     decimal = false,
-                    suffix = inputState.unit.label.lowercase(),
+                    suffix = stringResource(inputState.unit.labelRes()).lowercase(),
                     imeAction = ImeAction.Done,
                 )
                 UnitToggle(
                     options = DateUnit.entries,
                     selected = inputState.unit,
                     onSelect = { inputState.unit = it },
-                    label = { it.label },
+                    label = { resources.getString(it.labelRes()) },
                 )
             }
         }
     }
 
     if (inputState.mode == DateCalcMode.Between) {
-        MoreOptions(summary = if (inputState.includeEndDate) "End date included" else "End date not counted") {
+        MoreOptions(summary = if (inputState.includeEndDate) stringResource(R.string.dc_end_included) else stringResource(R.string.dc_end_not_counted)) {
             SwitchRow(
-                label = "Include end date",
+                label = stringResource(R.string.dc_include_end),
                 checked = inputState.includeEndDate,
                 onCheckedChange = { inputState.includeEndDate = it },
-                supportingText = "Count both the first and the last day",
+                supportingText = stringResource(R.string.dc_include_end_help),
             )
         }
     }
@@ -109,22 +113,17 @@ fun DateCalculatorContent(
     )
 
     if (state.heroValue != null) {
-        BreakdownSection(rows = state.rows, title = "Details")
+        BreakdownSection(rows = state.rows, title = stringResource(R.string.pct_details))
     }
 
     ToolInfo(
         formula = when (inputState.mode) {
-            DateCalcMode.Between -> "Days = end date − start date (+1 if the end date is included)\n" +
-                    "Working days = Monday to Friday in that span"
-            DateCalcMode.AddSubtract -> "Result = start date ± amount (days, weeks, months or years)"
+            DateCalcMode.Between -> stringResource(R.string.dc_formula_between)
+            DateCalcMode.AddSubtract -> stringResource(R.string.dc_formula_add)
         },
         notes = when (inputState.mode) {
-            DateCalcMode.Between -> "By default the end date isn't counted, so 1 to 2 January is " +
-                    "1 day. Working days skip Saturdays and Sundays only; public holidays aren't " +
-                    "excluded."
-            DateCalcMode.AddSubtract -> "Adding months or years keeps the day of the month where " +
-                    "possible; if that day doesn't exist the result is the last day of the month " +
-                    "(31 January + 1 month = 28 or 29 February)."
+            DateCalcMode.Between -> stringResource(R.string.dc_notes_between)
+            DateCalcMode.AddSubtract -> stringResource(R.string.dc_notes_add)
         },
     )
 }

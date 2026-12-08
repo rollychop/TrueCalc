@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.screens.everyday.gst
 
+import com.brohit.truecalc.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -47,24 +49,26 @@ fun GstContent(
     inputState: GstInputState,
     state: GstResultState,
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val resources = androidx.compose.ui.platform.LocalResources.current
     InputSection {
         UnitToggle(
             options = GstMode.entries,
             selected = inputState.mode,
             onSelect = { inputState.mode = it },
-            label = { it.label },
+            label = { resources.getString(it.labelRes()) },
         )
         NumberField(
             state = inputState.amount,
-            label = if (inputState.mode == GstMode.Add) "Amount before GST" else "Amount incl. GST",
+            label = if (inputState.mode == GstMode.Add) stringResource(R.string.gst_amount_before) else stringResource(R.string.gst_amount_incl),
             currency = true,
         )
         ChipSelector(
-            label = "GST rate",
+            label = stringResource(R.string.gst_rate),
             presets = GstRatePresets,
             state = inputState.rate,
             presetLabel = { "$it%" },
-            customFieldLabel = "Custom GST rate",
+            customFieldLabel = stringResource(R.string.gst_custom_rate),
             suffix = "%",
         )
     }
@@ -87,7 +91,7 @@ fun GstContent(
                 {
                     StackedBar(
                         slices = listOf(
-                            ChartSlice("Net amount", net, colors.chartInk),
+                            ChartSlice(stringResource(R.string.gst_net_amount), net, colors.chartInk),
                             ChartSlice("CGST", cgst, colors.chartSignal),
                             ChartSlice("SGST", sgst, colors.chartSage),
                         ),
@@ -101,14 +105,8 @@ fun GstContent(
     }
 
     ToolInfo(
-        formula = "Add GST: GST = amount × rate ÷ 100; total = amount + GST\n" +
-                "Remove GST: net = amount × 100 ÷ (100 + rate); GST = amount − net",
-        notes = "Within a state, GST is split equally into CGST (central) and SGST (state, or " +
-                "UTGST in union territories). For a sale to another state the whole GST is " +
-                "charged as IGST at the full rate instead. The rate chips follow GST 2.0 " +
-                "(from 22 Sep 2025): 5% and 18% are the main slabs and 40% applies to luxury " +
-                "and sin goods. Check the rate that applies to your item or service, and use " +
-                "Custom for any other rate.",
+        formula = stringResource(R.string.gst_formula),
+        notes = stringResource(R.string.gst_notes),
     )
 }
 

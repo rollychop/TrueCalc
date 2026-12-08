@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.components
 
+import com.brohit.truecalc.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -25,10 +27,10 @@ fun CategorySectionHeader(
     modifier: Modifier = Modifier,
 ) {
     TcSectionLabel(
-        text = category.title,
+        text = stringResource(category.titleRes),
         modifier = modifier
             .clip(MaterialTheme.shapes.extraSmall)
-            .clickable(onClickLabel = "Open ${category.title}", role = Role.Button, onClick = onClick),
+            .clickable(onClickLabel = stringResource(R.string.open_category, stringResource(category.titleRes)), role = Role.Button, onClick = onClick),
         trailing = {
             Text(
                 text = toolCount.toString(),

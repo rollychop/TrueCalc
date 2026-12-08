@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.screens.emi
 
+import com.brohit.truecalc.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -86,14 +88,17 @@ fun EmiSettingsScreen(
         isPercentage = false
     }
 
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val resources = androidx.compose.ui.platform.LocalResources.current
+
     fun deleteWithUndo(charge: FixedCharge) {
         if (editingChargeId == charge.id) clearForm()
         viewModel.deleteFixedCharge(charge)
         scope.launch {
             snackbarHostState.currentSnackbarData?.dismiss()
             val result = snackbarHostState.showSnackbar(
-                message = "${charge.name} deleted",
-                actionLabel = "Undo",
+                message = resources.getString(R.string.emi_charge_deleted, charge.name),
+                actionLabel = resources.getString(R.string.action_undo),
             )
             // Upsert with the same id puts it back where it was.
             if (result == SnackbarResult.ActionPerformed) viewModel.insertFixedCharges(charge)
@@ -108,7 +113,7 @@ fun EmiSettingsScreen(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
-            TcTopBar(title = "EMI charges", onBack = { navigator.navigateUp() })
+            TcTopBar(title = stringResource(R.string.emi_charges_title), onBack = { navigator.navigateUp() })
         }
     ) { paddingValues ->
         LazyColumn(
@@ -120,19 +125,21 @@ fun EmiSettingsScreen(
             verticalArrangement = Arrangement.spacedBy(Spacing.s)
         ) {
             item(key = "form") {
-                InputSection(title = if (isEditing) "Edit charge" else "Add a charge") {
+                val percentLabel = stringResource(R.string.emi_charge_pct)
+                val fixedLabel = stringResource(R.string.emi_charge_fixed)
+                InputSection(title = if (isEditing) stringResource(R.string.emi_charge_edit) else stringResource(R.string.emi_charge_add_title)) {
                     ChargeNameField(state = chargeName)
 
                     UnitToggle(
                         options = listOf(false, true),
                         selected = isPercentage,
                         onSelect = { isPercentage = it },
-                        label = { if (it) "% of loan" else "Fixed amount" },
+                        label = { if (it) percentLabel else fixedLabel },
                     )
 
                     NumberField(
                         state = chargeAmount,
-                        label = if (isPercentage) "Rate" else "Amount",
+                        label = if (isPercentage) stringResource(R.string.label_rate) else stringResource(R.string.label_amount),
                         currency = !isPercentage,
                         suffix = if (isPercentage) "%" else null,
                         imeAction = ImeAction.Done,
@@ -144,10 +151,10 @@ fun EmiSettingsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         if (isEditing) {
-                            TcButton(text = "Cancel", onClick = ::clearForm, style = TcButtonStyle.Quiet)
+                            TcButton(text = stringResource(R.string.action_cancel), onClick = ::clearForm, style = TcButtonStyle.Quiet)
                         }
                         TcButton(
-                            text = if (isEditing) "Update charge" else "Add charge",
+                            text = if (isEditing) stringResource(R.string.emi_charge_update) else stringResource(R.string.emi_charge_add),
                             enabled = canSave,
                             onClick = {
                                 val value = amount ?: return@TcButton
@@ -171,7 +178,7 @@ fun EmiSettingsScreen(
 
             item(key = "list") {
                 Column(Modifier.fillMaxWidth()) {
-                    TcSectionLabel(text = if (fixedCharges.isEmpty()) "No charges added yet" else "Added charges")
+                    TcSectionLabel(text = if (fixedCharges.isEmpty()) stringResource(R.string.emi_no_charges) else stringResource(R.string.emi_added_charges))
                     if (fixedCharges.isNotEmpty()) {
                         TcPanel(modifier = Modifier.fillMaxWidth()) {
                             fixedCharges.forEachIndexed { index, charge ->
@@ -199,19 +206,20 @@ fun EmiSettingsScreen(
 @Composable
 private fun ChargeNameField(state: TextFieldState) {
     val scheme = MaterialTheme.colorScheme
+    val chargeNameLabel = stringResource(R.string.emi_charge_name)
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(Spacing.xs),
     ) {
-        ToolFieldLabel("Charge name")
+        ToolFieldLabel(stringResource(R.string.emi_charge_name))
         BasicTextField(
             value = state.text,
             onValueChange = { state.updateText(it) },
             modifier = Modifier
                 .fillMaxWidth()
-                .semantics { contentDescription = "Charge name" },
+                .semantics { contentDescription = chargeNameLabel },
             singleLine = true,
             textStyle = MaterialTheme.typography.bodyLarge.copy(color = scheme.onSurface),
             cursorBrush = SolidColor(scheme.primary),
@@ -225,7 +233,7 @@ private fun ChargeNameField(state: TextFieldState) {
                     Box(Modifier.weight(1f)) {
                         if (state.text.isEmpty()) {
                             Text(
-                                text = "e.g. Processing fee",
+                                text = stringResource(R.string.emi_charge_name_hint),
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = scheme.onSurfaceVariant,
                             )
@@ -250,7 +258,7 @@ fun FixedChargeItem(
 ) {
     TcRow(
         title = charge.name,
-        subtitle = if (charge.isPercentage) "Of loan amount" else "Fixed amount",
+        subtitle = if (charge.isPercentage) stringResource(R.string.emi_charge_of_loan) else stringResource(R.string.emi_charge_fixed),
         trailing = {
             Text(
                 text = if (charge.isPercentage) "${formatAmountForEditing(charge.amount)}%"
@@ -260,13 +268,13 @@ fun FixedChargeItem(
             )
             TcIconButton(
                 icon = Icons.Rounded.Edit,
-                contentDescription = "Edit ${charge.name}",
+                contentDescription = stringResource(R.string.emi_charge_edit_cd, charge.name),
                 onClick = { onEdit(charge) },
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             TcIconButton(
                 icon = Icons.Rounded.DeleteOutline,
-                contentDescription = "Delete ${charge.name}",
+                contentDescription = stringResource(R.string.emi_charge_delete_cd, charge.name),
                 onClick = { onDelete(charge) },
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )

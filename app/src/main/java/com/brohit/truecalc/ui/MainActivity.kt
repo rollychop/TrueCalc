@@ -1,5 +1,6 @@
 package com.brohit.truecalc.ui
 
+import com.brohit.truecalc.R
 import android.app.Activity
 import android.content.Intent
 import android.content.IntentSender
@@ -11,11 +12,15 @@ import com.brohit.truecalc.core.ToolLink
 import android.util.Log
 import android.view.View
 import android.widget.Toast
-import androidx.activity.ComponentActivity
+import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatDelegate
+import kotlinx.coroutines.flow.filterNotNull
+import com.brohit.truecalc.ui.utils.NightMode
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.brohit.truecalc.BuildConfig
 import com.brohit.truecalc.ui.utils.showSnackBar
@@ -27,10 +32,19 @@ import com.google.android.play.core.install.InstallStateUpdatedListener
 import com.google.android.play.core.install.model.AppUpdateType
 import com.google.android.play.core.install.model.InstallStatus
 import com.google.android.play.core.install.model.UpdateAvailability
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import com.brohit.truecalc.domain.ReviewPromptTracker
+import com.google.android.play.core.review.ReviewManagerFactory
+import com.google.android.play.core.ktx.launchReview
+import com.google.android.play.core.ktx.requestReview
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @AndroidEntryPoint
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val TAG = "MainActivity"
@@ -38,6 +52,10 @@ class MainActivity : ComponentActivity() {
     }
 
     private lateinit var appUpdateManager: AppUpdateManager
+    private val mainViewModel: MainViewModel by viewModels()
+
+    @Inject
+    lateinit var reviewPromptTracker: ReviewPromptTracker
 
     /** Root view for Material snackbars; always available once the activity has a window. */
     private val rootView: View
@@ -47,7 +65,7 @@ class MainActivity : ComponentActivity() {
         ActivityResultContracts.StartIntentSenderForResult(),
     ) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
-            Toast.makeText(this, "Downloading update", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, R.string.update_downloading, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -69,18 +87,32 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen()
+        // Apply the saved theme to the window before it is created, so no wrong-theme frame shows.
+        AppCompatDelegate.setDefaultNightMode(NightMode.cached(this))
+        val splash = installSplashScreen()
         super.onCreate(savedInstanceState)
+        // Hold the splash until the theme setting is known (no flash of the wrong theme).
+        splash.setKeepOnScreenCondition { mainViewModel.themeMode.value == null }
+        lifecycleScope.launch {
+            mainViewModel.themeMode.filterNotNull().collect { mode ->
+                NightMode.save(this@MainActivity, mode)
+                // No-op when it already matches, so this never causes a recreate loop.
+                AppCompatDelegate.setDefaultNightMode(NightMode.toDelegate(mode))
+            }
+        }
         // TrueCalcTheme re-applies the bar style once the app theme setting is known.
         enableEdgeToEdge()
 
         appUpdateManager = AppUpdateManagerFactory.create(this)
         appUpdateManager.registerListener(appUpdateListener)
+        // Shared links and the Search shortcut skip the one-time language picker.
+        val launchedViaLink = intent?.action == Intent.ACTION_VIEW || intent?.action == ACTION_SEARCH
         if (savedInstanceState == null) handleViewIntent(intent)
         setContent {
-            MainAppScreen()
+            MainAppScreen(launchedViaLink = launchedViaLink)
         }
         checkForAppUpdate()
+        setUpReviewPrompt(isNewSession = savedInstanceState == null)
         // No notification prompt at launch: users allow notifications from Settings.
     }
 
@@ -143,11 +175,29 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** Counts sessions and launches the Play review flow when [ReviewPromptTracker] says it is due. */
+    private fun setUpReviewPrompt(isNewSession: Boolean) {
+        if (!BuildConfig.IS_PLAY_BUILD) return // the flow only exists for Google Play installs
+        if (isNewSession) lifecycleScope.launch { reviewPromptTracker.sessionStarted() }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                reviewPromptTracker.requests.collect {
+                    runCatching {
+                        val manager = ReviewManagerFactory.create(this@MainActivity)
+                        val info = manager.requestReview()
+                        reviewPromptTracker.promptLaunched()
+                        manager.launchReview(this@MainActivity, info)
+                    }.onFailure { Log.d(TAG, "review flow unavailable", it) }
+                }
+            }
+        }
+    }
+
     private fun notifyUpdateDownloaded() {
         if (isFinishing || isDestroyed) return
         rootView.showSnackBar(
-            message = "Update downloaded",
-            actionLabel = "Restart",
+            message = getString(R.string.update_downloaded),
+            actionLabel = getString(R.string.update_restart),
             onAction = {
                 appUpdateManager.completeUpdate()
             }

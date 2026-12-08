@@ -1,5 +1,6 @@
 package com.brohit.truecalc.ui.tools
 
+import com.brohit.truecalc.R
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -44,7 +45,10 @@ object ToolShortcuts {
     private val IconBackground = Color(0xFFF6F6F2)
     private val IconInk = Color(0xFF1C1E1F)
 
-    fun shortLabel(tool: ToolSpec): String = tool.name.removeSuffix(" Calculator").ifBlank { tool.name }
+    fun shortLabel(context: Context, tool: ToolSpec): String {
+        val name = context.getString(tool.nameRes)
+        return name.removeSuffix(" Calculator").removeSuffix(" कैलकुलेटर").ifBlank { name }
+    }
 
     fun build(context: Context, tool: ToolSpec, icon: IconCompat): ShortcutInfoCompat {
         val intent = Intent(
@@ -54,8 +58,8 @@ object ToolShortcuts {
             MainActivity::class.java,
         )
         return ShortcutInfoCompat.Builder(context, "tool_${tool.id}")
-            .setShortLabel(shortLabel(tool))
-            .setLongLabel(tool.name)
+            .setShortLabel(shortLabel(context, tool))
+            .setLongLabel(context.getString(tool.nameRes))
             .setIcon(icon)
             .setIntent(intent)
             .build()
@@ -64,7 +68,7 @@ object ToolShortcuts {
     /** Asks the launcher to pin [tool] to the home screen. */
     fun requestPin(context: Context, tool: ToolSpec, icon: IconCompat) {
         if (!ShortcutManagerCompat.isRequestPinShortcutSupported(context)) {
-            Toast.makeText(context, "Your launcher doesn't support adding shortcuts", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, R.string.shortcut_unsupported, Toast.LENGTH_SHORT).show()
             return
         }
         ShortcutManagerCompat.requestPinShortcut(context, build(context, tool, icon), null)

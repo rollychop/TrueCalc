@@ -1,6 +1,8 @@
 package com.brohit.truecalc.ui.screens.history
 
+import com.brohit.truecalc.R
 import androidx.compose.runtime.mutableStateListOf
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.brohit.truecalc.data.data_source.local.room.entity.CalculationHistory
@@ -53,7 +55,7 @@ class HistoryViewModel @Inject constructor(
         viewModelScope.launch {
             repository.clearAllHistory()
             expandedIds.clear()
-            _eventChannel.send(HistoryEvent.Cleared("History cleared"))
+            _eventChannel.send(HistoryEvent.Cleared(R.string.history_cleared))
         }
     }
 
@@ -66,12 +68,12 @@ class HistoryViewModel @Inject constructor(
                     repository.deleteHistory(it.id)
                     expandedIds.remove(it.id)
                 }
-            _eventChannel.send(HistoryEvent.Cleared("History cleared"))
+            _eventChannel.send(HistoryEvent.Cleared(R.string.history_cleared))
         }
     }
 }
 
 sealed class HistoryEvent {
-    data class Cleared(val message: String) : HistoryEvent()
+    data class Cleared(@StringRes val messageRes: Int) : HistoryEvent()
     data class EntryDeleted(val entry: CalculationHistory) : HistoryEvent()
 }

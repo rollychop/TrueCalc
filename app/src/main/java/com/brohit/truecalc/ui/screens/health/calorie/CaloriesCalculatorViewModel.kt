@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.screens.health.calorie
 
+import androidx.compose.ui.res.stringResource
+import com.brohit.truecalc.R
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -10,6 +12,8 @@ import com.brohit.truecalc.domain.calc.ActivityLevel
 import com.brohit.truecalc.domain.calc.CalorieCalc
 import com.brohit.truecalc.domain.calc.Gender
 import com.brohit.truecalc.ui.navigation.Route
+import com.brohit.truecalc.ui.screens.health.labelRes
+import com.brohit.truecalc.ui.utils.StringProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -25,6 +29,7 @@ import javax.inject.Inject
 @HiltViewModel
 class CaloriesCalculatorViewModel @Inject constructor(
     private val historyManager: HistoryManager,
+    private val strings: StringProvider,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
@@ -82,13 +87,13 @@ class CaloriesCalculatorViewModel @Inject constructor(
             route = Route.Calculator.Calorie(),
             name = "Calorie Calculator",
             inputs = mapOf(
-                "Age" to "$age years",
-                "Gender" to gender,
-                "Activity" to activity
+                strings.get(R.string.health_age) to strings.get(R.string.fmt_years, age),
+                strings.get(R.string.health_gender) to strings.get(Gender.fromLabel(gender).labelRes()),
+                strings.get(R.string.cal_activity) to strings.get(ActivityLevel.fromLabel(activity).labelRes())
             ),
             results = mapOf(
-                "BMR" to "${result.bmrValue} kcal/day",
-                "Calories Needed" to "${result.caloriesNeeded} kcal/day"
+                strings.get(R.string.cal_bmr) to strings.get(R.string.cal_kcal_day, result.bmrValue),
+                strings.get(R.string.cal_calories_needed) to strings.get(R.string.cal_kcal_day, result.caloriesNeeded)
             ),
             restorationInputs = mapOf(
                 "age" to age,
@@ -121,8 +126,7 @@ class CaloriesCalculatorViewModel @Inject constructor(
             bmrValue = "%.2f".format(result.bmr),
             caloriesNeeded = calories,
             activityFactor = activity.factor,
-            shareText = "I need about $calories kcal a day to maintain my weight " +
-                    "(${activity.label.lowercase()}) — via TrueCalc",
+            shareText = strings.get(R.string.cal_share, calories, strings.get(activity.labelRes()).lowercase()),
             bmr = result.bmr,
             calories = result.calories,
         )

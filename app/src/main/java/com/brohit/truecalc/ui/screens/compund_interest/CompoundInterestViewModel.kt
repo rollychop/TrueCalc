@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.screens.compund_interest
 
+import androidx.compose.ui.res.stringResource
+import com.brohit.truecalc.R
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -12,6 +14,7 @@ import com.brohit.truecalc.domain.calc.InterestCalc
 import com.brohit.truecalc.domain.calc.InterestResult
 import com.brohit.truecalc.domain.model.InvestmentResultState
 import com.brohit.truecalc.ui.navigation.Route
+import com.brohit.truecalc.ui.utils.StringProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -29,7 +32,8 @@ import javax.inject.Inject
 @HiltViewModel
 class CompoundInterestViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
-    private val historyManager: HistoryManager
+    private val historyManager: HistoryManager,
+    private val strings: StringProvider,
 ) : ViewModel() {
 
     private val route: Route.Calculator.CompoundInterest = savedStateHandle.toRoute()
@@ -92,15 +96,17 @@ class CompoundInterestViewModel @Inject constructor(
             route = Route.Calculator.CompoundInterest(input.type),
             name = input.type,
             inputs = mapOf(
-                "Principal" to "₹${input.principal}",
-                "Interest Rate" to "${input.rate}%",
-                "Time" to "${input.time} ${if (input.isTimeInYears) "Years" else "Months"}",
-                "Frequency" to input.compoundingFrequency.getLabelFor(input.type)
+                strings.get(R.string.label_principal) to "₹${input.principal}",
+                strings.get(R.string.label_interest_rate) to "${input.rate}%",
+                strings.get(R.string.label_time) to strings.get(
+                    if (input.isTimeInYears) R.string.fmt_years else R.string.fmt_months, input.time
+                ),
+                strings.get(R.string.label_frequency) to strings.get(input.compoundingFrequency.getLabelFor(input.type))
             ),
             results = mapOf(
-                "Final Amount" to result.finalAmount,
-                "Interest Earned" to result.interestEarned,
-                "Total Invested" to result.totalInvestment
+                strings.get(R.string.ci_final_amount) to result.finalAmount,
+                strings.get(R.string.ci_interest_earned) to result.interestEarned,
+                strings.get(R.string.ci_total_invested) to result.totalInvestment
             ),
             restorationInputs = mapOf(
                 "principal" to input.principal,
@@ -153,12 +159,27 @@ class CompoundInterestViewModel @Inject constructor(
     }
 
     private fun shareTextFor(input: CompoundInterestInput, state: InvestmentResultState): String {
-        val unit = if (input.isTimeInYears) "years" else "months"
-        val frequency = if (input.type == CalculationType.SIMPLE) ""
-        else " (${input.compoundingFrequency.getLabelFor(input.type).lowercase()})"
-        return "${input.type}: ${state.totalInvestment} at ${input.rate}%$frequency for " +
-                "${input.time} $unit grows to ${state.finalAmount} " +
-                "(interest ${state.interestEarned}) — via TrueCalc"
+        val typeName = strings.get(
+            when (input.type) {
+                CalculationType.SIMPLE -> R.string.tool_simple_interest_name
+                CalculationType.FIXED -> R.string.tool_fixed_deposit_name
+                else -> R.string.tool_compound_interest_name
+            }
+        )
+        val years = input.isTimeInYears
+        return if (input.type == CalculationType.SIMPLE) {
+            strings.get(
+                if (years) R.string.ci_share_simple_years else R.string.ci_share_simple_months,
+                typeName, state.totalInvestment, input.rate, input.time, state.finalAmount, state.interestEarned,
+            )
+        } else {
+            strings.get(
+                if (years) R.string.ci_share_freq_years else R.string.ci_share_freq_months,
+                typeName, state.totalInvestment, input.rate,
+                strings.get(input.compoundingFrequency.getLabelFor(input.type)).lowercase(),
+                input.time, state.finalAmount, state.interestEarned,
+            )
+        }
     }
 }
 

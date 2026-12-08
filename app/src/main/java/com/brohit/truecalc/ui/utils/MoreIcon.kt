@@ -1,14 +1,16 @@
 package com.brohit.truecalc.ui.utils
 
+import com.brohit.truecalc.R
 import android.content.Context
 import android.content.Intent
+import androidx.annotation.StringRes
 import androidx.core.net.toUri
 import com.brohit.truecalc.BuildConfig
 
-enum class MoreIcon(val label: String) {
-    Rate("Leave feedback"),
-    Share("Share app"),
-    Update("Check for updates")
+enum class MoreIcon(@StringRes val labelRes: Int) {
+    Rate(R.string.more_icon_rate),
+    Share(R.string.more_icon_share),
+    Update(R.string.more_icon_update)
 }
 
 
@@ -24,9 +26,9 @@ fun MoreIcon.toIntent(context: Context): Intent {
             type = "text/plain"
             putExtra(
                 Intent.EXTRA_TEXT,
-                "Check out TrueCalc app: https://play.google.com/store/apps/details?id=$packageName"
+                context.getString(R.string.share_app_text, "https://play.google.com/store/apps/details?id=$packageName")
             )
-            return@run Intent.createChooser(this, "Share via")
+            return@run Intent.createChooser(this, context.getString(R.string.share_via))
         }
 
         MoreIcon.Update -> Intent(Intent.ACTION_VIEW).apply {

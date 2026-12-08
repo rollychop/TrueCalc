@@ -1,5 +1,7 @@
 package com.brohit.truecalc.ui.screens.home
 
+import com.brohit.truecalc.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -103,6 +105,8 @@ fun HomeContent(
     val recentUnpinned = remember(recent, pinnedIds) { recent.filter { it.id !in pinnedIds } }
     val categories = remember { ToolRegistry.byCategory() }
     val gutter = Modifier.padding(horizontal = Spacing.l)
+    val pinnedTitle = stringResource(R.string.home_pinned)
+    val recentTitle = stringResource(R.string.home_recent)
 
     // Search sits at the bottom, in thumb reach, and stays there while the tools scroll.
     Box(modifier = modifier.fillMaxSize()) {
@@ -113,11 +117,11 @@ fun HomeContent(
         item(key = "header") { HomeHeader(actions = actions) }
 
         if (pinned.isNotEmpty()) {
-            pillRow(key = "pinned", title = "Pinned", tools = pinned, onOpenTool = onOpenTool)
+            pillRow(key = "pinned", title = pinnedTitle, tools = pinned, onOpenTool = onOpenTool)
         } else {
             item(key = "pin_hint") {
                 Text(
-                    text = "Long-press a tool to pin it here",
+                    text = stringResource(R.string.home_pin_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = gutter.padding(top = Spacing.s, bottom = Spacing.xs),
@@ -126,7 +130,7 @@ fun HomeContent(
         }
 
         if (recentUnpinned.isNotEmpty()) {
-            pillRow(key = "recent", title = "Recent", tools = recentUnpinned, onOpenTool = onOpenTool)
+            pillRow(key = "recent", title = recentTitle, tools = recentUnpinned, onOpenTool = onOpenTool)
         }
 
         categories.forEach { (category, tools) ->
@@ -173,7 +177,8 @@ private fun DockedSearch(onSearch: () -> Unit, modifier: Modifier = Modifier) {
     ) {
         PersistentSearchBar(
             onClick = onSearch,
-            placeholder = "Search or type 18% of 2500",
+            placeholder = stringResource(R.string.home_search_placeholder),
+            badge = stringResource(R.string.home_ask_badge),
         )
     }
 }
@@ -262,7 +267,7 @@ private fun MoreMenuIconButton() {
     Box(contentAlignment = Alignment.Center) {
         TcIconButton(
             icon = Icons.Rounded.MoreVert,
-            contentDescription = "More options",
+            contentDescription = stringResource(R.string.more_options),
             onClick = { isShown = true },
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -272,7 +277,7 @@ private fun MoreMenuIconButton() {
         ) {
             MoreIcon.entries.forEach { type ->
                 DropdownMenuItem(
-                    text = { Text(type.label) },
+                    text = { Text(stringResource(type.labelRes)) },
                     onClick = {
                         context.startActivity(type.toIntent(context))
                         isShown = false

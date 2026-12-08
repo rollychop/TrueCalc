@@ -1,8 +1,11 @@
 package com.brohit.truecalc.ui.screens.search
 
+import com.brohit.truecalc.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -70,7 +73,6 @@ import com.brohit.truecalc.ui.navigation.withRestorationJson
 import com.brohit.truecalc.ui.screens.favorites.FavoritesViewModel
 import com.brohit.truecalc.domain.calc.QuickAnswer
 import com.brohit.truecalc.ui.navigation.toRoute
-import com.brohit.truecalc.ui.theme.numberLarge
 import com.brohit.truecalc.ui.theme.forValue
 import com.brohit.truecalc.domain.calc.QuerySuggestion
 import com.brohit.truecalc.domain.calc.QuerySuggestions
@@ -106,16 +108,16 @@ fun SearchScreen(
     val filteredHistory by viewModel.filteredHistory.collectAsStateWithLifecycle()
     val recentQueries by viewModel.recentQueries.collectAsStateWithLifecycle()
     val suggestedTools by viewModel.suggestedTools.collectAsStateWithLifecycle()
-    val quickAnswer by viewModel.quickAnswer.collectAsStateWithLifecycle()
+    val answers by viewModel.answers.collectAsStateWithLifecycle()
     val suggestions by viewModel.suggestions.collectAsStateWithLifecycle()
     val fillQuery: (String) -> Unit = { q -> viewModel.filter(TextFieldValue(q, TextRange(q.length))) }
 
     SearchScreenContent(
-        quickAnswer = quickAnswer,
+        answers = answers,
         suggestions = suggestions,
         onSuggestionClick = fillQuery,
-        onQuickAnswerClick = { answer ->
-            viewModel.addRecentQuery(query.text)
+        onAnswerClick = { answer ->
+            viewModel.onAnswerOpened(answer)
             val route = com.brohit.truecalc.core.ToolLink.Target(answer.toolId, answer.inputs).toRoute()
             if (route != null) navigator.navigate(route)
         },
@@ -126,7 +128,7 @@ fun SearchScreen(
         suggestedTools = suggestedTools,
         onQueryChange = { viewModel.filter(it) },
         onBack = { navigator.navigateUp() },
-        onSearch = { viewModel.addRecentQuery(query.text) },
+        onSearch = { viewModel.onSubmit() },
         onRecentSearchClick = { q ->
             viewModel.filter(TextFieldValue(q, TextRange(q.length)))
         },
@@ -168,8 +170,8 @@ fun SearchScreenContent(
     onClearRecent: () -> Unit,
     onToolClick: (ToolSpec) -> Unit,
     onHistoryClick: (CalculationHistory) -> Unit,
-    quickAnswer: QuickAnswer? = null,
-    onQuickAnswerClick: (QuickAnswer) -> Unit = {},
+    answers: List<QuickAnswer> = emptyList(),
+    onAnswerClick: (QuickAnswer) -> Unit = {},
     suggestions: List<QuerySuggestion> = emptyList(),
     onSuggestionClick: (String) -> Unit = {},
 ) {
@@ -191,7 +193,26 @@ fun SearchScreenContent(
             contentPadding = PaddingValues(start = Spacing.l, end = Spacing.l, bottom = Spacing.l),
         ) {
             if (query.text.isBlank()) {
-                item(key = "try_header") { TcSectionLabel("Try") }
+                item(key = "ask_header") { TcSectionLabel(stringResource(R.string.ask_header)) }
+                item(key = "ask_hint") {
+                    Text(
+                        text = stringResource(R.string.ask_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = Spacing.s),
+                    )
+                }
+                item(key = "ask_chips") {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.s),
+                    ) {
+                        QuerySuggestions.askExamples.forEach { example ->
+                            ExampleChip(text = example, onClick = { onSuggestionClick(example) })
+                        }
+                    }
+                }
+                item(key = "try_header") { TcSectionLabel(stringResource(R.string.search_try), Modifier.padding(top = Spacing.s)) }
                 item(key = "try_chips") {
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(Spacing.s),
@@ -205,10 +226,10 @@ fun SearchScreenContent(
                 if (recentQueries.isNotEmpty()) {
                     item(key = "recent_header") {
                         TcSectionLabel(
-                            text = "Recent searches",
+                            text = stringResource(R.string.search_recent),
                             trailing = {
                                 TcButton(
-                                    text = "Clear",
+                                    text = stringResource(R.string.action_clear),
                                     onClick = onClearRecent,
                                     style = TcButtonStyle.Quiet,
                                 )
@@ -230,20 +251,25 @@ fun SearchScreenContent(
                         }
                     }
                 }
-                toolSection("Suggested tools", "suggested", suggestedTools, onToolClick)
+                toolSection(R.string.search_suggested_tools, "suggested", suggestedTools, onToolClick)
             } else {
-                if (quickAnswer != null) {
-                    item(key = "quick_answer") {
-                        QuickAnswerCard(
-                            answer = quickAnswer,
-                            onClick = { onQuickAnswerClick(quickAnswer) },
-                            modifier = Modifier.padding(top = Spacing.s),
+                if (answers.isNotEmpty()) {
+                    item(key = "answers_header") {
+                        TcSectionLabel(stringResource(if (answers.size == 1) R.string.search_answer else R.string.search_answers), Modifier.padding(top = Spacing.s))
+                    }
+                }
+                answers.forEachIndexed { index, answer ->
+                    item(key = "answer_$index") {
+                        AskAnswerCard(
+                            answer = answer,
+                            onOpen = { onAnswerClick(answer) },
+                            modifier = Modifier.padding(bottom = Spacing.s),
                         )
                     }
                 }
                 if (suggestions.isNotEmpty()) {
                     item(key = "suggestions_header") {
-                        TcSectionLabel(if (quickAnswer == null) "Did you mean" else "More like this", Modifier.padding(top = Spacing.s))
+                        TcSectionLabel(if (answers.isEmpty()) stringResource(R.string.search_did_you_mean) else stringResource(R.string.search_more_like_this), Modifier.padding(top = Spacing.s))
                     }
                     item(key = "suggestions_panel") {
                         TcPanel(modifier = Modifier.fillMaxWidth()) {
@@ -258,10 +284,10 @@ fun SearchScreenContent(
                         }
                     }
                 }
-                toolSection("Tools", "tools", filteredTools, onToolClick)
+                toolSection(R.string.tools_title, "tools", filteredTools, onToolClick)
 
                 if (filteredHistory.isNotEmpty()) {
-                    item(key = "history_header") { TcSectionLabel("Past calculations", Modifier.padding(top = Spacing.s)) }
+                    item(key = "history_header") { TcSectionLabel(stringResource(R.string.search_past_calculations), Modifier.padding(top = Spacing.s)) }
                     item(key = "history_panel") {
                         TcPanel(modifier = Modifier.fillMaxWidth()) {
                             filteredHistory.forEachIndexed { index, history ->
@@ -272,7 +298,7 @@ fun SearchScreenContent(
                     }
                 }
 
-                if (quickAnswer == null && suggestions.isEmpty() && filteredTools.isEmpty() && filteredHistory.isEmpty()) {
+                if (answers.isEmpty() && suggestions.isEmpty() && filteredTools.isEmpty() && filteredHistory.isEmpty()) {
                     item(key = "no_results") {
                         Box(
                             Modifier
@@ -281,13 +307,13 @@ fun SearchScreenContent(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                "No results for “${query.text.trim()}”",
+                                stringResource(R.string.search_no_results, query.text.trim()),
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                     }
-                    toolSection("Suggested tools", "suggested", suggestedTools, onToolClick)
+                    toolSection(R.string.search_suggested_tools, "suggested", suggestedTools, onToolClick)
                 }
             }
         }
@@ -317,7 +343,7 @@ private fun SuggestionRow(suggestion: QuerySuggestion, typed: String, onClick: (
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = Sizes.row)
-            .clickable(onClickLabel = "Use this search", onClick = onClick)
+            .clickable(onClickLabel = stringResource(R.string.search_use_this), onClick = onClick)
             .padding(horizontal = Spacing.l, vertical = Spacing.s),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.m),
@@ -348,7 +374,7 @@ private fun ExampleChip(text: String, onClick: () -> Unit) {
             .clip(shape)
             .background(TcTheme.colors.panel)
             .border(Sizes.hairline, TcTheme.colors.hairline, shape)
-            .clickable(onClickLabel = "Try this search", role = Role.Button, onClick = onClick)
+            .clickable(onClickLabel = stringResource(R.string.search_try_this), role = Role.Button, onClick = onClick)
             .padding(horizontal = Spacing.m),
         contentAlignment = Alignment.Center,
     ) {
@@ -356,57 +382,14 @@ private fun ExampleChip(text: String, onClick: () -> Unit) {
     }
 }
 
-/** A compact readout with the instant answer; tapping opens the tool with the inputs filled in. */
-@Composable
-private fun QuickAnswerCard(answer: QuickAnswer, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val colors = TcTheme.colors
-    val toolName = ToolRegistry.byId(answer.toolId)?.name.orEmpty()
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.large)
-            .background(colors.readout)
-            .clickable(onClickLabel = "Open in $toolName", onClick = onClick)
-            .padding(horizontal = Spacing.xl, vertical = Spacing.l),
-    ) {
-        Box(
-            Modifier
-                .size(width = 20.dp, height = 3.dp)
-                .clip(MaterialTheme.shapes.extraSmall)
-                .background(colors.signal)
-        )
-        Text(
-            text = answer.question,
-            style = MaterialTheme.typography.bodyMedium,
-            color = colors.onReadoutMuted,
-            modifier = Modifier.padding(top = Spacing.m),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            text = answer.answer,
-            style = MaterialTheme.typography.numberLarge.forValue(answer.answer),
-            color = colors.onReadout,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            text = "Open in $toolName",
-            style = MaterialTheme.typography.labelLarge,
-            color = colors.signal,
-            modifier = Modifier.padding(top = Spacing.s),
-        )
-    }
-}
-
 private fun LazyListScope.toolSection(
-    title: String,
+    @StringRes title: Int,
     keyPrefix: String,
     tools: List<ToolSpec>,
     onToolClick: (ToolSpec) -> Unit,
 ) {
     if (tools.isEmpty()) return
-    item(key = "${keyPrefix}_header") { TcSectionLabel(title, Modifier.padding(top = Spacing.s)) }
+    item(key = "${keyPrefix}_header") { TcSectionLabel(stringResource(title), Modifier.padding(top = Spacing.s)) }
     item(key = "${keyPrefix}_panel") {
         TcPanel(modifier = Modifier.fillMaxWidth()) {
             tools.forEachIndexed { index, tool ->
@@ -438,7 +421,7 @@ fun SearchTopBar(
     ) {
         TcIconButton(
             icon = Icons.AutoMirrored.Rounded.ArrowBack,
-            contentDescription = "Back",
+            contentDescription = stringResource(R.string.action_back),
             onClick = onBack,
         )
         Spacer(Modifier.width(Spacing.xs))
@@ -474,7 +457,7 @@ fun SearchTopBar(
                     Box(Modifier.weight(1f)) {
                         if (query.text.isEmpty()) {
                             Text(
-                                text = "Search tools or calculate",
+                                text = stringResource(R.string.search_field_placeholder),
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = scheme.onSurfaceVariant,
                                 maxLines = 1,
@@ -486,7 +469,7 @@ fun SearchTopBar(
                     if (query.text.isNotEmpty()) {
                         TcIconButton(
                             icon = Icons.Rounded.Close,
-                            contentDescription = "Clear search",
+                            contentDescription = stringResource(R.string.search_clear_cd),
                             onClick = { onQueryChange(TextFieldValue("")) },
                             tint = scheme.onSurfaceVariant,
                         )
@@ -525,7 +508,7 @@ private fun RecentQueryChip(
         Row(
             modifier = Modifier
                 .heightIn(min = RecentChipHeight)
-                .clickable(onClickLabel = "Search again", role = Role.Button, onClick = onClick)
+                .clickable(onClickLabel = stringResource(R.string.search_again), role = Role.Button, onClick = onClick)
                 .padding(start = Spacing.m, end = Spacing.xs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -547,12 +530,12 @@ private fun RecentQueryChip(
         Box(
             modifier = Modifier
                 .size(RecentChipHeight)
-                .clickable(onClickLabel = "Remove “$query”", role = Role.Button, onClick = onDelete),
+                .clickable(onClickLabel = stringResource(R.string.search_remove_cd, query), role = Role.Button, onClick = onDelete),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = Icons.Rounded.Close,
-                contentDescription = "Remove “$query”",
+                contentDescription = stringResource(R.string.search_remove_cd, query),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(RecentChipCloseIcon),
             )
@@ -576,10 +559,10 @@ fun HistoryRecordItem(
     val tool = remember(history.toolRoute) { ToolRegistry.forRouteKey(history.toolRoute) }
 
     TcRow(
-        title = history.toolName,
-        subtitle = resultPreview.ifEmpty { null }?.let { "Result $it" },
+        title = tool?.let { stringResource(it.nameRes) } ?: history.toolName,
+        subtitle = resultPreview.ifEmpty { null }?.let { stringResource(R.string.history_result_preview, it) },
         onClick = onClick,
-        onClickLabel = "Restore",
+        onClickLabel = stringResource(R.string.history_restore),
         leading = {
             if (tool != null) {
                 ToolIcon(tool = tool, size = Sizes.glyph)
@@ -611,10 +594,10 @@ fun SearchItem(
     onClick: () -> Unit
 ) {
     TcRow(
-        title = tool.name,
-        subtitle = tool.category.title,
+        title = stringResource(tool.nameRes),
+        subtitle = stringResource(tool.category.titleRes),
         onClick = onClick,
-        onClickLabel = "Open",
+        onClickLabel = stringResource(R.string.action_open),
         leading = { ToolIcon(tool = tool, size = Sizes.glyph) },
     )
 }
@@ -624,7 +607,8 @@ fun SearchItem(
 private fun SearchScreenResultsPreview() {
     TrueCalcTheme {
         SearchScreenContent(
-            query = TextFieldValue("loan"),
+            query = TextFieldValue("home loan 25 lakh 8.5% 20 saal"),
+            answers = com.brohit.truecalc.domain.calc.ask.Assistant.answers("home loan 25 lakh 8.5% 20 saal"),
             filteredTools = ToolRegistry.search("loan"),
             filteredHistory = emptyList(),
             recentQueries = emptyList(),
