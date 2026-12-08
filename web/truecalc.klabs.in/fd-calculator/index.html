@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FD Calculator India: Fixed Deposit Maturity Amount and Interest | TrueCalc</title>
+<meta name="description" content="Free FD calculator. Enter deposit, interest rate and tenure to see maturity amount and interest earned, with monthly, quarterly, half-yearly, yearly or daily compounding.">
+<link rel="canonical" href="https://truecalc.klabs.in/fd-calculator/">
+<meta name="theme-color" content="#1C1E1F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TrueCalc">
+<meta property="og:title" content="FD Calculator India: Fixed Deposit Maturity Amount and Interest | TrueCalc">
+<meta property="og:description" content="Free FD calculator. Enter deposit, interest rate and tenure to see maturity amount and interest earned, with monthly, quarterly, half-yearly, yearly or daily compounding.">
+<meta property="og:url" content="https://truecalc.klabs.in/fd-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"FD Calculator","url":"https://truecalc.klabs.in/fd-calculator/","description":"Free FD calculator. Enter deposit, interest rate and tenure to see maturity amount and interest earned, with monthly, quarterly, half-yearly, yearly or daily compounding.","applicationCategory":"FinanceApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":"en-IN","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"isPartOf":{"@type":"WebSite","name":"TrueCalc","url":"https://truecalc.klabs.in/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I calculate FD maturity amount?","acceptedAnswer":{"@type":"Answer","text":"Use A = P x (1 + r/n)^(n x t). Enter your deposit, the annual rate, the tenure and the compounding frequency, and the calculator does it for you."}},{"@type":"Question","name":"Which compounding frequency should I choose?","acceptedAnswer":{"@type":"Answer","text":"Most banks in India compound FD interest quarterly. Check your FD terms, since some use monthly, half-yearly or yearly compounding."}},{"@type":"Question","name":"Is FD interest taxable?","acceptedAnswer":{"@type":"Answer","text":"Yes. Interest is added to your income and taxed at your slab rate. Banks may deduct TDS when the interest crosses a limit. These figures are before tax."}},{"@type":"Question","name":"Why is my bank's maturity value slightly different?","acceptedAnswer":{"@type":"Answer","text":"Banks round interest at each period, may count days exactly, and may compound on different dates. Small differences of a few rupees are normal."}}]}]</script>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a href="/"><svg viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" fill="#1C1E1F"/><rect x="26" y="24" width="56" height="18" rx="4" fill="#F6F6F2"/><rect x="26" y="50" width="16" height="16" rx="4" fill="#5A5E60"/><rect x="46" y="50" width="16" height="16" rx="4" fill="#5A5E60"/><rect x="66" y="50" width="16" height="36" rx="4" fill="#F4C24A"/><rect x="26" y="70" width="36" height="16" rx="4" fill="#5A5E60"/></svg>TrueCalc</a><nav><a href="/emi-calculator/">EMI</a><a href="/gst-calculator/">GST</a><a href="/fd-calculator/">FD</a></nav></div>
+<main>
+<h1>FD Calculator</h1>
+<p class="lead">Maturity amount and interest earned on a fixed deposit, for any compounding frequency.</p>
+<section class="card" aria-label="Calculator">
+<div class="grid">
+<div class="field"><label for="p">Deposit amount (&#8377;)</label><input id="p" inputmode="decimal" value="100000"></div>
+<div class="field"><label for="r">Interest rate (% per year)</label><input id="r" inputmode="decimal" value="7"></div>
+<div class="field"><label for="t">Tenure</label><input id="t" inputmode="decimal" value="5"></div>
+<div class="field"><label>Tenure unit</label><div class="seg" id="u"><button type="button" data-v="y" aria-pressed="true">Years</button><button type="button" data-v="m" aria-pressed="false">Months</button></div></div>
+<div class="field full"><label for="n">Compounding</label><select id="n"><option value="12">Monthly</option><option value="4" selected>Quarterly</option><option value="2">Half-yearly</option><option value="1">Yearly</option><option value="365">Daily</option></select></div>
+</div>
+<div class="readout" aria-live="polite"><div class="k">Maturity amount</div><div class="big" id="amt">-</div>
+<div class="rows"><div class="row"><span>Amount invested</span><span id="inv">-</span></div><div class="row"><span>Interest earned</span><span id="int">-</span></div></div></div>
+<div class="err" id="err" role="alert"></div>
+</section>
+<div class="cta"><p>Prefer an app? TrueCalc works offline, has no ads, and lets you type a question like "emi 25 lakh 9% 20 years".</p><a class="btn" href="https://play.google.com/store/apps/details?id=com.brohit.truecalc&amp;referrer=utm_source%3Dweb%26utm_medium%3Dfd-calculator" rel="noopener">Get the app on Google Play</a></div>
+<article>
+<h2>How FD maturity is calculated</h2>
+<p>A fixed deposit (FD) earns compound interest: interest is added to your balance at regular intervals, and later interest is earned on that larger balance. The more often it compounds, the slightly higher your return.</p>
+<div class="formula">A = P &times; (1 + r / n)<sup>n &times; t</sup></div>
+<p><code>P</code> is the deposit, <code>r</code> the annual rate as a decimal (7% = 0.07), <code>n</code> the number of compounding periods per year (monthly 12, quarterly 4, half-yearly 2, yearly 1, daily 365) and <code>t</code> the tenure in years. The interest earned is A &minus; P. This is the same formula the TrueCalc app uses. Most Indian banks compound FD interest quarterly, so that is the default here.</p>
+<h2>Worked example</h2>
+<p>Deposit &#8377;1,00,000 at 7% for 5 years, compounded quarterly. Then r / n = 0.0175 and n &times; t = 20, so A = 1,00,000 &times; 1.0175<sup>20</sup> &asymp; <strong>&#8377;1,41,478</strong>, an interest of about &#8377;41,478.</p>
+<table><tr><th>Compounding</th><th>Maturity amount</th></tr>
+<tr><td>Yearly</td><td>&#8377;1,40,255</td></tr><tr><td>Quarterly</td><td>&#8377;1,41,478</td></tr><tr><td>Daily</td><td>&#8377;1,41,902</td></tr></table>
+<p>The gap between yearly and daily is small, which is why the rate and the tenure matter far more than the compounding frequency.</p>
+<h2>Things the result does not include</h2>
+<ul><li><strong>Tax.</strong> FD interest is taxable as per your income slab, and banks may deduct TDS above certain limits. This calculator shows pre-tax figures.</li>
+<li><strong>Payout FDs.</strong> If you take interest monthly or quarterly instead of reinvesting it, you do not get compounding, and the total is lower than the maturity amount shown.</li>
+<li><strong>Premature withdrawal.</strong> Banks usually apply a penalty to the rate.</li></ul>
+<h2>Frequently asked questions</h2>
+<details><summary>How do I calculate FD maturity amount?</summary><p>Use A = P x (1 + r/n)^(n x t). Enter your deposit, the annual rate, the tenure and the compounding frequency, and the calculator does it for you.</p></details>
+<details><summary>Which compounding frequency should I choose?</summary><p>Most banks in India compound FD interest quarterly. Check your FD terms, since some use monthly, half-yearly or yearly compounding.</p></details>
+<details><summary>Is FD interest taxable?</summary><p>Yes. Interest is added to your income and taxed at your slab rate. Banks may deduct TDS when the interest crosses a limit. These figures are before tax.</p></details>
+<details><summary>Why is my bank's maturity value slightly different?</summary><p>Banks round interest at each period, may count days exactly, and may compound on different dates. Small differences of a few rupees are normal.</p></details>
+</article>
+<div class="cta"><a class="btn" href="https://play.google.com/store/apps/details?id=com.brohit.truecalc&amp;referrer=utm_source%3Dweb%26utm_medium%3Dfd-calculator" rel="noopener">Get the app on Google Play</a></div>
+</main>
+<footer>TrueCalc &middot; <a href="/">All calculators</a> &middot; <a href="https://github.com/rollychop/TrueCalc/blob/master/PRIVACY.md">Privacy</a><br>Results are estimates for planning, not financial advice. Calculations run in your browser; nothing is sent anywhere.</footer>
+</div>
+<script src="/assets/calc.js"></script>
+<script>
+(function(){
+var unit=TC.seg("u",calc);
+function calc(){
+ var P=TC.val("p"),R=TC.val("r"),T=TC.val("t"),n=Number(document.getElementById("n").value),y=unit()==="y"?T:T/12;
+ var ok=P>0&&R>=0&&R<=100&&y>0&&y<=100;
+ TC.set("err",ok?"":"Enter a deposit above 0, a rate from 0 to 100 and a tenure up to 100 years.");
+ if(!ok){["amt","inv","int"].forEach(function(i){TC.set(i,"-")});return}
+ var x=TC.fd(P,R,y,n);
+ TC.set("amt",TC.inr(x.amount));TC.set("inv",TC.inr(x.principal));TC.set("int",TC.inr(x.interest));
+}
+TC.watch(["p","r","t"],calc);document.getElementById("n").addEventListener("change",calc);calc();
+})();
+</script>
+</body>
+</html>
