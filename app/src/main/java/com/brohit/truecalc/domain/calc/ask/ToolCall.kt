@@ -29,9 +29,11 @@ object ToolNames {
     const val CONVERT_UNITS = "convert_units"
     const val AGE = "calculate_age"
     const val DATES = "calculate_dates"
+    const val SIP = "calculate_sip"
 
     private val toolIds = mapOf(
         EMI to "emi",
+        SIP to "sip",
         COMPOUND_INTEREST to "compound_interest",
         SIMPLE_INTEREST to "simple_interest",
         FIXED_DEPOSIT to "fixed_deposit",

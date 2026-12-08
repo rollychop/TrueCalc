@@ -38,3 +38,9 @@
 {"query": "sona ka bhav kya hai", "expected": []}
 {"query": "fd ya rd kaunsa better hai", "expected": []}
 {"query": "bmi 70 kg", "expected": []}
+{"query": "5000 monthly sip 15 saal 12% 10% step up", "expected": [{"name": "calculate_sip", "arguments": {"amount": 5000, "annual_return": 12, "years": 15, "step_up_percent": 10}}]}
+{"query": "har mahine 2000 ki sip 14% 20 saal", "expected": [{"name": "calculate_sip", "arguments": {"amount": 2000, "annual_return": 14, "years": 20}}]}
+{"query": "mutual fund mein 50k ek baar 11% 7 saal", "expected": [{"name": "calculate_sip", "arguments": {"mode": "LUMPSUM", "amount": 50000, "annual_return": 11, "years": 7}}]}
+{"query": "sip 3k 12% 36 mahine", "expected": [{"name": "calculate_sip", "arguments": {"amount": 3000, "annual_return": 12, "years": 3}}]}
+{"query": "home loan 30 lakh 8.5% 20 saal extra 5000 every month", "expected": [{"name": "calculate_emi", "arguments": {"principal": 3000000, "annual_rate": 8.5, "tenure": 20, "extra_payment": 5000, "extra_payment_frequency": "MONTHLY"}}]}
+{"query": "sip 5000 12%", "expected": []}

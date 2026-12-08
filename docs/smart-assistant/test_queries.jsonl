@@ -57,3 +57,5 @@
 {"query": "set an alarm for 6 am", "expected": []}
 {"query": "convert 30 celsius to fahrenheit", "expected": [{"name": "convert_units", "arguments": {"value": 30, "category": "temperature", "from_unit": "c", "to_unit": "f"}}]}
 {"query": "which mutual fund is best", "expected": []}
+{"query": "sip 10000 12% 10y", "expected": [{"name": "calculate_sip", "arguments": {"amount": 10000, "annual_return": 12, "years": 10}}]}
+{"query": "1 lakh lumpsum 12% 10 years", "expected": [{"name": "calculate_sip", "arguments": {"mode": "LUMPSUM", "amount": 100000, "annual_return": 12, "years": 10}}]}

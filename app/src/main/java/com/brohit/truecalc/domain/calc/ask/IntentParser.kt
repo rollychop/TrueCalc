@@ -62,11 +62,12 @@ object IntentParser {
 
     // ---------------------------------------------------------------- intent
 
-    private enum class Intent { Emi, CompoundInterest, SimpleInterest, FixedDeposit, RecurringDeposit, Bmi, Calories, IdealWeight, Discount, Gst, Split, Age, Dates }
+    private enum class Intent { Emi, Sip,CompoundInterest, SimpleInterest, FixedDeposit, RecurringDeposit, Bmi, Calories, IdealWeight, Discount, Gst, Split, Age, Dates }
 
     /** Words that name a tool outright. */
     private val strong: Map<Intent, Regex> = mapOf(
         Intent.Emi to Regex("""\b(?:emis?|equated monthly)\b"""),
+        Intent.Sip to Regex("""\b(?:sips?|systematic investment(?: plan)?|mutual funds?|mf|lump ?sum|step[- ]?up sip)\b"""),
         Intent.CompoundInterest to Regex("""\b(?:compound interest|ci|chakra ?vri(?:d|dd)hi(?: byaj)?)\b"""),
         Intent.SimpleInterest to Regex("""\b(?:simple interest|si|saral byaj|sadharan byaj|flat interest)\b"""),
         Intent.FixedDeposit to Regex("""\b(?:fds?|fixed deposits?|term deposits?)\b"""),
@@ -115,6 +116,7 @@ object IntentParser {
         val slots = SlotText(text)
         val call = when (intentOf(text)) {
             Intent.Emi -> emi(slots)
+            Intent.Sip -> sip(slots)
             Intent.CompoundInterest -> interest(slots, ToolNames.COMPOUND_INTEREST)
             Intent.SimpleInterest -> interest(slots, ToolNames.SIMPLE_INTEREST)
             Intent.FixedDeposit -> interest(slots, ToolNames.FIXED_DEPOSIT)
@@ -224,13 +226,80 @@ object IntentParser {
 
     private fun unit(inYears: Boolean) = if (inYears) "years" else "months"
 
+    /** "prepay 2 lakh after 1 year", "part payment of 50000 in month 18". */
+    private val prepayOnce = Regex(
+        """\b(?:pre[- ]?pay(?:ment)?|part[- ]?pay(?:ment)?)\s*(?:of\s*)?$N(?:\s*(?:after|in|at)\s*(?:month\s*(\d{1,3})|(\d{1,3})\s*(years?|yrs?|y|months?|m)\b))?""",
+    )
+
+    /** "extra 5000 every month", "extra payment of 1 lakh yearly". */
+    private val prepayExtra = Regex(
+        """\bextra\s*(?:payment\s*)?(?:of\s*)?$N\s*(?:every|per|each|a|har)?\s*(months?|monthly|years?|yearly|annually)\b""",
+    )
+    private val reduceEmi = Regex("""\breduce (?:the )?emi\b""")
+    private val reduceTenure = Regex("""\breduce (?:the )?(?:tenure|term)\b""")
+
     private fun emi(s: SlotText): ToolCall? {
+        // Prepayment phrases first: they carry their own amounts and durations.
+        val once = s.takeAll(prepayOnce)
+        val extra = s.takeAll(prepayExtra)
+        if (once.size > 1 || extra.size > 1) return null
+        val lowerEmi = s.take(reduceEmi) != null
+        val lowerTenure = s.take(reduceTenure) != null
+        if (lowerEmi && lowerTenure) return null
+
         val m = money(s) ?: return null
         if (m.compounding != null) return null
-        return ToolCall(
-            ToolNames.EMI,
-            mapOf("principal" to m.amount, "annual_rate" to m.rate, "tenure" to m.time, "tenure_unit" to unit(m.inYears)),
+        val args = linkedMapOf("principal" to m.amount, "annual_rate" to m.rate, "tenure" to m.time, "tenure_unit" to unit(m.inYears))
+        once.firstOrNull()?.let { p ->
+            val (amount, monthText, n, unitWord) = p.destructured
+            val month = when {
+                monthText.isNotEmpty() -> monthText.toInt()
+                n.isNotEmpty() -> if (unitWord.startsWith("y")) n.toInt() * 12 else n.toInt()
+                else -> 12
+            }
+            if (month < 1) return null
+            args["prepayment"] = Num.plain(amount)
+            args["prepayment_month"] = month.toString()
+        }
+        extra.firstOrNull()?.let { p ->
+            args["extra_payment"] = Num.plain(p.groupValues[1])
+            args["extra_payment_frequency"] = if (p.groupValues[2].startsWith("month")) "MONTHLY" else "YEARLY"
+        }
+        if (lowerEmi) args["prepayment_mode"] = "REDUCE_EMI"
+        return ToolCall(ToolNames.EMI, args)
+    }
+
+    // ---------------------------------------------------------------- SIP
+
+    private val lumpsum = Regex("""\b(?:lump ?sum|one[- ]time|ek baar)\b""")
+    private val stepUp = Regex(
+        """$N\s*(?:%|percent)\s*(?:yearly\s*|annual\s*|every year\s*)?(?:step[- ]?up|increase|top[- ]?up|hike|badhao)|\b(?:step[- ]?up|top[- ]?up)\s*(?:of|by|@)?\s*$N\s*(?:%|percent)""",
+    )
+    private val sipYearly = Regex("""\b(?:every|per|each|a|har)\s+years?\b|\byearly\b|\bannual(?:ly)?\b""")
+
+    private fun sip(s: SlotText): ToolCall? {
+        val isLumpsum = s.contains(lumpsum)
+        val steps = s.takeAll(stepUp).map { it.groupValues.drop(1).first { g -> g.isNotEmpty() } }
+        if (steps.size > 1 || (isLumpsum && steps.isNotEmpty())) return null
+        // A step-up is yearly by definition; "every year" then describes it, not the SIP.
+        if (steps.isNotEmpty()) s.takeAll(sipYearly)
+        val m = money(s) ?: return null
+        if (m.compounding != null) return null
+        if (isLumpsum && m.frequencies.isNotEmpty()) return null
+        if (!isLumpsum && m.frequencies.any { it != Freq.Monthly }) return null
+        val years = when {
+            m.inYears -> m.time.toIntOrNull()
+            else -> m.time.toIntOrNull()?.takeIf { it % 12 == 0 }?.div(12)
+        } ?: return null
+        if (years !in 1..99) return null
+        val step = steps.firstOrNull()
+        if (step != null && step.toDouble() > 100) return null
+        val args = linkedMapOf(
+            "mode" to if (isLumpsum) "LUMPSUM" else "SIP",
+            "amount" to m.amount, "annual_return" to m.rate, "years" to years.toString(),
         )
+        step?.let { args["step_up_percent"] = Num.plain(it) }
+        return ToolCall(ToolNames.SIP, args)
     }
 
     private fun interest(s: SlotText, name: String): ToolCall? {

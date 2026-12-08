@@ -79,6 +79,9 @@ class IntentParserTest {
     fun answersOpenTheirTool_withRestorationKeys() {
         val queries = mapOf(
             "emi 25 lakh 8.5% 20 years" to setOf("principal", "rate", "term", "isTermInYears"),
+            "5000 monthly sip 15 saal 12% 10% step up" to setOf("mode", "amount", "rate", "years", "stepUp"),
+            "home loan 25 lakh 9% 20 years prepay 2 lakh after 1 year" to
+                setOf("principal", "rate", "term", "isTermInYears", "prepayOnce", "prepayOnceMonth"),
             "ci 1 lakh 7% 5 years quarterly" to setOf("principal", "rate", "time", "isTimeInYears", "frequency"),
             "simple interest 1 lakh 7% 5 years" to setOf("principal", "rate", "time", "isTimeInYears"),
             "fd 2 lakh 7% 5 yrs" to setOf("principal", "rate", "time", "isTimeInYears", "frequency"),

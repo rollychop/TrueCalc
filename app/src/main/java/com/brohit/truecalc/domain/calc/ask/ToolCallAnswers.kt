@@ -21,6 +21,8 @@ import com.brohit.truecalc.domain.calc.QuickAnswer
 import com.brohit.truecalc.domain.calc.QuickAnswers
 import com.brohit.truecalc.domain.calc.RecurringDepositCalc
 import com.brohit.truecalc.domain.calc.RecurringInterval
+import com.brohit.truecalc.domain.calc.SipCalc
+import com.brohit.truecalc.domain.calc.SipMode
 import com.brohit.truecalc.domain.calc.SplitBillCalc
 import com.brohit.truecalc.domain.calc.UnitCategory
 import java.time.LocalDate
@@ -75,13 +77,48 @@ fun ToolCall.toQuickAnswer(today: LocalDate = LocalDate.now()): QuickAnswer? {
                 val term = duration(a.getValue("tenure"), a["tenure_unit"])
                 QuickAnswer(
                     toolId = id,
-                    inputs = mapOf(
-                        "principal" to a.getValue("principal"), "rate" to a.getValue("annual_rate"),
-                        "term" to a.getValue("tenure"), "isTermInYears" to inYears.toString(),
-                    ),
+                    inputs = buildMap {
+                        put("principal", a.getValue("principal")); put("rate", a.getValue("annual_rate"))
+                        put("term", a.getValue("tenure")); put("isTermInYears", inYears.toString())
+                        // Prepayment fields: the EMI screen works out the interest saved.
+                        a["prepayment"]?.let { put("prepayOnce", it); put("prepayOnceMonth", a["prepayment_month"] ?: "12") }
+                        a["extra_payment"]?.let { put("prepayExtra", it); put("prepayExtraFrequency", a["extra_payment_frequency"] ?: "MONTHLY") }
+                        a["prepayment_mode"]?.let { put("prepayMode", it) }
+                    },
                     question = "EMI on ${money(a.getValue("principal"))} at ${a["annual_rate"]}% for $term",
                     answer = "${money(result.monthlyPayment)}/month",
-                    understood = listOf("Loan" to money(a.getValue("principal")), "Rate" to "${a["annual_rate"]}%", "Tenure" to term),
+                    understood = listOfNotNull(
+                        "Loan" to money(a.getValue("principal")), "Rate" to "${a["annual_rate"]}%", "Tenure" to term,
+                        a["prepayment"]?.let { "Prepay" to "${money(it)} in month ${a["prepayment_month"] ?: "12"}" },
+                        a["extra_payment"]?.let {
+                            "Extra" to "${money(it)} ${if (a["extra_payment_frequency"] == "YEARLY") "yearly" else "monthly"}"
+                        },
+                    ),
+                )
+            }
+            ToolNames.SIP -> {
+                val mode = SipMode.valueOf(a["mode"] ?: "SIP")
+                val step = a["step_up_percent"].orEmpty()
+                val result = SipCalc.calculate(mode, a.getValue("amount"), a.getValue("annual_return"), a.getValue("years"), step)
+                if (result.futureValue <= 0) return null
+                val years = duration(a.getValue("years"), "years")
+                QuickAnswer(
+                    toolId = id,
+                    inputs = mapOf(
+                        "mode" to mode.name, "amount" to a.getValue("amount"), "rate" to a.getValue("annual_return"),
+                        "years" to a.getValue("years"), "stepUp" to step,
+                    ),
+                    question = when (mode) {
+                        SipMode.SIP -> "SIP of ${money(a.getValue("amount"))}/month at ${a["annual_return"]}% for $years" +
+                            if (step.isNotEmpty()) ", +$step% a year" else ""
+                        SipMode.LUMPSUM -> "Lumpsum ${money(a.getValue("amount"))} at ${a["annual_return"]}% for $years"
+                    },
+                    answer = money(result.futureValue),
+                    understood = listOfNotNull(
+                        (if (mode == SipMode.SIP) "Monthly" else "Lumpsum") to money(a.getValue("amount")),
+                        "Return" to "${a["annual_return"]}%", "Time" to years,
+                        if (step.isNotEmpty()) "Step-up" to "$step%/yr" else null,
+                    ),
                 )
             }
             ToolNames.COMPOUND_INTEREST, ToolNames.SIMPLE_INTEREST, ToolNames.FIXED_DEPOSIT -> interestAnswer(id)
