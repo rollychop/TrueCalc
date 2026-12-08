@@ -70,7 +70,6 @@ import com.brohit.truecalc.ui.navigation.withRestorationJson
 import com.brohit.truecalc.ui.screens.favorites.FavoritesViewModel
 import com.brohit.truecalc.domain.calc.QuickAnswer
 import com.brohit.truecalc.ui.navigation.toRoute
-import com.brohit.truecalc.ui.theme.numberLarge
 import com.brohit.truecalc.ui.theme.forValue
 import com.brohit.truecalc.domain.calc.QuerySuggestion
 import com.brohit.truecalc.domain.calc.QuerySuggestions
@@ -106,16 +105,16 @@ fun SearchScreen(
     val filteredHistory by viewModel.filteredHistory.collectAsStateWithLifecycle()
     val recentQueries by viewModel.recentQueries.collectAsStateWithLifecycle()
     val suggestedTools by viewModel.suggestedTools.collectAsStateWithLifecycle()
-    val quickAnswer by viewModel.quickAnswer.collectAsStateWithLifecycle()
+    val answers by viewModel.answers.collectAsStateWithLifecycle()
     val suggestions by viewModel.suggestions.collectAsStateWithLifecycle()
     val fillQuery: (String) -> Unit = { q -> viewModel.filter(TextFieldValue(q, TextRange(q.length))) }
 
     SearchScreenContent(
-        quickAnswer = quickAnswer,
+        answers = answers,
         suggestions = suggestions,
         onSuggestionClick = fillQuery,
-        onQuickAnswerClick = { answer ->
-            viewModel.addRecentQuery(query.text)
+        onAnswerClick = { answer ->
+            viewModel.onAnswerOpened(answer)
             val route = com.brohit.truecalc.core.ToolLink.Target(answer.toolId, answer.inputs).toRoute()
             if (route != null) navigator.navigate(route)
         },
@@ -126,7 +125,7 @@ fun SearchScreen(
         suggestedTools = suggestedTools,
         onQueryChange = { viewModel.filter(it) },
         onBack = { navigator.navigateUp() },
-        onSearch = { viewModel.addRecentQuery(query.text) },
+        onSearch = { viewModel.onSubmit() },
         onRecentSearchClick = { q ->
             viewModel.filter(TextFieldValue(q, TextRange(q.length)))
         },
@@ -168,8 +167,8 @@ fun SearchScreenContent(
     onClearRecent: () -> Unit,
     onToolClick: (ToolSpec) -> Unit,
     onHistoryClick: (CalculationHistory) -> Unit,
-    quickAnswer: QuickAnswer? = null,
-    onQuickAnswerClick: (QuickAnswer) -> Unit = {},
+    answers: List<QuickAnswer> = emptyList(),
+    onAnswerClick: (QuickAnswer) -> Unit = {},
     suggestions: List<QuerySuggestion> = emptyList(),
     onSuggestionClick: (String) -> Unit = {},
 ) {
@@ -191,7 +190,26 @@ fun SearchScreenContent(
             contentPadding = PaddingValues(start = Spacing.l, end = Spacing.l, bottom = Spacing.l),
         ) {
             if (query.text.isBlank()) {
-                item(key = "try_header") { TcSectionLabel("Try") }
+                item(key = "ask_header") { TcSectionLabel("Ask in plain words") }
+                item(key = "ask_hint") {
+                    Text(
+                        text = "Type a question with its numbers. The answer opens the right calculator, filled in. Works offline.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = Spacing.s),
+                    )
+                }
+                item(key = "ask_chips") {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+                        verticalArrangement = Arrangement.spacedBy(Spacing.s),
+                    ) {
+                        QuerySuggestions.askExamples.forEach { example ->
+                            ExampleChip(text = example, onClick = { onSuggestionClick(example) })
+                        }
+                    }
+                }
+                item(key = "try_header") { TcSectionLabel("Try", Modifier.padding(top = Spacing.s)) }
                 item(key = "try_chips") {
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(Spacing.s),
@@ -232,18 +250,23 @@ fun SearchScreenContent(
                 }
                 toolSection("Suggested tools", "suggested", suggestedTools, onToolClick)
             } else {
-                if (quickAnswer != null) {
-                    item(key = "quick_answer") {
-                        QuickAnswerCard(
-                            answer = quickAnswer,
-                            onClick = { onQuickAnswerClick(quickAnswer) },
-                            modifier = Modifier.padding(top = Spacing.s),
+                if (answers.isNotEmpty()) {
+                    item(key = "answers_header") {
+                        TcSectionLabel(if (answers.size == 1) "Answer" else "Answers", Modifier.padding(top = Spacing.s))
+                    }
+                }
+                answers.forEachIndexed { index, answer ->
+                    item(key = "answer_$index") {
+                        AskAnswerCard(
+                            answer = answer,
+                            onOpen = { onAnswerClick(answer) },
+                            modifier = Modifier.padding(bottom = Spacing.s),
                         )
                     }
                 }
                 if (suggestions.isNotEmpty()) {
                     item(key = "suggestions_header") {
-                        TcSectionLabel(if (quickAnswer == null) "Did you mean" else "More like this", Modifier.padding(top = Spacing.s))
+                        TcSectionLabel(if (answers.isEmpty()) "Did you mean" else "More like this", Modifier.padding(top = Spacing.s))
                     }
                     item(key = "suggestions_panel") {
                         TcPanel(modifier = Modifier.fillMaxWidth()) {
@@ -272,7 +295,7 @@ fun SearchScreenContent(
                     }
                 }
 
-                if (quickAnswer == null && suggestions.isEmpty() && filteredTools.isEmpty() && filteredHistory.isEmpty()) {
+                if (answers.isEmpty() && suggestions.isEmpty() && filteredTools.isEmpty() && filteredHistory.isEmpty()) {
                     item(key = "no_results") {
                         Box(
                             Modifier
@@ -356,49 +379,6 @@ private fun ExampleChip(text: String, onClick: () -> Unit) {
     }
 }
 
-/** A compact readout with the instant answer; tapping opens the tool with the inputs filled in. */
-@Composable
-private fun QuickAnswerCard(answer: QuickAnswer, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val colors = TcTheme.colors
-    val toolName = ToolRegistry.byId(answer.toolId)?.name.orEmpty()
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(MaterialTheme.shapes.large)
-            .background(colors.readout)
-            .clickable(onClickLabel = "Open in $toolName", onClick = onClick)
-            .padding(horizontal = Spacing.xl, vertical = Spacing.l),
-    ) {
-        Box(
-            Modifier
-                .size(width = 20.dp, height = 3.dp)
-                .clip(MaterialTheme.shapes.extraSmall)
-                .background(colors.signal)
-        )
-        Text(
-            text = answer.question,
-            style = MaterialTheme.typography.bodyMedium,
-            color = colors.onReadoutMuted,
-            modifier = Modifier.padding(top = Spacing.m),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            text = answer.answer,
-            style = MaterialTheme.typography.numberLarge.forValue(answer.answer),
-            color = colors.onReadout,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            text = "Open in $toolName",
-            style = MaterialTheme.typography.labelLarge,
-            color = colors.signal,
-            modifier = Modifier.padding(top = Spacing.s),
-        )
-    }
-}
-
 private fun LazyListScope.toolSection(
     title: String,
     keyPrefix: String,
@@ -474,7 +454,7 @@ fun SearchTopBar(
                     Box(Modifier.weight(1f)) {
                         if (query.text.isEmpty()) {
                             Text(
-                                text = "Search tools or calculate",
+                                text = "Search tools or ask a question",
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = scheme.onSurfaceVariant,
                                 maxLines = 1,
@@ -624,7 +604,8 @@ fun SearchItem(
 private fun SearchScreenResultsPreview() {
     TrueCalcTheme {
         SearchScreenContent(
-            query = TextFieldValue("loan"),
+            query = TextFieldValue("home loan 25 lakh 8.5% 20 saal"),
+            answers = com.brohit.truecalc.domain.calc.ask.Assistant.answers("home loan 25 lakh 8.5% 20 saal"),
             filteredTools = ToolRegistry.search("loan"),
             filteredHistory = emptyList(),
             recentQueries = emptyList(),

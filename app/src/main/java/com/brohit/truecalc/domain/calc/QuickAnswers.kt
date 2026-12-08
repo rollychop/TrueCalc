@@ -1,5 +1,8 @@
 package com.brohit.truecalc.domain.calc
 
+import com.brohit.truecalc.domain.calc.ask.IntentParser
+import com.brohit.truecalc.domain.calc.ask.toQuickAnswer
+
 /**
  * An instant answer for a search query, plus the tool and inputs that reproduce it (the same keys
  * the tool stores in `restorationJson`), so tapping it opens the tool already filled in.
@@ -11,6 +14,8 @@ data class QuickAnswer(
     val question: String,
     /** The answer, e.g. "450". */
     val answer: String,
+    /** The inputs as understood, label to value ("Amount" to "₹25,00,000"), for the Ask card. */
+    val understood: List<Pair<String, String>> = emptyList(),
 )
 
 /**
@@ -35,8 +40,12 @@ object QuickAnswers {
 
     fun answer(query: String): QuickAnswer? {
         val q = normalize(query)
-        if (q.isEmpty() || q.length > 60) return null
-        return percent(q) ?: gst(q) ?: emi(q) ?: convert(q) ?: arithmetic(q)
+        if (q.isEmpty()) return null
+        if (q.length <= 60) {
+            (percent(q) ?: gst(q) ?: emi(q) ?: convert(q) ?: arithmetic(q))?.let { return it }
+        }
+        // Everything else in plain words ("fd 2 lakh 7% 5 yrs", "bmi 72kg 175cm").
+        return IntentParser.parse(query).singleOrNull()?.toQuickAnswer()
     }
 
     /** Leading question words people type before the maths ("what is 5% of 100?"). */
@@ -129,23 +138,43 @@ object QuickAnswers {
         )
     }
 
-    private fun convert(q: String): QuickAnswer? {
+    /** A whole-query unit conversion such as `5 km to mi`, matched on [normalize]d text. */
+    internal data class Conversion(
+        val valueText: String,
+        val category: UnitCategory,
+        val from: MeasureUnit,
+        val to: MeasureUnit,
+    )
+
+    /** The conversion [q] (already [normalize]d) asks for, or null. Both units must share a category. */
+    internal fun matchConversion(q: String): Conversion? {
         val m = conversion.matchEntire(q) ?: return null
         val (valueText, fromText, toText) = m.destructured
-        val value = valueText.toDoubleOrNull() ?: return null
+        valueText.toDoubleOrNull() ?: return null
         for (category in UnitCategory.entries) {
             val from = unitFor(category, fromText) ?: continue
             val to = unitFor(category, toText) ?: continue
-            val result = UnitConverter.convert(value, from, to)
-            return QuickAnswer(
-                toolId = "unit_converter",
-                inputs = mapOf("category" to category.key, "from" to from.id, "to" to to.id, "value" to valueText),
-                question = "${UnitConverter.format(value)} ${from.symbol} in ${to.name.substringBefore(" (").lowercase()}",
-                answer = "${UnitConverter.format(result)} ${to.symbol}",
-            )
+            return Conversion(valueText, category, from, to)
         }
         return null
     }
+
+    internal fun conversionAnswer(c: Conversion): QuickAnswer {
+        val value = c.valueText.toDouble()
+        val result = UnitConverter.convert(value, c.from, c.to)
+        return QuickAnswer(
+            toolId = "unit_converter",
+            inputs = mapOf("category" to c.category.key, "from" to c.from.id, "to" to c.to.id, "value" to c.valueText),
+            question = "${UnitConverter.format(value)} ${c.from.symbol} in ${c.to.name.substringBefore(" (").lowercase()}",
+            answer = "${UnitConverter.format(result)} ${c.to.symbol}",
+            understood = listOf(
+                "Value" to "${UnitConverter.format(value)} ${c.from.symbol}",
+                "To" to c.to.name,
+            ),
+        )
+    }
+
+    private fun convert(q: String): QuickAnswer? = matchConversion(q)?.let(::conversionAnswer)
 
     private fun arithmetic(q: String): QuickAnswer? {
         if (!arithmetic.matches(q) || !hasOperatorBetweenNumbers.containsMatchIn(q)) return null
