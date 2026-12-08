@@ -14,10 +14,16 @@ import com.brohit.truecalc.core.TextUtils.toFixed2INR
 import com.brohit.truecalc.data.data_source.local.room.entity.FixedCharge
 import com.brohit.truecalc.domain.FixedChargesRepository
 import com.brohit.truecalc.domain.HistoryManager
+import com.brohit.truecalc.domain.calc.CalcFormat
 import com.brohit.truecalc.domain.calc.EmiCalc
 import com.brohit.truecalc.domain.calc.EmiCharge
 import com.brohit.truecalc.domain.calc.EmiMonthRow
+import com.brohit.truecalc.domain.calc.EmiPrepayment
+import com.brohit.truecalc.domain.calc.EmiPrepaymentCalc
+import com.brohit.truecalc.domain.calc.EmiPrepaymentResult
 import com.brohit.truecalc.domain.calc.EmiYearRow
+import com.brohit.truecalc.domain.calc.PrepaymentFrequency
+import com.brohit.truecalc.domain.calc.PrepaymentMode
 import com.brohit.truecalc.domain.model.TextFieldState
 import com.brohit.truecalc.ui.navigation.Route
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -62,6 +68,53 @@ class EmiCalculatorInputState {
         },
         maxChar = 4
     )
+
+    // ---- Prepayment (all optional) ----
+
+    /** One-time prepayment amount. */
+    val prepayOnce = TextFieldState(validator = ::isBlankOrPositive, maxChar = 15)
+
+    /** Month of the loan (1 = first EMI) in which [prepayOnce] is paid; blank means [DEFAULT_PREPAY_MONTH]. */
+    val prepayOnceMonth = TextFieldState(
+        validator = { it.isEmpty() || it.toIntOrNull() in 1..MAX_TERM_MONTHS },
+        maxChar = 4
+    )
+
+    /** Recurring extra payment, every [prepayExtraFrequency]. */
+    val prepayExtra = TextFieldState(validator = ::isBlankOrPositive, maxChar = 15)
+
+    var prepayExtraFrequency by mutableStateOf(PrepaymentFrequency.MONTHLY)
+
+    var prepayMode by mutableStateOf(PrepaymentMode.REDUCE_TENURE)
+
+    /** The prepayment plan from the fields, or null when nothing (valid) is entered. */
+    fun prepaymentPlan(): EmiPrepayment? {
+        if (!prepayOnce.isValid || !prepayOnceMonth.isValid || !prepayExtra.isValid) return null
+        val plan = EmiPrepayment(
+            oneTimeAmount = CalcFormat.parse(prepayOnce.text) ?: 0.0,
+            oneTimeMonth = prepayOnceMonth.text.toIntOrNull() ?: DEFAULT_PREPAY_MONTH,
+            recurringAmount = CalcFormat.parse(prepayExtra.text) ?: 0.0,
+            recurringFrequency = prepayExtraFrequency,
+            mode = prepayMode,
+        )
+        return if (plan.isEmpty) null else plan
+    }
+
+    fun resetPrepayment() {
+        prepayOnce.reset()
+        prepayOnceMonth.reset()
+        prepayExtra.reset()
+        prepayExtraFrequency = PrepaymentFrequency.MONTHLY
+        prepayMode = PrepaymentMode.REDUCE_TENURE
+    }
+
+    companion object {
+        const val DEFAULT_PREPAY_MONTH = 12
+        private const val MAX_TERM_MONTHS = 999 * 12
+
+        private fun isBlankOrPositive(text: String): Boolean =
+            text.isEmpty() || (CalcFormat.parse(text) ?: 0.0) > 0.0
+    }
 }
 
 
@@ -77,6 +130,10 @@ data class EmiCalculatorState(
     val yearly: List<EmiYearRow> = emptyList(),
     /** Monthly amortization, only kept for short tenures (up to 36 months) to chart month by month. */
     val monthly: List<EmiMonthRow> = emptyList(),
+    /** The loan with prepayment applied; null when no prepayment is entered. */
+    val prepayment: EmiPrepaymentResult? = null,
+    /** Yearly amortization with prepayment; empty without prepayment. */
+    val prepaymentYearly: List<EmiYearRow> = emptyList(),
 ) {
     /** Loan amount without charges or interest: total paid - interest - charges. */
     val principalAmount: Double get() = tp - ti - tc
@@ -96,7 +153,8 @@ data class EmiInput(
     val rate: String,
     val term: String,
     val isTermInYears: Boolean,
-    val fixedCharges: List<FixedCharge> = emptyList()
+    val fixedCharges: List<FixedCharge> = emptyList(),
+    val prepayment: EmiPrepayment? = null,
 )
 
 
@@ -120,6 +178,15 @@ class EmiCalculatorViewModel @Inject constructor(
                 inputState.interestRate.updateText(data["rate"] ?: "")
                 inputState.term.updateText(data["term"] ?: "")
                 inputState.isTermInYears = data["isTermInYears"]?.toBoolean() ?: true
+                inputState.prepayOnce.updateText(data["prepayOnce"] ?: "")
+                inputState.prepayOnceMonth.updateText(data["prepayOnceMonth"] ?: "")
+                inputState.prepayExtra.updateText(data["prepayExtra"] ?: "")
+                data["prepayExtraFrequency"]
+                    ?.let { name -> PrepaymentFrequency.entries.firstOrNull { it.name == name } }
+                    ?.let { inputState.prepayExtraFrequency = it }
+                data["prepayMode"]
+                    ?.let { name -> PrepaymentMode.entries.firstOrNull { it.name == name } }
+                    ?.let { inputState.prepayMode = it }
             } catch (e: Exception) {
                 // Ignore
             }
@@ -132,6 +199,7 @@ class EmiCalculatorViewModel @Inject constructor(
         inputState.interestRate.reset()
         inputState.term.reset()
         inputState.isTermInYears = true
+        inputState.resetPrepayment()
     }
 
     val allFixedCharges: StateFlow<List<FixedCharge>> = repository.allFixedCharges
@@ -144,8 +212,9 @@ class EmiCalculatorViewModel @Inject constructor(
         val principal = snapshotFlow { inputState.principal.text }
         val term = snapshotFlow { inputState.term.text }
         val isTermInYears = snapshotFlow { inputState.isTermInYears }
+        val prepayment = snapshotFlow { inputState.prepaymentPlan() }
 
-        combine(
+        val base = combine(
             rate,
             principal,
             term,
@@ -160,6 +229,7 @@ class EmiCalculatorViewModel @Inject constructor(
                 fc
             )
         }
+        combine(base, prepayment) { input, plan -> input.copy(prepayment = plan) }
             .mapLatest { emiInput ->
                 val result = calculateEmi(emiInput)
                 if (result.mp > 0) {
@@ -178,19 +248,47 @@ class EmiCalculatorViewModel @Inject constructor(
                 "Principal" to "₹${input.principal}",
                 "Interest Rate" to "${input.rate}%",
                 "Term" to "${input.term} ${if (input.isTermInYears) "Years" else "Months"}"
-            ),
-            results = mapOf(
-                "Monthly EMI" to result.monthlyPayment,
-                "Total Interest" to result.totalInterest,
-                "Total Payment" to result.totalPaid
-            ),
-            restorationInputs = mapOf(
-                "principal" to input.principal,
-                "rate" to input.rate,
-                "term" to input.term,
-                "isTermInYears" to input.isTermInYears.toString()
-            )
+            ) + prepaymentInputs(input),
+            results = buildMap {
+                put("Monthly EMI", result.monthlyPayment)
+                put("Total Interest", result.totalInterest)
+                put("Total Payment", result.totalPaid)
+                result.prepayment?.let { put("Interest Saved", it.interestSaved.toFixed2INR()) }
+            },
+            restorationInputs = buildMap {
+                put("principal", input.principal)
+                put("rate", input.rate)
+                put("term", input.term)
+                put("isTermInYears", input.isTermInYears.toString())
+                val plan = input.prepayment
+                if (plan != null) {
+                    if (plan.oneTimeAmount > 0) {
+                        put("prepayOnce", CalcFormat.plain(plan.oneTimeAmount.toBigDecimal(), grouping = false))
+                        put("prepayOnceMonth", plan.oneTimeMonth.toString())
+                    }
+                    if (plan.recurringAmount > 0) {
+                        put("prepayExtra", CalcFormat.plain(plan.recurringAmount.toBigDecimal(), grouping = false))
+                        put("prepayExtraFrequency", plan.recurringFrequency.name)
+                    }
+                    put("prepayMode", plan.mode.name)
+                }
+            }
         )
+    }
+
+    /** History labels for the prepayment plan (empty without one). */
+    private fun prepaymentInputs(input: EmiInput): Map<String, String> {
+        val plan = input.prepayment ?: return emptyMap()
+        return buildMap {
+            if (plan.oneTimeAmount > 0) {
+                put("One-time Prepayment", "${plan.oneTimeAmount.toFixed2INR()} in month ${plan.oneTimeMonth}")
+            }
+            if (plan.recurringAmount > 0) {
+                val every = if (plan.recurringFrequency == PrepaymentFrequency.MONTHLY) "month" else "year"
+                put("Extra Payment", "${plan.recurringAmount.toFixed2INR()} every $every")
+            }
+            put("Prepayment", if (plan.mode == PrepaymentMode.REDUCE_TENURE) "Reduce tenure" else "Reduce EMI")
+        }
     }
 
     private fun calculateEmi(input: EmiInput): EmiCalculatorState {
@@ -214,18 +312,32 @@ class EmiCalculatorViewModel @Inject constructor(
         val months = input.term.toIntOrNull()?.let { if (input.isTermInYears) it * 12 else it } ?: 0
         // Same basis as EmiCalc.calculate: the EMI is computed on principal + charges.
         val schedule = EmiCalc.schedule(principal + result.totalCharges, rate, months)
-        return state.copy(
-            shareText = shareTextFor(input, state),
+        val prepayment = input.prepayment?.let {
+            EmiPrepaymentCalc.calculate(principal + result.totalCharges, rate, months, it)
+        }
+        val withSchedule = state.copy(
             yearly = EmiCalc.yearlySchedule(schedule),
             monthly = if (schedule.size <= 36) schedule else emptyList(),
+            prepayment = prepayment,
+            prepaymentYearly = prepayment?.let { EmiCalc.yearlySchedule(it.schedule) }.orEmpty(),
         )
+        return withSchedule.copy(shareText = shareTextFor(input, withSchedule))
     }
 
     private fun shareTextFor(input: EmiInput, state: EmiCalculatorState): String {
         val principal = input.principal.toDoubleOrNull()?.toFixed2INR() ?: "₹${input.principal}"
         val unit = if (input.isTermInYears) "years" else "months"
-        return "EMI ${state.monthlyPayment}/month for $principal at ${input.rate}% over " +
-                "${input.term} $unit (total interest ${state.totalInterest}) — via TrueCalc"
+        val base = "EMI ${state.monthlyPayment}/month for $principal at ${input.rate}% over " +
+                "${input.term} $unit (total interest ${state.totalInterest})"
+        val prepay = state.prepayment?.let { p ->
+            val effect = when (p.mode) {
+                PrepaymentMode.REDUCE_TENURE -> "closes the loan in ${CalcFormat.tenure(p.months)}"
+                PrepaymentMode.REDUCE_EMI -> "brings the EMI to ${p.emiAfterFirstPrepayment.toFixed2INR()}"
+            }
+            ". Prepaying ${p.totalPrepaid.toFixed2INR()} $effect and saves " +
+                    "${p.interestSaved.toFixed2INR()} in interest"
+        }.orEmpty()
+        return "$base$prepay — via TrueCalc"
     }
 
 

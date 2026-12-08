@@ -89,6 +89,18 @@ object CalcFormat {
         return (if (negative) "-" else "") + grouped + fraction
     }
 
+    /** A number of months as "16 years 7 months", "1 year", "7 months" or "0 months". */
+    fun tenure(months: Int): String {
+        val years = months / 12
+        val rest = months % 12
+        fun unit(n: Int, word: String) = "$n $word" + if (n == 1) "" else "s"
+        return when {
+            years == 0 -> unit(rest, "month")
+            rest == 0 -> unit(years, "year")
+            else -> unit(years, "year") + " " + unit(rest, "month")
+        }
+    }
+
     /** Parses a user-typed number, ignoring grouping commas and surrounding spaces. */
     fun parse(text: String): Double? = text.replace(",", "").trim().toDoubleOrNull()
 }

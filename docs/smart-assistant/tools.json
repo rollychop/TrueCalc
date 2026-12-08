@@ -8,7 +8,12 @@
         "principal": {"type": "number", "description": "Loan amount in rupees", "exclusiveMinimum": 0},
         "annual_rate": {"type": "number", "description": "Annual interest rate in percent", "minimum": 0, "maximum": 100},
         "tenure": {"type": "number", "description": "Loan duration", "exclusiveMinimum": 0},
-        "tenure_unit": {"type": "string", "enum": ["years", "months"], "default": "years"}
+        "tenure_unit": {"type": "string", "enum": ["years", "months"], "default": "years"},
+        "prepayment": {"type": "number", "description": "Optional one-time prepayment in rupees", "exclusiveMinimum": 0},
+        "prepayment_month": {"type": "integer", "description": "Loan month of the one-time prepayment (1 = first EMI)", "minimum": 1, "default": 12},
+        "extra_payment": {"type": "number", "description": "Optional regular extra payment in rupees", "exclusiveMinimum": 0},
+        "extra_payment_frequency": {"type": "string", "enum": ["MONTHLY", "YEARLY"], "default": "MONTHLY"},
+        "prepayment_mode": {"type": "string", "enum": ["REDUCE_TENURE", "REDUCE_EMI"], "default": "REDUCE_TENURE", "description": "Keep the EMI and finish sooner, or keep the tenure and lower the EMI"}
       },
       "required": ["principal", "annual_rate", "tenure"]
     }
@@ -70,6 +75,21 @@
         "interval": {"type": "string", "enum": ["DAILY", "WEEKLY", "MONTHLY", "QUARTERLY", "HALF_YEARLY", "YEARLY"], "default": "MONTHLY"}
       },
       "required": ["installment", "annual_rate", "time"]
+    }
+  },
+  {
+    "name": "calculate_sip",
+    "description": "Mutual fund SIP (monthly investment), step-up SIP or one-time lumpsum: future value, amount invested and gains.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "mode": {"type": "string", "enum": ["SIP", "LUMPSUM"], "default": "SIP"},
+        "amount": {"type": "number", "description": "Monthly SIP amount (or the lumpsum) in rupees", "exclusiveMinimum": 0},
+        "annual_return": {"type": "number", "description": "Expected annual return in percent", "minimum": 0, "maximum": 100},
+        "years": {"type": "integer", "minimum": 1, "maximum": 99},
+        "step_up_percent": {"type": "number", "description": "Yearly increase of the SIP amount in percent (SIP only)", "minimum": 0, "maximum": 100}
+      },
+      "required": ["amount", "annual_return", "years"]
     }
   },
   {
