@@ -18,7 +18,7 @@
 </head>
 <body>
 <div class="wrap">
-<div class="top"><a href="/"><svg viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" fill="#1C1E1F"/><rect x="26" y="24" width="56" height="18" rx="4" fill="#F6F6F2"/><rect x="26" y="50" width="16" height="16" rx="4" fill="#5A5E60"/><rect x="46" y="50" width="16" height="16" rx="4" fill="#5A5E60"/><rect x="66" y="50" width="16" height="36" rx="4" fill="#F4C24A"/><rect x="26" y="70" width="36" height="16" rx="4" fill="#5A5E60"/></svg>TrueCalc</a><nav><a href="/emi-calculator/">EMI</a><a href="/gst-calculator/">GST</a><a href="/fd-calculator/">FD</a></nav></div>
+<div class="top"><a href="/"><svg viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" fill="#1C1E1F"/><rect x="26" y="24" width="56" height="18" rx="4" fill="#F6F6F2"/><rect x="26" y="50" width="16" height="16" rx="4" fill="#5A5E60"/><rect x="46" y="50" width="16" height="16" rx="4" fill="#5A5E60"/><rect x="66" y="50" width="16" height="36" rx="4" fill="#F4C24A"/><rect x="26" y="70" width="36" height="16" rx="4" fill="#5A5E60"/></svg>TrueCalc</a><nav><a href="/emi-calculator/">EMI</a><a href="/step-up-sip-calculator/">SIP</a><a href="/gst-calculator/">GST</a><a href="/">All</a></nav></div>
 <main>
 <h1>FD Calculator</h1>
 <p class="lead">Maturity amount and interest earned on a fixed deposit, for any compounding frequency.</p>
@@ -54,12 +54,14 @@
 <details><summary>Which compounding frequency should I choose?</summary><p>Most banks in India compound FD interest quarterly. Check your FD terms, since some use monthly, half-yearly or yearly compounding.</p></details>
 <details><summary>Is FD interest taxable?</summary><p>Yes. Interest is added to your income and taxed at your slab rate. Banks may deduct TDS when the interest crosses a limit. These figures are before tax.</p></details>
 <details><summary>Why is my bank's maturity value slightly different?</summary><p>Banks round interest at each period, may count days exactly, and may compound on different dates. Small differences of a few rupees are normal.</p></details>
+<h2>Related calculators</h2>
+<ul class="tools"><li><a href="/rd-calculator/">RD Calculator<small>Monthly recurring deposit</small></a></li><li><a href="/ppf-calculator/">PPF Calculator<small>15-year Public Provident Fund</small></a></li><li><a href="/step-up-sip-calculator/">SIP Calculator<small>Monthly SIP with yearly step-up</small></a></li></ul>
 </article>
 <div class="cta"><a class="btn" href="https://play.google.com/store/apps/details?id=com.brohit.truecalc&amp;referrer=utm_source%3Dweb%26utm_medium%3Dfd-calculator" rel="noopener">Get the app on Google Play</a></div>
 </main>
 <footer>TrueCalc &middot; <a href="/">All calculators</a> &middot; <a href="https://github.com/rollychop/TrueCalc/blob/master/PRIVACY.md">Privacy</a><br>Results are estimates for planning, not financial advice. Calculations run in your browser; nothing is sent anywhere.</footer>
 </div>
-<script src="/assets/calc.js"></script>
+<script src="/assets/calc.js?v=2"></script>
 <script>
 (function(){
 var unit=TC.seg("u",calc);

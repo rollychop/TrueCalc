@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PPF Calculator: Public Provident Fund Maturity and Interest | TrueCalc</title>
+<meta name="description" content="Free PPF calculator. Enter your yearly deposit and PPF rate to get the maturity amount and interest over 15 years or with 5-year extensions.">
+<link rel="canonical" href="https://truecalc.klabs.in/ppf-calculator/">
+<meta name="theme-color" content="#1C1E1F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TrueCalc">
+<meta property="og:title" content="PPF Calculator: Public Provident Fund Maturity and Interest | TrueCalc">
+<meta property="og:description" content="Free PPF calculator. Enter your yearly deposit and PPF rate to get the maturity amount and interest over 15 years or with 5-year extensions.">
+<meta property="og:url" content="https://truecalc.klabs.in/ppf-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"PPF Calculator","url":"https://truecalc.klabs.in/ppf-calculator/","description":"Free PPF calculator. Enter your yearly deposit, PPF interest rate and term to get the maturity amount, total deposited and interest earned.","applicationCategory":"FinanceApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":"en-IN","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"isPartOf":{"@type":"WebSite","name":"TrueCalc","url":"https://truecalc.klabs.in/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the maturity of ₹1.5 lakh a year in PPF for 15 years?","acceptedAnswer":{"@type":"Answer","text":"At 7.1% a year, depositing ₹1,50,000 at the start of each year for 15 years grows to about ₹40,68,209: ₹22,50,000 deposited plus about ₹18,18,209 interest."}},{"@type":"Question","name":"How much can I deposit in PPF?","acceptedAnswer":{"@type":"Answer","text":"At least ₹500 and at most ₹1,50,000 in a financial year."}},{"@type":"Question","name":"Can I extend my PPF account after 15 years?","acceptedAnswer":{"@type":"Answer","text":"Yes, in blocks of 5 years, with or without fresh deposits. Pick 20, 25 or 30 years in the calculator to see the effect of extending with deposits."}},{"@type":"Question","name":"Why does the deposit date matter?","acceptedAnswer":{"@type":"Answer","text":"PPF interest for a month is worked out on the lowest balance between the 5th and the end of that month. Depositing by 5 April earns interest for the whole year, which is what this calculator assumes."}}]}]</script>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a href="/"><svg viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" fill="#1C1E1F"/><rect x="26" y="24" width="56" height="18" rx="4" fill="#F6F6F2"/><rect x="26" y="50" width="16" height="16" rx="4" fill="#5A5E60"/><rect x="46" y="50" width="16" height="16" rx="4" fill="#5A5E60"/><rect x="66" y="50" width="16" height="36" rx="4" fill="#F4C24A"/><rect x="26" y="70" width="36" height="16" rx="4" fill="#5A5E60"/></svg>TrueCalc</a><nav><a href="/emi-calculator/">EMI</a><a href="/step-up-sip-calculator/">SIP</a><a href="/gst-calculator/">GST</a><a href="/">All</a></nav></div>
+<main>
+<h1>PPF Calculator</h1>
+<p class="lead">Public Provident Fund maturity amount for a 15-year account or longer.</p>
+<section class="card" aria-label="Calculator">
+<div class="grid">
+<div class="field"><label for="p">Yearly deposit (&#8377;)</label><input id="p" inputmode="decimal" value="150000"></div>
+<div class="field"><label for="r">PPF interest rate (% per year)</label><input id="r" inputmode="decimal" value="7.1"></div>
+<div class="field full"><label>Term</label><div class="seg" id="u"><button type="button" data-v="15" aria-pressed="true">15 yr</button><button type="button" data-v="20" aria-pressed="false">20 yr</button><button type="button" data-v="25" aria-pressed="false">25 yr</button><button type="button" data-v="30" aria-pressed="false">30 yr</button></div></div>
+</div>
+<div class="readout" aria-live="polite"><div class="k">Maturity amount</div><div class="big" id="amt">-</div>
+<div class="rows"><div class="row"><span>Total deposited</span><span id="inv">-</span></div><div class="row"><span>Interest earned</span><span id="int">-</span></div></div></div>
+<div class="err" id="err" role="alert"></div>
+</section>
+<p class="lead">The government reviews the PPF rate every quarter. Check the current rate with your bank or post office and enter it above.</p>
+<div class="cta"><p>TrueCalc for Android has FD, RD, SIP and EMI calculators that work offline with no ads.</p><a class="btn" href="https://play.google.com/store/apps/details?id=com.brohit.truecalc&amp;referrer=utm_source%3Dweb%26utm_medium%3Dppf-calculator" rel="noopener">Get the app on Google Play</a></div>
+<article>
+<h2>How PPF maturity is calculated</h2>
+<p>The Public Provident Fund (PPF) is a government-backed savings scheme with a 15-year term. Interest is compounded once a year and added to your balance at the end of each financial year. The calculator assumes you deposit the same amount by 5 April every year, so each deposit earns interest for the full year.</p>
+<div class="formula">F = D &times; ((1 + i)<sup>n</sup> &minus; 1) / i &times; (1 + i)</div>
+<p><code>D</code> is the yearly deposit, <code>i</code> is the annual rate as a decimal and <code>n</code> is the number of years. The calculator adds the years one by one, which gives the same result.</p>
+<h2>Worked example</h2>
+<p>Deposit the maximum &#8377;1,50,000 at the start of each year at 7.1%. After 15 years you have put in &#8377;22,50,000 and the account is worth about <strong>&#8377;40,68,209</strong>, so interest is about &#8377;18,18,209.</p>
+<table><tr><th>Term</th><th>Total deposited</th><th>Maturity at 7.1%</th></tr>
+<tr><td>15 years</td><td>&#8377;22,50,000</td><td>&#8377;40,68,209</td></tr>
+<tr><td>20 years (one extension)</td><td>&#8377;30,00,000</td><td>&#8377;66,58,288</td></tr>
+<tr><td>25 years (two extensions)</td><td>&#8377;37,50,000</td><td>&#8377;1,03,08,015</td></tr></table>
+<p>A smaller deposit of &#8377;50,000 a year for 15 years grows to about &#8377;13,56,070.</p>
+<h2>PPF rules worth knowing</h2>
+<ul><li><strong>Deposit limits.</strong> At least &#8377;500 and at most &#8377;1,50,000 in a financial year.</li>
+<li><strong>Deposit by the 5th.</strong> Interest for a month uses the lowest balance between the 5th and the month end, so money added after the 5th misses that month's interest.</li>
+<li><strong>Extensions.</strong> After 15 years you can extend in 5-year blocks, with or without new deposits.</li>
+<li><strong>Tax.</strong> Under the old tax regime, deposits count towards Section 80C, and the interest and maturity amount are tax-free.</li></ul>
+<h2>Frequently asked questions</h2>
+<details><summary>What is the maturity of &#8377;1.5 lakh a year in PPF for 15 years?</summary><p>At 7.1% a year, depositing &#8377;1,50,000 at the start of each year for 15 years grows to about &#8377;40,68,209: &#8377;22,50,000 deposited plus about &#8377;18,18,209 interest.</p></details>
+<details><summary>How much can I deposit in PPF?</summary><p>At least &#8377;500 and at most &#8377;1,50,000 in a financial year.</p></details>
+<details><summary>Can I extend my PPF account after 15 years?</summary><p>Yes, in blocks of 5 years, with or without fresh deposits. Pick 20, 25 or 30 years in the calculator to see the effect of extending with deposits.</p></details>
+<details><summary>Why does the deposit date matter?</summary><p>PPF interest for a month is worked out on the lowest balance between the 5th and the end of that month. Depositing by 5 April earns interest for the whole year, which is what this calculator assumes.</p></details>
+<h2>Related calculators</h2>
+<ul class="tools"><li><a href="/step-up-sip-calculator/">SIP Calculator<small>Monthly SIP with yearly step-up</small></a></li><li><a href="/fd-calculator/">FD Calculator<small>One-time fixed deposit</small></a></li><li><a href="/rd-calculator/">RD Calculator<small>Monthly recurring deposit</small></a></li></ul>
+</article>
+<div class="cta"><a class="btn" href="https://play.google.com/store/apps/details?id=com.brohit.truecalc&amp;referrer=utm_source%3Dweb%26utm_medium%3Dppf-calculator" rel="noopener">Get the app on Google Play</a></div>
+</main>
+<footer>TrueCalc &middot; <a href="/">All calculators</a> &middot; <a href="https://github.com/rollychop/TrueCalc/blob/master/PRIVACY.md">Privacy</a><br>Results are estimates for planning, not financial advice. Calculations run in your browser; nothing is sent anywhere.</footer>
+</div>
+<script src="/assets/calc.js?v=2"></script>
+<script>
+(function(){
+var term=TC.seg("u",calc);
+function calc(){
+ var P=TC.val("p"),R=TC.val("r"),n=Number(term());
+ var ok=P>=500&&P<=150000&&R>=0&&R<=100;
+ TC.set("err",ok?"":"Enter a yearly deposit from ₹500 to ₹1,50,000 and a rate from 0 to 100.");
+ if(!ok){["amt","inv","int"].forEach(function(i){TC.set(i,"-")});return}
+ var x=TC.ppf(P,R,n);
+ TC.set("amt",TC.inr(x.amount));TC.set("inv",TC.inr(x.invested));TC.set("int",TC.inr(x.interest));
+}
+TC.watch(["p","r"],calc);calc();
+})();
+</script>
+</body>
+</html>

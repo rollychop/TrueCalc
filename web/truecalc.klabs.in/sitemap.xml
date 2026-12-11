@@ -1,7 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url><loc>https://truecalc.klabs.in/</loc></url>
-<url><loc>https://truecalc.klabs.in/emi-calculator/</loc></url>
-<url><loc>https://truecalc.klabs.in/gst-calculator/</loc></url>
-<url><loc>https://truecalc.klabs.in/fd-calculator/</loc></url>
+<url><loc>https://truecalc.klabs.in/</loc><lastmod>2026-12-11</lastmod></url>
+<url><loc>https://truecalc.klabs.in/emi-calculator/</loc><lastmod>2026-12-11</lastmod></url>
+<url><loc>https://truecalc.klabs.in/car-loan-emi-calculator/</loc><lastmod>2026-12-11</lastmod></url>
+<url><loc>https://truecalc.klabs.in/step-up-sip-calculator/</loc><lastmod>2026-12-11</lastmod></url>
+<url><loc>https://truecalc.klabs.in/ppf-calculator/</loc><lastmod>2026-12-11</lastmod></url>
+<url><loc>https://truecalc.klabs.in/fd-calculator/</loc><lastmod>2026-12-11</lastmod></url>
+<url><loc>https://truecalc.klabs.in/rd-calculator/</loc><lastmod>2026-12-11</lastmod></url>
+<url><loc>https://truecalc.klabs.in/gst-calculator/</loc><lastmod>2026-12-11</lastmod></url>
+<url><loc>https://truecalc.klabs.in/age-calculator/</loc><lastmod>2026-12-11</lastmod></url>
 </urlset>

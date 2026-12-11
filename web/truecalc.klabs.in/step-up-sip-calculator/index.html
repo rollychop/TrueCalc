@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Step-Up SIP Calculator: SIP Returns with Annual Top-Up | TrueCalc</title>
+<meta name="description" content="Free SIP and step-up SIP calculator. Enter monthly SIP, expected return, years and yearly top-up to see future value and gains.">
+<link rel="canonical" href="https://truecalc.klabs.in/step-up-sip-calculator/">
+<meta name="theme-color" content="#1C1E1F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TrueCalc">
+<meta property="og:title" content="Step-Up SIP Calculator: SIP Returns with Annual Top-Up | TrueCalc">
+<meta property="og:description" content="Free SIP and step-up SIP calculator. Enter monthly SIP, expected return, years and yearly top-up to see future value and gains.">
+<meta property="og:url" content="https://truecalc.klabs.in/step-up-sip-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"Step-Up SIP Calculator","url":"https://truecalc.klabs.in/step-up-sip-calculator/","description":"Free SIP and step-up SIP calculator. Enter a monthly SIP, expected return, years and yearly top-up % to see the future value, amount invested and estimated gains.","applicationCategory":"FinanceApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":"en-IN","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"isPartOf":{"@type":"WebSite","name":"TrueCalc","url":"https://truecalc.klabs.in/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is a step-up SIP?","acceptedAnswer":{"@type":"Answer","text":"A SIP whose monthly amount rises by a fixed percentage every year, usually in line with your salary. A ₹10,000 SIP with a 10% step-up becomes ₹11,000 a month in year 2, ₹12,100 in year 3, and so on."}},{"@type":"Question","name":"How much difference does a step-up make?","acceptedAnswer":{"@type":"Answer","text":"At an assumed 12% a year over 15 years, a flat ₹10,000 SIP grows to about ₹50.5 lakh. With a 10% yearly step-up it grows to about ₹86.8 lakh, though you also invest more: about ₹38.1 lakh instead of ₹18 lakh."}},{"@type":"Question","name":"Are SIP returns guaranteed?","acceptedAnswer":{"@type":"Answer","text":"No. Mutual fund returns vary from year to year and can be negative. The calculator assumes a steady return so you can compare plans; real results will differ."}},{"@type":"Question","name":"Can I use it for a normal SIP without step-up?","acceptedAnswer":{"@type":"Answer","text":"Yes. Set the step-up to 0% and it works as a regular SIP calculator."}}]}]</script>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a href="/"><svg viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" fill="#1C1E1F"/><rect x="26" y="24" width="56" height="18" rx="4" fill="#F6F6F2"/><rect x="26" y="50" width="16" height="16" rx="4" fill="#5A5E60"/><rect x="46" y="50" width="16" height="16" rx="4" fill="#5A5E60"/><rect x="66" y="50" width="16" height="36" rx="4" fill="#F4C24A"/><rect x="26" y="70" width="36" height="16" rx="4" fill="#5A5E60"/></svg>TrueCalc</a><nav><a href="/emi-calculator/">EMI</a><a href="/step-up-sip-calculator/">SIP</a><a href="/gst-calculator/">GST</a><a href="/">All</a></nav></div>
+<main>
+<h1>Step-Up SIP Calculator</h1>
+<p class="lead">Future value of a monthly SIP, with or without a yearly top-up.</p>
+<section class="card" aria-label="Calculator">
+<div class="grid">
+<div class="field"><label for="p">Monthly SIP (&#8377;)</label><input id="p" inputmode="decimal" value="10000"></div>
+<div class="field"><label for="r">Expected return (% per year)</label><input id="r" inputmode="decimal" value="12"></div>
+<div class="field"><label for="t">Period (years)</label><input id="t" inputmode="numeric" value="15"></div>
+<div class="field"><label for="s">Yearly step-up (%)</label><input id="s" inputmode="decimal" value="10"></div>
+</div>
+<div class="readout" aria-live="polite"><div class="k">Future value</div><div class="big" id="fv">-</div>
+<div class="rows"><div class="row"><span>Amount invested</span><span id="inv">-</span></div><div class="row"><span>Estimated gains</span><span id="g">-</span></div><div class="row"><span>Monthly SIP in final year</span><span id="last">-</span></div><div class="row"><span>Without step-up</span><span id="flat">-</span></div></div></div>
+<div class="err" id="err" role="alert"></div>
+</section>
+<div class="cta"><p>Prefer an app? TrueCalc works offline, has no ads, shows a year-by-year growth chart, and lets you type "sip 10000 12% 15 years".</p><a class="btn" href="https://play.google.com/store/apps/details?id=com.brohit.truecalc&amp;referrer=utm_source%3Dweb%26utm_medium%3Dstep-up-sip-calculator" rel="noopener">Get the app on Google Play</a></div>
+<article>
+<h2>How SIP returns are calculated</h2>
+<p>A SIP (systematic investment plan) puts a fixed amount into a mutual fund every month. The calculator treats each instalment as invested at the start of the month and grows the whole balance at the monthly rate, which is the annual return &divide; 12. That is how most Indian mutual fund calculators work.</p>
+<div class="formula">Regular SIP: FV = P &times; ((1 + i)<sup>n</sup> &minus; 1) / i &times; (1 + i)</div>
+<p>Here <code>P</code> is the monthly SIP, <code>i</code> is the monthly rate and <code>n</code> is the number of months. With a step-up, the instalment rises by the step-up percentage every 12 months, so the calculator adds the months one by one: in year <code>y</code> the instalment is P &times; (1 + step-up)<sup>y &minus; 1</sup>. The TrueCalc app uses the same method.</p>
+<h2>Worked example</h2>
+<p>Start a &#8377;10,000 monthly SIP for 15 years at an assumed 12% a year. Without a step-up it grows to about <strong>&#8377;50,45,760</strong> on &#8377;18,00,000 invested. Raise it by 10% every year and it grows to about <strong>&#8377;86,83,849</strong> on &#8377;38,12,698 invested.</p>
+<table><tr><th>Year</th><th>Monthly SIP</th><th>Value at year end</th></tr>
+<tr><td>1</td><td>&#8377;10,000</td><td>&#8377;1,28,093</td></tr>
+<tr><td>5</td><td>&#8377;14,641</td><td>&#8377;9,84,570</td></tr>
+<tr><td>10</td><td>&#8377;23,579</td><td>&#8377;33,74,326</td></tr>
+<tr><td>15</td><td>&#8377;37,975</td><td>&#8377;86,83,849</td></tr></table>
+<h2>Choosing a step-up rate</h2>
+<ul><li><strong>Match your pay rises.</strong> If your income grows about 8% to 10% a year, a step-up in that range keeps your SIP the same share of your salary.</li>
+<li><strong>Start small if unsure.</strong> Even a 5% step-up makes a clear difference over 15 to 20 years.</li>
+<li><strong>Use a cautious return.</strong> Plan with a return lower than the best recent years, so a weaker decade doesn't derail your goal.</li></ul>
+<h2>Frequently asked questions</h2>
+<details><summary>What is a step-up SIP?</summary><p>A SIP whose monthly amount rises by a fixed percentage every year, usually in line with your salary. A &#8377;10,000 SIP with a 10% step-up becomes &#8377;11,000 a month in year 2, &#8377;12,100 in year 3, and so on.</p></details>
+<details><summary>How much difference does a step-up make?</summary><p>At an assumed 12% a year over 15 years, a flat &#8377;10,000 SIP grows to about &#8377;50.5 lakh. With a 10% yearly step-up it grows to about &#8377;86.8 lakh, though you also invest more: about &#8377;38.1 lakh instead of &#8377;18 lakh.</p></details>
+<details><summary>Are SIP returns guaranteed?</summary><p>No. Mutual fund returns vary from year to year and can be negative. The calculator assumes a steady return so you can compare plans; real results will differ.</p></details>
+<details><summary>Can I use it for a normal SIP without step-up?</summary><p>Yes. Set the step-up to 0% and it works as a regular SIP calculator.</p></details>
+<h2>Related calculators</h2>
+<ul class="tools"><li><a href="/ppf-calculator/">PPF Calculator<small>Guaranteed, tax-free 15-year savings</small></a></li><li><a href="/rd-calculator/">RD Calculator<small>Fixed monthly deposits at a bank</small></a></li><li><a href="/fd-calculator/">FD Calculator<small>One-time fixed deposit</small></a></li></ul>
+</article>
+<div class="cta"><a class="btn" href="https://play.google.com/store/apps/details?id=com.brohit.truecalc&amp;referrer=utm_source%3Dweb%26utm_medium%3Dstep-up-sip-calculator" rel="noopener">Get the app on Google Play</a></div>
+</main>
+<footer>TrueCalc &middot; <a href="/">All calculators</a> &middot; <a href="https://github.com/rollychop/TrueCalc/blob/master/PRIVACY.md">Privacy</a><br>Results are estimates for planning, not financial advice. Calculations run in your browser; nothing is sent anywhere.</footer>
+</div>
+<script src="/assets/calc.js?v=2"></script>
+<script>
+(function(){
+function calc(){
+ var P=TC.val("p"),R=TC.val("r"),T=TC.val("t"),S=TC.val("s");
+ if(isNaN(S))S=0;
+ var x=R<=100&&S<=100?TC.sip(P,R,T,S):null,f=x?TC.sip(P,R,T,0):null;
+ TC.set("err",x?"":"Enter a SIP above 0, a return from 0 to 100, whole years from 1 to 99 and a step-up from 0 to 100.");
+ if(!x){["fv","inv","g","last","flat"].forEach(function(i){TC.set(i,"-")});return}
+ TC.set("fv",TC.inr(x.value));TC.set("inv",TC.inr(x.invested));TC.set("g",TC.inr(x.gains));
+ TC.set("last",TC.inr(x.yearly[x.yearly.length-1].installment));TC.set("flat",TC.inr(f.value));
+}
+TC.watch(["p","r","t","s"],calc);calc();
+})();
+</script>
+</body>
+</html>

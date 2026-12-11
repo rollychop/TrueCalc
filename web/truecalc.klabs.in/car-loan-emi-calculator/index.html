@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Car Loan EMI Calculator India: Monthly EMI and Interest | TrueCalc</title>
+<meta name="description" content="Free car loan EMI calculator. Enter car price, down payment, rate and tenure to get your monthly EMI, total interest and total cost.">
+<link rel="canonical" href="https://truecalc.klabs.in/car-loan-emi-calculator/">
+<meta name="theme-color" content="#1C1E1F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TrueCalc">
+<meta property="og:title" content="Car Loan EMI Calculator India: Monthly EMI and Interest | TrueCalc">
+<meta property="og:description" content="Free car loan EMI calculator. Enter car price, down payment, rate and tenure to get your monthly EMI, total interest and total cost.">
+<meta property="og:url" content="https://truecalc.klabs.in/car-loan-emi-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"Car Loan EMI Calculator","url":"https://truecalc.klabs.in/car-loan-emi-calculator/","description":"Free car loan EMI calculator. Enter the car price, down payment, interest rate and tenure to get the monthly EMI, total interest and total cost.","applicationCategory":"FinanceApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":"en-IN","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"isPartOf":{"@type":"WebSite","name":"TrueCalc","url":"https://truecalc.klabs.in/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How is a car loan EMI calculated?","acceptedAnswer":{"@type":"Answer","text":"With the standard reducing-balance formula: EMI = P × r × (1 + r)^n / ((1 + r)^n − 1), where P is the loan amount (car price minus down payment), r is the monthly rate and n is the number of months."}},{"@type":"Question","name":"Is a 7-year car loan a good idea?","acceptedAnswer":{"@type":"Answer","text":"It gives the lowest EMI but the highest interest. On an ₹8 lakh loan at 9%, stretching from 5 to 7 years cuts the EMI from about ₹16,607 to ₹12,871 but adds about ₹84,800 of interest."}},{"@type":"Question","name":"Should I make a bigger down payment?","acceptedAnswer":{"@type":"Answer","text":"Every rupee you pay upfront is a rupee you don't pay interest on. A larger down payment lowers both the EMI and the total interest."}},{"@type":"Question","name":"Does the EMI include insurance and processing fees?","acceptedAnswer":{"@type":"Answer","text":"No. This result covers the loan only. If the lender adds insurance or fees to the loan amount, add them to the car price to see the real EMI."}}]}]</script>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a href="/"><svg viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" fill="#1C1E1F"/><rect x="26" y="24" width="56" height="18" rx="4" fill="#F6F6F2"/><rect x="26" y="50" width="16" height="16" rx="4" fill="#5A5E60"/><rect x="46" y="50" width="16" height="16" rx="4" fill="#5A5E60"/><rect x="66" y="50" width="16" height="36" rx="4" fill="#F4C24A"/><rect x="26" y="70" width="36" height="16" rx="4" fill="#5A5E60"/></svg>TrueCalc</a><nav><a href="/emi-calculator/">EMI</a><a href="/step-up-sip-calculator/">SIP</a><a href="/gst-calculator/">GST</a><a href="/">All</a></nav></div>
+<main>
+<h1>Car Loan EMI Calculator</h1>
+<p class="lead">Monthly EMI, total interest and total cost of a new or used car loan.</p>
+<section class="card" aria-label="Calculator">
+<div class="grid">
+<div class="field"><label for="c">On-road price (&#8377;)</label><input id="c" inputmode="decimal" value="1000000"></div>
+<div class="field"><label for="d">Down payment (&#8377;)</label><input id="d" inputmode="decimal" value="200000"></div>
+<div class="field"><label for="r">Interest rate (% per year)</label><input id="r" inputmode="decimal" value="9"></div>
+<div class="field"><label>Tenure</label><div class="seg" id="u"><button type="button" data-v="3" aria-pressed="false">3 yr</button><button type="button" data-v="5" aria-pressed="true">5 yr</button><button type="button" data-v="7" aria-pressed="false">7 yr</button></div></div>
+</div>
+<div class="readout" aria-live="polite"><div class="k">Monthly EMI</div><div class="big" id="emi">-</div>
+<div class="rows"><div class="row"><span>Loan amount</span><span id="loan">-</span></div><div class="row"><span>Total interest</span><span id="int">-</span></div><div class="row"><span>Total cost of the car</span><span id="tot">-</span></div></div></div>
+<div class="err" id="err" role="alert"></div>
+</section>
+<div class="cta"><p>Prefer an app? TrueCalc works offline, has no ads, adds fees and shows the effective rate, and lets you type "emi 8 lakh 9% 5 years".</p><a class="btn" href="https://play.google.com/store/apps/details?id=com.brohit.truecalc&amp;referrer=utm_source%3Dweb%26utm_medium%3Dcar-loan-emi-calculator" rel="noopener">Get the app on Google Play</a></div>
+<article>
+<h2>How a car loan EMI is calculated</h2>
+<p>Your loan amount is the on-road price minus your down payment. Banks and NBFCs in India charge car loan interest on the reducing balance, so each EMI pays that month's interest first and the rest reduces what you owe.</p>
+<div class="formula">EMI = P &times; r &times; (1 + r)<sup>n</sup> / ((1 + r)<sup>n</sup> &minus; 1)</div>
+<p><code>P</code> is the loan amount, <code>r</code> is the monthly rate (annual rate &divide; 12 &divide; 100) and <code>n</code> is the tenure in months. It is the same formula as the <a href="/emi-calculator/">EMI calculator</a> and the TrueCalc app.</p>
+<h2>Worked example</h2>
+<p>A car with an on-road price of &#8377;10,00,000 and a &#8377;2,00,000 down payment leaves a loan of &#8377;8,00,000. At 9% for 5 years, the EMI is about <strong>&#8377;16,607</strong>. Over 60 months you pay &#8377;9,96,401, so interest is about &#8377;1,96,401, and the car costs you &#8377;11,96,401 in total.</p>
+<table><tr><th>Tenure</th><th>Monthly EMI</th><th>Total interest</th></tr>
+<tr><td>3 years</td><td>&#8377;25,440</td><td>&#8377;1,15,832</td></tr>
+<tr><td>5 years</td><td>&#8377;16,607</td><td>&#8377;1,96,401</td></tr>
+<tr><td>7 years</td><td>&#8377;12,871</td><td>&#8377;2,81,186</td></tr></table>
+<p>The 7-year loan has the smallest EMI but costs about &#8377;1,65,000 more in interest than the 3-year loan.</p>
+<h2>How to pay less for your car loan</h2>
+<ul><li><strong>Put more down.</strong> A larger down payment shrinks the loan and the interest on it.</li>
+<li><strong>Pick the shortest tenure you can afford.</strong> The EMI rises but total interest falls quickly.</li>
+<li><strong>Compare offers.</strong> Dealer finance, your own bank and other lenders often quote different rates for the same car.</li>
+<li><strong>Read the fee sheet.</strong> Processing fees, insurance bundled into the loan and foreclosure charges change the real cost.</li></ul>
+<h2>Frequently asked questions</h2>
+<details><summary>How is a car loan EMI calculated?</summary><p>With the standard reducing-balance formula: EMI = P &times; r &times; (1 + r)<sup>n</sup> / ((1 + r)<sup>n</sup> &minus; 1), where P is the loan amount (car price minus down payment), r is the monthly rate and n is the number of months.</p></details>
+<details><summary>Is a 7-year car loan a good idea?</summary><p>It gives the lowest EMI but the highest interest. On an &#8377;8 lakh loan at 9%, stretching from 5 to 7 years cuts the EMI from about &#8377;16,607 to &#8377;12,871 but adds about &#8377;84,800 of interest.</p></details>
+<details><summary>Should I make a bigger down payment?</summary><p>Every rupee you pay upfront is a rupee you don't pay interest on. A larger down payment lowers both the EMI and the total interest.</p></details>
+<details><summary>Does the EMI include insurance and processing fees?</summary><p>No. This result covers the loan only. If the lender adds insurance or fees to the loan amount, add them to the car price to see the real EMI.</p></details>
+<h2>Related calculators</h2>
+<ul class="tools"><li><a href="/emi-calculator/">EMI Calculator<small>Home and personal loans, any tenure</small></a></li><li><a href="/gst-calculator/">GST Calculator<small>Add or remove GST from a price</small></a></li><li><a href="/rd-calculator/">RD Calculator<small>Save monthly towards a down payment</small></a></li></ul>
+</article>
+<div class="cta"><a class="btn" href="https://play.google.com/store/apps/details?id=com.brohit.truecalc&amp;referrer=utm_source%3Dweb%26utm_medium%3Dcar-loan-emi-calculator" rel="noopener">Get the app on Google Play</a></div>
+</main>
+<footer>TrueCalc &middot; <a href="/">All calculators</a> &middot; <a href="https://github.com/rollychop/TrueCalc/blob/master/PRIVACY.md">Privacy</a><br>Results are estimates for planning, not financial advice. Calculations run in your browser; nothing is sent anywhere.</footer>
+</div>
+<script src="/assets/calc.js?v=2"></script>
+<script>
+(function(){
+var years=TC.seg("u",calc);
+function calc(){
+ var C=TC.val("c"),D=TC.val("d"),R=TC.val("r"),m=Number(years())*12,P=C-D;
+ var ok=C>0&&D>=0&&P>0&&R>=0&&R<=100;
+ TC.set("err",ok?"":"Enter a price above 0, a down payment smaller than the price, and a rate from 0 to 100.");
+ if(!ok){["emi","loan","int","tot"].forEach(function(i){TC.set(i,"-")});return}
+ var x=TC.emi(P,R,m);
+ TC.set("emi",TC.inr(x.emi));TC.set("loan",TC.inr(P));TC.set("int",TC.inr(x.interest));TC.set("tot",TC.inr(D+x.total));
+}
+TC.watch(["c","d","r"],calc);calc();
+})();
+</script>
+</body>
+</html>

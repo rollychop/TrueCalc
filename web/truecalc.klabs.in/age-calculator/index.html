@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Age Calculator: Exact Age in Years, Months and Days | TrueCalc</title>
+<meta name="description" content="Free age calculator. Get exact age in years, months and days from a date of birth, plus total days and next birthday, on any date.">
+<link rel="canonical" href="https://truecalc.klabs.in/age-calculator/">
+<meta name="theme-color" content="#1C1E1F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TrueCalc">
+<meta property="og:title" content="Age Calculator: Exact Age in Years, Months and Days | TrueCalc">
+<meta property="og:description" content="Free age calculator. Get exact age in years, months and days from a date of birth, plus total days and next birthday, on any date.">
+<meta property="og:url" content="https://truecalc.klabs.in/age-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"Age Calculator","url":"https://truecalc.klabs.in/age-calculator/","description":"Free age calculator. Enter a date of birth to get exact age in years, months and days, total days and weeks, and days to the next birthday.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":"en-IN","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"isPartOf":{"@type":"WebSite","name":"TrueCalc","url":"https://truecalc.klabs.in/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I calculate age as on a specific date?","acceptedAnswer":{"@type":"Answer","text":"Change the 'Age as on' date. Exam forms and school admissions often ask for age on a cut-off date such as 1 January or 1 July; enter that date instead of today."}},{"@type":"Question","name":"How is age calculated for someone born on 29 February?","acceptedAnswer":{"@type":"Answer","text":"In years without 29 February, the birthday is counted on 1 March. Someone born on 29 February 2000 turns 1 on 1 March 2001 and is 0 years, 11 months and 30 days old on 28 February 2001."}},{"@type":"Question","name":"Why do months and days sometimes look uneven?","acceptedAnswer":{"@type":"Answer","text":"Months are calendar months, so their length varies. From 31 January to 28 February is 0 months and 28 days; one more day, 1 March, makes it 1 month and 1 day."}},{"@type":"Question","name":"Is my date of birth sent anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. The calculation runs in your browser and nothing you enter leaves your device."}}]}]</script>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a href="/"><svg viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" fill="#1C1E1F"/><rect x="26" y="24" width="56" height="18" rx="4" fill="#F6F6F2"/><rect x="26" y="50" width="16" height="16" rx="4" fill="#5A5E60"/><rect x="46" y="50" width="16" height="16" rx="4" fill="#5A5E60"/><rect x="66" y="50" width="16" height="36" rx="4" fill="#F4C24A"/><rect x="26" y="70" width="36" height="16" rx="4" fill="#5A5E60"/></svg>TrueCalc</a><nav><a href="/emi-calculator/">EMI</a><a href="/step-up-sip-calculator/">SIP</a><a href="/gst-calculator/">GST</a><a href="/">All</a></nav></div>
+<main>
+<h1>Age Calculator</h1>
+<p class="lead">Exact age in years, months and days, on today or any other date.</p>
+<section class="card" aria-label="Calculator">
+<div class="grid">
+<div class="field"><label for="dob">Date of birth</label><input id="dob" type="date" value="1995-08-15"></div>
+<div class="field"><label for="asof">Age as on</label><input id="asof" type="date"></div>
+</div>
+<div class="readout" aria-live="polite"><div class="k">Age</div><div class="big" id="age">-</div>
+<div class="rows"><div class="row"><span>Total months</span><span id="tm">-</span></div><div class="row"><span>Total weeks</span><span id="tw">-</span></div><div class="row"><span>Total days</span><span id="td">-</span></div><div class="row"><span>Born on a</span><span id="bd">-</span></div><div class="row"><span>Next birthday</span><span id="nb">-</span></div></div></div>
+<div class="err" id="err" role="alert"></div>
+</section>
+<div class="cta"><p>Prefer an app? TrueCalc works offline, has no ads, and lets you type a question like "age 15 aug 1995".</p><a class="btn" href="https://play.google.com/store/apps/details?id=com.brohit.truecalc&amp;referrer=utm_source%3Dweb%26utm_medium%3Dage-calculator" rel="noopener">Get the app on Google Play</a></div>
+<article>
+<h2>How age is calculated</h2>
+<p>Your age in whole years is the number of birthdays you have had. The calculator finds your most recent birthday, then counts the calendar months and days from that birthday to the "age as on" date. Total days is the plain count of days between the two dates, so it does not depend on how long each month is.</p>
+<div class="formula">Age = years since last birthday + months and days from last birthday to the date</div>
+<p>Because months have 28 to 31 days, the months-and-days part follows the calendar. From 31 January to 28 February is 0 months and 28 days; from 31 January to 1 March is 1 month and 1 day. This is the same rule the TrueCalc app uses.</p>
+<h2>Worked example</h2>
+<p>Someone born on 15 August 1995 is <strong>31 years, 3 months and 26 days</strong> old on 11 December 2026. Their last birthday was 15 August 2026; from there to 15 November is 3 months, and 15 November to 11 December is 26 days.</p>
+<table><tr><th>Measure</th><th>Value</th></tr>
+<tr><td>Total months</td><td>375</td></tr>
+<tr><td>Total weeks</td><td>1,634 weeks and 3 days</td></tr>
+<tr><td>Total days</td><td>11,441</td></tr>
+<tr><td>Day of birth</td><td>Tuesday</td></tr>
+<tr><td>Next birthday</td><td>15 August 2027 (turns 32), 247 days away</td></tr></table>
+<h2>Age on a cut-off date</h2>
+<p>Government exams, school admissions and sports trials often set an age limit "as on" a fixed date, such as 1 January or 1 August of the exam year. Set the "Age as on" field to that date to see exactly how old you will be, including whether you cross the limit by a few days.</p>
+<h2>Leap-year birthdays</h2>
+<p>If you were born on 29 February, your birthday in other years is counted on 1 March. So a person born on 29 February 2000 turns 1 on 1 March 2001, and is 0 years, 11 months and 30 days old on 28 February 2001.</p>
+<h2>Frequently asked questions</h2>
+<details><summary>How do I calculate age as on a specific date?</summary><p>Change the "Age as on" date. Exam forms and school admissions often ask for age on a cut-off date such as 1 January or 1 July; enter that date instead of today.</p></details>
+<details><summary>How is age calculated for someone born on 29 February?</summary><p>In years without 29 February, the birthday is counted on 1 March. Someone born on 29 February 2000 turns 1 on 1 March 2001 and is 0 years, 11 months and 30 days old on 28 February 2001.</p></details>
+<details><summary>Why do months and days sometimes look uneven?</summary><p>Months are calendar months, so their length varies. From 31 January to 28 February is 0 months and 28 days; one more day, 1 March, makes it 1 month and 1 day.</p></details>
+<details><summary>Is my date of birth sent anywhere?</summary><p>No. The calculation runs in your browser and nothing you enter leaves your device.</p></details>
+<h2>Related calculators</h2>
+<ul class="tools"><li><a href="/emi-calculator/">EMI Calculator<small>Monthly instalment for any loan</small></a></li><li><a href="/ppf-calculator/">PPF Calculator<small>15-year Public Provident Fund maturity</small></a></li><li><a href="/step-up-sip-calculator/">SIP Calculator<small>Monthly SIP with yearly step-up</small></a></li></ul>
+</article>
+<div class="cta"><a class="btn" href="https://play.google.com/store/apps/details?id=com.brohit.truecalc&amp;referrer=utm_source%3Dweb%26utm_medium%3Dage-calculator" rel="noopener">Get the app on Google Play</a></div>
+</main>
+<footer>TrueCalc &middot; <a href="/">All calculators</a> &middot; <a href="https://github.com/rollychop/TrueCalc/blob/master/PRIVACY.md">Privacy</a><br>Results are estimates for planning, not financial advice. Calculations run in your browser; nothing is sent anywhere.</footer>
+</div>
+<script src="/assets/calc.js?v=2"></script>
+<script>
+(function(){
+var DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function parse(id){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(document.getElementById(id).value);return m?{y:+m[1],m:+m[2],d:+m[3]}:null}
+function n(x){return x.toLocaleString("en-IN")}
+function pl(x,w){return n(x)+" "+w+(x===1?"":"s")}
+var t=new Date(),asof=document.getElementById("asof");
+asof.value=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+function calc(){
+ var a=parse("dob"),b=parse("asof"),r=a&&b?TC.age(a,b):null;
+ TC.set("err",a&&b&&!r?"The date of birth must be on or before the 'age as on' date.":(!a||!b?"Enter both dates.":""));
+ if(!r){["age","tm","tw","td","bd","nb"].forEach(function(i){TC.set(i,"-")});return}
+ TC.set("age",pl(r.years,"year")+", "+pl(r.months,"month")+", "+pl(r.days,"day"));
+ TC.set("tm",n(r.totalMonths));TC.set("tw",pl(r.totalWeeks,"week")+" "+pl(r.remainderDays,"day"));TC.set("td",n(r.totalDays));
+ TC.set("bd",DAYS[r.bornOn]);
+ var nb=r.nextBirthday;
+ TC.set("nb",r.isBirthdayToday?"Today, turns "+r.years:nb.d+" "+MON[nb.m-1]+" "+nb.y+" (turns "+r.nextAge+"), in "+pl(r.daysToNextBirthday,"day"));
+}
+TC.watch(["dob","asof"],calc);calc();
+})();
+</script>
+</body>
+</html>

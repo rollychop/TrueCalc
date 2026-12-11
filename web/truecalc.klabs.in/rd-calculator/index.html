@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RD Calculator: Recurring Deposit Maturity and Interest | TrueCalc</title>
+<meta name="description" content="Free RD calculator for banks and post office. Enter monthly deposit, rate and tenure to get the recurring deposit maturity and interest.">
+<link rel="canonical" href="https://truecalc.klabs.in/rd-calculator/">
+<meta name="theme-color" content="#1C1E1F">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TrueCalc">
+<meta property="og:title" content="RD Calculator: Recurring Deposit Maturity and Interest | TrueCalc">
+<meta property="og:description" content="Free RD calculator for banks and post office. Enter monthly deposit, rate and tenure to get the recurring deposit maturity and interest.">
+<meta property="og:url" content="https://truecalc.klabs.in/rd-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="stylesheet" href="/assets/site.css">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"RD Calculator","url":"https://truecalc.klabs.in/rd-calculator/","description":"Free RD calculator. Enter the monthly deposit, interest rate and tenure to get the recurring deposit maturity amount and interest earned.","applicationCategory":"FinanceApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":"en-IN","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"isPartOf":{"@type":"WebSite","name":"TrueCalc","url":"https://truecalc.klabs.in/"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How is RD interest calculated in India?","acceptedAnswer":{"@type":"Answer","text":"Most banks compound recurring deposit interest every quarter. Each monthly deposit earns interest from the month it is paid, so early deposits earn more than later ones."}},{"@type":"Question","name":"What is the maturity of ₹5,000 a month for 5 years at 7%?","acceptedAnswer":{"@type":"Answer","text":"About ₹3,59,664 with quarterly compounding: ₹3,00,000 deposited plus about ₹59,664 interest."}},{"@type":"Question","name":"Is RD interest taxable?","acceptedAnswer":{"@type":"Answer","text":"Yes. RD interest is added to your income and taxed at your slab rate, and banks can deduct TDS on it. The calculator shows interest before tax."}},{"@type":"Question","name":"RD or SIP: which is better?","acceptedAnswer":{"@type":"Answer","text":"An RD gives a fixed, known return; a SIP in mutual funds can earn more over long periods but can also fall. Many people use an RD for goals a few years away and SIPs for long-term goals."}}]}]</script>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a href="/"><svg viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" fill="#1C1E1F"/><rect x="26" y="24" width="56" height="18" rx="4" fill="#F6F6F2"/><rect x="26" y="50" width="16" height="16" rx="4" fill="#5A5E60"/><rect x="46" y="50" width="16" height="16" rx="4" fill="#5A5E60"/><rect x="66" y="50" width="16" height="36" rx="4" fill="#F4C24A"/><rect x="26" y="70" width="36" height="16" rx="4" fill="#5A5E60"/></svg>TrueCalc</a><nav><a href="/emi-calculator/">EMI</a><a href="/step-up-sip-calculator/">SIP</a><a href="/gst-calculator/">GST</a><a href="/">All</a></nav></div>
+<main>
+<h1>RD Calculator</h1>
+<p class="lead">Recurring deposit maturity amount and interest, for banks and the post office.</p>
+<section class="card" aria-label="Calculator">
+<div class="grid">
+<div class="field"><label for="p">Monthly deposit (&#8377;)</label><input id="p" inputmode="decimal" value="5000"></div>
+<div class="field"><label for="r">Interest rate (% per year)</label><input id="r" inputmode="decimal" value="7"></div>
+<div class="field"><label for="t">Tenure</label><input id="t" inputmode="decimal" value="5"></div>
+<div class="field"><label>Tenure unit</label><div class="seg" id="u"><button type="button" data-v="y" aria-pressed="true">Years</button><button type="button" data-v="m" aria-pressed="false">Months</button></div></div>
+<div class="field full"><label for="n">Compounding</label><select id="n"><option value="12">Monthly</option><option value="4" selected>Quarterly</option><option value="2">Half-yearly</option><option value="1">Yearly</option></select></div>
+</div>
+<div class="readout" aria-live="polite"><div class="k">Maturity amount</div><div class="big" id="amt">-</div>
+<div class="rows"><div class="row"><span>Total deposited</span><span id="inv">-</span></div><div class="row"><span>Interest earned</span><span id="int">-</span></div></div></div>
+<div class="err" id="err" role="alert"></div>
+</section>
+<div class="cta"><p>Prefer an app? TrueCalc works offline, has no ads, and shows how your RD grows year by year.</p><a class="btn" href="https://play.google.com/store/apps/details?id=com.brohit.truecalc&amp;referrer=utm_source%3Dweb%26utm_medium%3Drd-calculator" rel="noopener">Get the app on Google Play</a></div>
+<article>
+<h2>How RD maturity is calculated</h2>
+<p>A recurring deposit (RD) takes a fixed amount from you every month for a set term and pays it back with interest at the end. Indian banks usually compound RD interest every quarter. Each instalment earns interest only from the month it goes in, so the calculator sums the growth of every deposit.</p>
+<div class="formula">M = I &times; ((1 + r/n)<sup>n&middot;t</sup> &minus; 1) / (1 &minus; (1 + r/n)<sup>&minus;n/12</sup>)</div>
+<p><code>I</code> is the monthly deposit, <code>r</code> is the annual rate as a decimal, <code>n</code> is how many times a year interest is compounded (4 for quarterly) and <code>t</code> is the tenure in years. This is the same formula as the TrueCalc app.</p>
+<h2>Worked example</h2>
+<p>Deposit &#8377;5,000 a month for 5 years at 7%, compounded quarterly. You put in &#8377;3,00,000 over 60 months and get back about <strong>&#8377;3,59,664</strong>, so interest is about &#8377;59,664.</p>
+<table><tr><th>Tenure</th><th>Total deposited</th><th>Maturity</th><th>Interest</th></tr>
+<tr><td>1 year</td><td>&#8377;60,000</td><td>&#8377;62,311</td><td>&#8377;2,311</td></tr>
+<tr><td>5 years</td><td>&#8377;3,00,000</td><td>&#8377;3,59,664</td><td>&#8377;59,664</td></tr></table>
+<p>Your bank's figure can differ by a few rupees because of how it rounds interest each quarter.</p>
+<h2>Getting more from an RD</h2>
+<ul><li><strong>Compare rates.</strong> Banks, small finance banks and the post office pay different RD rates, and senior citizens often get a little more.</li>
+<li><strong>Don't miss instalments.</strong> Banks can charge a penalty for late deposits.</li>
+<li><strong>Know the tax.</strong> RD interest is taxed at your slab rate, so the after-tax return is lower than the headline rate.</li></ul>
+<h2>Frequently asked questions</h2>
+<details><summary>How is RD interest calculated in India?</summary><p>Most banks compound recurring deposit interest every quarter. Each monthly deposit earns interest from the month it is paid, so early deposits earn more than later ones.</p></details>
+<details><summary>What is the maturity of &#8377;5,000 a month for 5 years at 7%?</summary><p>About &#8377;3,59,664 with quarterly compounding: &#8377;3,00,000 deposited plus about &#8377;59,664 interest.</p></details>
+<details><summary>Is RD interest taxable?</summary><p>Yes. RD interest is added to your income and taxed at your slab rate, and banks can deduct TDS on it. The calculator shows interest before tax.</p></details>
+<details><summary>RD or SIP: which is better?</summary><p>An RD gives a fixed, known return; a SIP in mutual funds can earn more over long periods but can also fall. Many people use an RD for goals a few years away and SIPs for long-term goals.</p></details>
+<h2>Related calculators</h2>
+<ul class="tools"><li><a href="/fd-calculator/">FD Calculator<small>One-time fixed deposit maturity</small></a></li><li><a href="/step-up-sip-calculator/">SIP Calculator<small>Monthly SIP with yearly step-up</small></a></li><li><a href="/ppf-calculator/">PPF Calculator<small>15-year Public Provident Fund</small></a></li></ul>
+</article>
+<div class="cta"><a class="btn" href="https://play.google.com/store/apps/details?id=com.brohit.truecalc&amp;referrer=utm_source%3Dweb%26utm_medium%3Drd-calculator" rel="noopener">Get the app on Google Play</a></div>
+</main>
+<footer>TrueCalc &middot; <a href="/">All calculators</a> &middot; <a href="https://github.com/rollychop/TrueCalc/blob/master/PRIVACY.md">Privacy</a><br>Results are estimates for planning, not financial advice. Calculations run in your browser; nothing is sent anywhere.</footer>
+</div>
+<script src="/assets/calc.js?v=2"></script>
+<script>
+(function(){
+var unit=TC.seg("u",calc);
+function calc(){
+ var P=TC.val("p"),R=TC.val("r"),T=TC.val("t"),n=Number(document.getElementById("n").value),y=unit()==="y"?T:T/12;
+ var ok=P>0&&R>0&&R<=100&&y*12>=1&&y<=100;
+ TC.set("err",ok?"":"Enter a deposit above 0, a rate above 0 and up to 100, and a tenure from 1 month to 100 years.");
+ if(!ok){["amt","inv","int"].forEach(function(i){TC.set(i,"-")});return}
+ var x=TC.rd(P,R,y,n);
+ TC.set("amt",TC.inr(x.amount));TC.set("inv",TC.inr(x.invested));TC.set("int",TC.inr(x.interest));
+}
+TC.watch(["p","r","t"],calc);document.getElementById("n").addEventListener("change",calc);calc();
+})();
+</script>
+</body>
+</html>
