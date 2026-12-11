@@ -10,7 +10,7 @@ EMI SIP & GST Calculator India
 
 ## Short description
 
-EMI, SIP, GST, FD & RD calculator in lakhs and crores. Offline, ad-free.
+EMI, SIP, GST, FD & RD calculator in lakhs and crores. Works fully offline.
 
 ## Full description
 
