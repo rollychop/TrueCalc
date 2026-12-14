@@ -11,7 +11,9 @@ class QuickAnswersTest {
         val a = QuickAnswers.answer("18% of 2,500")!!
         assertEquals("percentage", a.toolId)
         assertEquals("450", a.answer)
-        assertEquals(mapOf("mode" to "percent_of", "first" to "18", "second" to "2500"), a.inputs)
+        assertEquals("percent_of", a.inputs["mode"])
+        assertEquals("18", a.inputs["first"])
+        assertEquals("2500", a.inputs["second"])
     }
 
     @Test
@@ -75,6 +77,22 @@ class QuickAnswersTest {
         assertEquals("87", a.answer)
         assertEquals("12×7+3", a.inputs["expression"])
         assertEquals("3", QuickAnswers.answer("(4+5)/3")!!.answer)
+    }
+
+    @Test
+    fun arithmeticOnlyAnswersExpressions() {
+        assertEquals("87", QuickAnswers.arithmetic("what is 12*7+3?")!!.answer)
+        assertNull(QuickAnswers.arithmetic("emi 25l 9% 20y"))
+        assertNull(QuickAnswers.arithmetic("18% of 2500"))
+        assertNull(QuickAnswers.arithmetic("2500"))
+    }
+
+    /** #44: words around a loan the parser can't read (down payment, a second tenure) mean no answer. */
+    @Test
+    fun loanWithUnreadWordsHasNoAnswer() {
+        assertNull(QuickAnswers.answer("emi 30 lakh 8.5% 20 years 5 lakh down payment"))
+        assertNull(QuickAnswers.answer("emi 5 lakh 10% 2 years 6 months"))
+        assertNull(QuickAnswers.answer("loan 10 lakh 9% 5 years 2% processing fee"))
     }
 
     @Test

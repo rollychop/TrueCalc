@@ -47,7 +47,6 @@ private fun AskText.res(): Int = when (this) {
     AskText.L_TO -> R.string.ask_l_to
     AskText.L_MINUS -> R.string.ask_l_minus
     AskText.L_PLUS -> R.string.ask_l_plus
-    AskText.L_PAYOUT -> R.string.ask_l_payout
     AskText.L_COMPOUNDING -> R.string.ask_l_compounding
     AskText.L_VALUE -> R.string.ask_l_value
     AskText.DUR_YEAR -> R.string.ask_dur_year

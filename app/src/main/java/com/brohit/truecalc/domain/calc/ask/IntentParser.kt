@@ -1,6 +1,8 @@
 package com.brohit.truecalc.domain.calc.ask
 
 import com.brohit.truecalc.core.QueryNormalizer
+import com.brohit.truecalc.domain.calc.DateCalc
+import com.brohit.truecalc.domain.calc.DateUnit
 import com.brohit.truecalc.domain.calc.QuickAnswers
 import java.time.LocalDate
 
@@ -62,7 +64,7 @@ object IntentParser {
 
     // ---------------------------------------------------------------- intent
 
-    private enum class Intent { Emi, Sip,CompoundInterest, SimpleInterest, FixedDeposit, RecurringDeposit, Bmi, Calories, IdealWeight, Discount, Gst, Split, Age, Dates }
+    private enum class Intent { Emi, Sip, CompoundInterest, Invest, SimpleInterest, FixedDeposit, RecurringDeposit, Bmi, Calories, IdealWeight, Discount, Gst, Split, Age, Dates }
 
     /** Words that name a tool outright. */
     private val strong: Map<Intent, Regex> = mapOf(
@@ -85,7 +87,9 @@ object IntentParser {
     /** Words that hint at a tool but give way to a stronger, more specific one. */
     private val weak: Map<Intent, Regex> = mapOf(
         Intent.Emi to Regex("""\b(?:loans?|mortgage|instal+ments?|kist|kisht|monthly payment)\b"""),
-        Intent.CompoundInterest to Regex("""\b(?:compounded|compounding|invest(?:ed|ing|ment)?)\b"""),
+        Intent.CompoundInterest to Regex("""\b(?:compounded|compounding)\b"""),
+        // "invest 1 lakh 12% 10 years" is a lump sum; with "monthly" it is a SIP ([invest]).
+        Intent.Invest to Regex("""\binvest(?:ed|ing|ment)?\b"""),
         Intent.SimpleInterest to Regex("""\b(?:lent|lend)\b"""),
     )
 
@@ -97,6 +101,8 @@ object IntentParser {
         if (strongHits.size > 1) return null
         if (strongHits.size == 1) return strongHits.first()
         val weakHits = weak.filter { (_, regex) -> regex.containsMatchIn(text) }.keys
+        // "invest 50000 at 12% compounded monthly": the compounding word says which.
+        if (weakHits == setOf(Intent.CompoundInterest, Intent.Invest)) return Intent.CompoundInterest
         return weakHits.singleOrNull()
     }
 
@@ -117,7 +123,9 @@ object IntentParser {
         val call = when (intentOf(text)) {
             Intent.Emi -> emi(slots)
             Intent.Sip -> sip(slots)
-            Intent.CompoundInterest -> interest(slots, ToolNames.COMPOUND_INTEREST)
+            // "invest 5000 monthly … compounded monthly": "monthly" may be the contribution; refuse.
+            Intent.CompoundInterest -> interest(slots, ToolNames.COMPOUND_INTEREST, onlyCompoundingPhrase = weak.getValue(Intent.Invest).containsMatchIn(text))
+            Intent.Invest -> invest(slots)
             Intent.SimpleInterest -> interest(slots, ToolNames.SIMPLE_INTEREST)
             Intent.FixedDeposit -> interest(slots, ToolNames.FIXED_DEPOSIT)
             Intent.RecurringDeposit -> recurringDeposit(slots)
@@ -176,6 +184,8 @@ object IntentParser {
         val compounding: Freq?,
         /** Every other frequency word ("per month", "quarterly", "every 3 months"). */
         val frequencies: Set<Freq>,
+        /** A frequency said as "every / per / each / a / har <period>": a payment, not compounding. */
+        val perPeriod: Boolean,
     )
 
     /** Amount, annual rate and a duration; null when any is missing or given twice. */
@@ -186,13 +196,15 @@ object IntentParser {
         if (compounding.size > 1) return null
 
         val frequencies = mutableSetOf<Freq>()
+        var perPeriod = false
         s.takeAll(everyNMonths).forEach { m ->
+            perPeriod = true
             frequencies += when (m.groupValues[1]) {
                 "1" -> Freq.Monthly; "3" -> Freq.Quarterly; "6" -> Freq.HalfYearly; "12" -> Freq.Yearly
                 else -> return null
             }
         }
-        s.takeAll(everyPeriod).forEach { frequencies += freqOf(it.groupValues[1]) ?: return null }
+        s.takeAll(everyPeriod).forEach { perPeriod = true; frequencies += freqOf(it.groupValues[1]) ?: return null }
         s.takeAll(freqWord).forEach { frequencies += freqOf(it.groupValues[1]) ?: return null }
 
         val rates = s.takeAll(rate)
@@ -221,7 +233,7 @@ object IntentParser {
         val timeValue = time.toDouble()
         if (amountValue <= 0 || rateValue <= 0 || rateValue > 100 || timeValue <= 0) return null
         if (!inYears && time.contains('.')) return null
-        return Money(Num.plain(amount), Num.plain(rateText), Num.plain(time), inYears, compounding.firstOrNull(), frequencies)
+        return Money(Num.plain(amount), Num.plain(rateText), Num.plain(time), inYears, compounding.firstOrNull(), frequencies, perPeriod)
     }
 
     private fun unit(inYears: Boolean) = if (inYears) "years" else "months"
@@ -238,7 +250,18 @@ object IntentParser {
     private val reduceEmi = Regex("""\breduce (?:the )?emi\b""")
     private val reduceTenure = Regex("""\breduce (?:the )?(?:tenure|term)\b""")
 
+    /**
+     * A rate quoted per month (or week, day, quarter): "1% per month", "1% monthly interest",
+     * "monthly interest 1%". EMI rates are annual; refuse rather than read 1% a month as 1% a year.
+     */
+    private val periodicRate = Regex(
+        """$N\s*(?:%|percent\b|pc\b|pct\b)\s*(?:(?:interest|rate|byaj)\s*)?(?:(?:per|a|an|every|each|har|/)\s*)?""" +
+            """(?:months?|monthly|mo|mth|pm|p\.\s?m\.?|weeks?|weekly|days?|daily|quarters?|quarterly)\b""" +
+            """|\b(?:monthly|weekly|daily|quarterly|per month|a month)\s+(?:interest|rate|roi|byaj)\b""",
+    )
+
     private fun emi(s: SlotText): ToolCall? {
+        if (s.contains(periodicRate)) return null
         // Prepayment phrases first: they carry their own amounts and durations.
         val once = s.takeAll(prepayOnce)
         val extra = s.takeAll(prepayExtra)
@@ -249,6 +272,8 @@ object IntentParser {
 
         val m = money(s) ?: return null
         if (m.compounding != null) return null
+        // EMIs are monthly; "quarterly" or a second "per month" isn't something the tool models.
+        if (m.frequencies.any { it != Freq.Monthly }) return null
         val args = linkedMapOf("principal" to m.amount, "annual_rate" to m.rate, "tenure" to m.time, "tenure_unit" to unit(m.inYears))
         once.firstOrNull()?.let { p ->
             val (amount, monthText, n, unitWord) = p.destructured
@@ -302,14 +327,38 @@ object IntentParser {
         return ToolCall(ToolNames.SIP, args)
     }
 
-    private fun interest(s: SlotText, name: String): ToolCall? {
+    /**
+     * "invest 1 lakh 12% 10 years" is a lump sum growing at compound interest; "invest 5000
+     * monthly / every month" is a SIP. Any other frequency (or a compounding phrase next to a
+     * monthly amount) is ambiguous and refused.
+     */
+    private val monthlyContribution = Regex("""\b(?:monthly|(?:every|per|each|a|har)\s+months?)\b""")
+
+    private fun invest(s: SlotText): ToolCall? {
+        if (s.contains(monthlyContribution)) return sip(s)
         val m = money(s) ?: return null
+        if (m.compounding != null || m.frequencies.isNotEmpty()) return null
+        return ToolCall(
+            ToolNames.COMPOUND_INTEREST,
+            linkedMapOf("principal" to m.amount, "annual_rate" to m.rate, "time" to m.time, "time_unit" to unit(m.inYears), "compounding" to "Annually"),
+        )
+    }
+
+    /** Interest paid out (monthly-income FDs): the FD tool only models a cumulative deposit. */
+    private val payout = Regex("""\b(?:payouts?|pay[- ]outs?|paid out|interest paid|monthly income)\b""")
+
+    private fun interest(s: SlotText, name: String, onlyCompoundingPhrase: Boolean = false): ToolCall? {
+        if (name != ToolNames.SIMPLE_INTEREST && s.contains(payout)) return null
+        val m = money(s) ?: return null
+        if (onlyCompoundingPhrase && m.frequencies.isNotEmpty()) return null
         val args = linkedMapOf("principal" to m.amount, "annual_rate" to m.rate, "time" to m.time, "time_unit" to unit(m.inYears))
         if (name == ToolNames.SIMPLE_INTEREST) {
             if (m.compounding != null || m.frequencies.isNotEmpty()) return null
             return ToolCall(name, args)
         }
-        // "fd ... monthly payout compounding monthly": all frequency words must agree.
+        // "5000 every month", "interest per month": a payment or a payout, not compounding.
+        if (m.perPeriod) return null
+        // "fd ... quarterly compounding monthly": all frequency words must agree.
         val all = m.frequencies + setOfNotNull(m.compounding)
         if (all.size > 1) return null
         val freq = all.firstOrNull()
@@ -461,7 +510,10 @@ object IntentParser {
         return ToolCall(ToolNames.DISCOUNT, args)
     }
 
-    private val gstRemove = Regex("""\b(?:remove|removing|incl\.?|including|inclusive|reverse|minus|less|deduct|extract|nikalo|hatao|back calculate)\b|-\s*\d""")
+    private val gstRemove = Regex(
+        """\b(?:remove|removing|inc|incl|included|including|inclusive|reverse|minus|less|deduct|extract|nikalo|hatao|back calculate""" +
+            """|sahit|samet|mila\s*ke|mila\s*kar|milake|milakar|shamil)\b|-\s*\d""",
+    )
     private val gstAdd = Regex("""\b(?:add|adding|plus|lagao|jodo|after)\b|\+""")
     private val gstAmbiguous = Regex("""\b(?:excl\.?|excluding|exclusive|without|before)\b""")
     private val gstBareRate = Regex("""\bgst\s*(?:@|of|at)?\s*(0\.25|3|5|12|18|28|40)\b(?!\s*%)|\b(0\.25|3|5|12|18|28|40)\s*gst\b""")
@@ -475,9 +527,10 @@ object IntentParser {
         if (rates.isEmpty()) {
             rates = s.takeAll(gstBareRate).map { it.groupValues.drop(1).first { g -> g.isNotEmpty() } }
         }
-        if (rates.size > 1) return null
+        // No rate ("1000 with gst"): slabs run from 0.25% to 40%, so don't assume 18%.
+        if (rates.size != 1) return null
         val amount = s.takeAll(SlotText.NUMBER).map { it.value }.singleOrNull() ?: return null
-        val rate = rates.firstOrNull() ?: "18"
+        val rate = rates[0]
         if (rate.toDouble() > 100) return null
         return ToolCall(
             ToolNames.GST,
@@ -540,6 +593,9 @@ object IntentParser {
                 unitWord.startsWith("month") -> "months"
                 else -> "years"
             }
+            // "99999 days after 9999-12-31": the result must stay within the supported years.
+            val end = runCatching { DateCalc.add(start, amount.toLong(), DateUnit.fromKey(unit), subtract) }.getOrNull() ?: return null
+            if (end.year !in DateCalc.SUPPORTED_YEARS) return null
             val args = linkedMapOf("mode" to "add", "start_date" to Dates.iso(start), "amount" to amount, "unit" to unit)
             if (subtract) args["subtract"] = "true"
             return ToolCall(ToolNames.DATES, args)

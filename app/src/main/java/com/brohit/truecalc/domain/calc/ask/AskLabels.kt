@@ -15,7 +15,7 @@ enum class AskText(val english: String) {
     L_GENDER("Gender"), L_ACTIVITY("Activity"), L_PRICE("Price"), L_DISCOUNT("Discount"), L_FLAT_OFF("Flat off"),
     L_AMOUNT("Amount"), L_GST("GST"), L_MODE("Mode"), L_BILL("Bill"), L_PEOPLE("People"), L_TIP("Tip"),
     L_BORN("Born"), L_AS_OF("As of"), L_FROM("From"), L_TO("To"), L_MINUS("Minus"), L_PLUS("Plus"),
-    L_PAYOUT("Payout"), L_COMPOUNDING("Compounding"), L_VALUE("Value"),
+    L_COMPOUNDING("Compounding"), L_VALUE("Value"),
 
     // Shared fragments
     DUR_YEAR("1 year"), DUR_YEARS("%1\$s years"), DUR_MONTH("1 month"), DUR_MONTHS("%1\$s months"),

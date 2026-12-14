@@ -107,7 +107,7 @@ class RecurringDepositViewModel @Inject constructor(
                 strings.get(R.string.label_time) to strings.get(
                     if (input.isTimeInYears) R.string.fmt_years else R.string.fmt_months, input.time
                 ),
-                strings.get(R.string.label_payout) to strings.get(input.compoundingFrequency.getLabelFor(CalculationType.FIXED))
+                strings.get(R.string.label_compounding) to strings.get(input.compoundingFrequency.getLabelFor(CalculationType.FIXED))
             ),
             results = mapOf(
                 strings.get(R.string.ci_maturity_amount) to result.finalAmount,

@@ -24,6 +24,7 @@ import com.brohit.truecalc.ui.navigation.Route
 import com.brohit.truecalc.ui.utils.StringProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.serialization.json.Json
+import java.math.BigDecimal
 import javax.inject.Inject
 
 /** One finished calculation on the in-memory tape. */
@@ -35,6 +36,8 @@ data class TapeEntry(
     val result: String,
     /** Result as expression text, for reuse. */
     val resultExpression: String,
+    /** The exact result, so reusing it doesn't carry the display rounding forward. */
+    val value: BigDecimal,
 )
 
 @HiltViewModel
@@ -65,6 +68,20 @@ class CalculatorViewModel @Inject constructor(
 
     private var lastAnswer: String? = null
 
+    /**
+     * The last "=" result (or reused tape entry): its display text, which [expression] starts with,
+     * and its exact value. While [expression] still starts with that text, it is evaluated with
+     * the exact value so chained calculations don't lose precision (issue #12).
+     */
+    private data class Carry(val text: String, val value: BigDecimal)
+
+    private var carry: Carry? = null
+
+    private fun exactExpression(expr: String): String {
+        val c = carry ?: return expr
+        return CalculatorEditor.withCarriedValue(expr, c.text, c.value)
+    }
+
     init {
         val route: Route.Calculator.Basic = savedStateHandle.toRoute()
         val restorationJson = route.restorationJson
@@ -84,7 +101,7 @@ class CalculatorViewModel @Inject constructor(
     val preview: String? by derivedStateOf {
         val expr = expression
         if (justEvaluated || expr.isBlank() || isPlainNumber(expr)) return@derivedStateOf null
-        when (val result = ExpressionEvaluator.evaluate(expr, angleUnit)) {
+        when (val result = ExpressionEvaluator.evaluate(exactExpression(expr), angleUnit)) {
             is EvalResult.Success -> result.formatted(grouping = true)
             else -> null
         }
@@ -110,6 +127,8 @@ class CalculatorViewModel @Inject constructor(
                 expression = CalculatorEditor.apply(expression, key, justEvaluated, lastAnswer)
                 justEvaluated = false
                 error = null
+                // Once the carried number is edited or cleared, it's just the digits on screen.
+                if (carry?.let { CalculatorEditor.startsWithCarried(expression, it.text) } == false) carry = null
             }
         }
     }
@@ -122,6 +141,7 @@ class CalculatorViewModel @Inject constructor(
     fun useTapeEntry(entry: TapeEntry) {
         expression = entry.resultExpression
         lastAnswer = entry.resultExpression
+        carry = Carry(entry.resultExpression, entry.value)
         justEvaluated = true
         error = null
     }
@@ -133,21 +153,23 @@ class CalculatorViewModel @Inject constructor(
         error = null
         justEvaluated = false
         lastAnswer = null
+        carry = null
         tape.clear()
     }
 
     private fun evaluate() {
         val expr = expression
         if (expr.isBlank() || justEvaluated) return
-        when (val result = ExpressionEvaluator.evaluate(expr, angleUnit)) {
+        when (val result = ExpressionEvaluator.evaluate(exactExpression(expr), angleUnit)) {
             is EvalResult.Success -> {
                 val plain = result.formatted(grouping = false)
                 val resultExpression = CalculatorEditor.toExpressionText(plain)
                 val display = result.formatted(grouping = true)
-                tape.add(0, TapeEntry(expr, display, resultExpression))
+                tape.add(0, TapeEntry(expr, display, resultExpression, result.value))
                 while (tape.size > MAX_TAPE) tape.removeAt(tape.lastIndex)
                 log(expr, display)
                 lastAnswer = resultExpression
+                carry = Carry(resultExpression, result.value)
                 expression = resultExpression
                 justEvaluated = true
                 error = null

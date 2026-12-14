@@ -7,7 +7,7 @@ SEARCH THAT CALCULATES
 • Finds tools even with typos ("intrest" finds Compound Interest)
 
 FINANCE CALCULATORS
-• EMI Calculator: monthly EMI for home, car and personal loans, with down payment, processing fee and stamp duty, plus total interest and an amortisation breakdown
+• EMI Calculator: monthly EMI for home, car and personal loans, with processing fee, stamp duty and other charges, plus total interest and an amortisation breakdown
 • Compound Interest: future value with daily, monthly, quarterly, half-yearly or yearly compounding
 • Simple Interest
 • Fixed Deposit (FD) calculator: maturity amount and interest earned

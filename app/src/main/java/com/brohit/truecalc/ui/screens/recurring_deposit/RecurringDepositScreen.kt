@@ -101,10 +101,10 @@ fun RecurringDepositContent(
     }
 
     MoreOptions(
-        summary = stringResource(R.string.rd_summary_payout, stringResource(inputState.compoundingFrequency.getLabelFor(CalculationType.FIXED))),
+        summary = stringResource(R.string.ci_summary_compounding, stringResource(inputState.compoundingFrequency.getLabelFor(CalculationType.FIXED))),
     ) {
         OptionPicker(
-            label = stringResource(R.string.rd_interest_payout),
+            label = stringResource(R.string.ci_compounding_freq_title),
             options = CompoundingFrequency.entries,
             selected = inputState.compoundingFrequency,
             onSelect = { inputState.compoundingFrequency = it },

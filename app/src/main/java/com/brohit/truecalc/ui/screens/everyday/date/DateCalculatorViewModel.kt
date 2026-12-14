@@ -47,8 +47,8 @@ class DateCalculatorViewModel @Inject constructor(
             try {
                 val data = Json.decodeFromString<Map<String, String>>(restorationJson)
                 inputState.mode = DateCalcMode.fromKey(data["mode"])
-                data["start"]?.takeIf { it.isNotBlank() }?.let { inputState.start = LocalDate.parse(it) }
-                data["end"]?.takeIf { it.isNotBlank() }?.let { inputState.end = LocalDate.parse(it) }
+                DateCalc.parseRestoredDate(data["start"])?.let { inputState.start = it }
+                DateCalc.parseRestoredDate(data["end"])?.let { inputState.end = it }
                 inputState.includeEndDate = data["includeEnd"].toBoolean()
                 inputState.amount.updateText(data["amount"] ?: "")
                 inputState.unit = DateUnit.fromKey(data["unit"])
@@ -80,7 +80,14 @@ class DateCalculatorViewModel @Inject constructor(
             )
         }
             .mapLatest { inputs ->
-                val result = calculate(inputs)
+                // Never let an unexpected date edge case crash the app (issue #13).
+                val result = try {
+                    calculate(inputs)
+                } catch (_: DateTimeException) {
+                    outOfRange()
+                } catch (_: ArithmeticException) {
+                    outOfRange()
+                }
                 if (result.heroValue != null) log(inputs, result)
                 result
             }
@@ -93,6 +100,10 @@ class DateCalculatorViewModel @Inject constructor(
 
     private fun plural(n: Long, @PluralsRes id: Int): String =
         strings.plural(id, n.coerceIn(0L, Int.MAX_VALUE.toLong()).toInt(), CalcFormat.number(n.toDouble()))
+
+    private fun outOfRange() = DateCalculatorResultState(
+        heroLabel = strings.get(R.string.dc_duration), emptyText = strings.get(R.string.dc_out_of_range)
+    )
 
     private fun calculate(inputs: Inputs): DateCalculatorResultState = when (inputs.mode) {
         DateCalcMode.Between -> between(inputs)

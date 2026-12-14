@@ -57,12 +57,21 @@
     return { value: bal, invested: inv, gains: bal - inv, yearly: rows };
   };
 
-  // RecurringDepositCalc.calculate, monthly instalments:
-  // M = I × ((1 + r/n)^(n t) − 1) / (1 − (1 + r/n)^(−n/12))
+  // RecurringDepositCalc.calculate, monthly instalments. N = whole instalments paid; instalment k
+  // (paid at k/12 years) compounds until maturity at t years, so a tenure ending part-way through a
+  // month earns nothing on money not yet deposited:
+  // M = I × (1 + r/n)^(n t) × (1 − q^N) / (1 − q), q = (1 + r/n)^(−n/12)
   TC.rd = function (installment, annualRatePct, years, n) {
     var r = annualRatePct / 100 / n, o = 1 + r;
-    var amount = installment * ((Math.pow(o, n * years) - 1) / (1 - Math.pow(o, -n / 12)));
-    var invested = installment * Math.floor(years * 12 + 1e-9);
+    var count = Math.floor(years * 12 + 1e-9);
+    var invested = installment * count;
+    var amount;
+    if (r === 0) {
+      amount = invested;
+    } else {
+      var q = Math.pow(o, -n / 12);
+      amount = installment * Math.pow(o, n * years) * (1 - Math.pow(q, count)) / (1 - q);
+    }
     return { amount: amount, invested: invested, interest: amount - invested };
   };
 

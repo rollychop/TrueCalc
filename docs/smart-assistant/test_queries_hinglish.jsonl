@@ -44,3 +44,9 @@
 {"query": "sip 3k 12% 36 mahine", "expected": [{"name": "calculate_sip", "arguments": {"amount": 3000, "annual_return": 12, "years": 3}}]}
 {"query": "home loan 30 lakh 8.5% 20 saal extra 5000 every month", "expected": [{"name": "calculate_emi", "arguments": {"principal": 3000000, "annual_rate": 8.5, "tenure": 20, "extra_payment": 5000, "extra_payment_frequency": "MONTHLY"}}]}
 {"query": "sip 5000 12%", "expected": []}
+{"query": "har mahine 5000 invest 12% 10 saal", "expected": [{"name": "calculate_sip", "arguments": {"mode": "SIP", "amount": 5000, "annual_return": 12, "years": 10}}]}
+{"query": "emi 1 lakh 1% mahina 12 mahine", "expected": []}
+{"query": "1180 gst sahit 18%", "expected": [{"name": "calculate_gst", "arguments": {"amount": 1180, "rate": 18, "mode": "remove"}}]}
+{"query": "1180 18% gst mila ke", "expected": [{"name": "calculate_gst", "arguments": {"amount": 1180, "rate": 18, "mode": "remove"}}]}
+{"query": "1180 inc 18% gst", "expected": [{"name": "calculate_gst", "arguments": {"amount": 1180, "rate": 18, "mode": "remove"}}]}
+{"query": "1180 gst sahit", "expected": []}

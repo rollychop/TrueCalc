@@ -1,5 +1,7 @@
 package com.brohit.truecalc.domain.calc
 
+import java.math.BigDecimal
+
 /** How a calculator key is styled and grouped. */
 enum class CalcKeyKind { Digit, Operator, Function, Control, Equals }
 
@@ -133,6 +135,27 @@ object CalculatorEditor {
 
     /** A formatted result ("-12.5", "1.2E-8") as expression text ("−12.5", "1.2E−8"). */
     fun toExpressionText(result: String): String = result.replace(",", "").replace('-', '−')
+
+    /**
+     * True when [expr] still starts with [carriedText] as a whole number, i.e. the user has only
+     * typed after a carried "=" result and not edited the number itself.
+     */
+    fun startsWithCarried(expr: String, carriedText: String): Boolean {
+        if (carriedText.isEmpty() || !expr.startsWith(carriedText)) return false
+        val next = expr.getOrNull(carriedText.length) ?: return true
+        return !(next.isDigit() || next == '.' || next == ',' || next == 'E')
+    }
+
+    /**
+     * [expr] with a leading [carriedText] (a result rounded for display after "=") replaced by its
+     * exact [carriedValue], so `1 ÷ 3 = × 3 =` gives 1 rather than 0.9999999999. Returns [expr]
+     * unchanged when it no longer starts with the carried number ([startsWithCarried]).
+     */
+    fun withCarriedValue(expr: String, carriedText: String, carriedValue: BigDecimal): String {
+        if (!startsWithCarried(expr, carriedText)) return expr
+        val exact = carriedValue.stripTrailingZeros().toString().replace('-', '−')
+        return exact + expr.substring(carriedText.length)
+    }
 
     private val OPERAND_STARTERS = setOf(
         CalcKey.Sin, CalcKey.Cos, CalcKey.Tan, CalcKey.Log, CalcKey.Ln, CalcKey.Sqrt,

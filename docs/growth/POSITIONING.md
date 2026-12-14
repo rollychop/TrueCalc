@@ -22,7 +22,7 @@ Indian rules, without a login or an ad."
 
 ## What exists today (from code and store copy)
 
-16 tools: EMI (down payment, fee, stamp duty, amortisation), Compound Interest, Simple Interest, FD,
+16 tools: EMI (processing fee, stamp duty and other charges, amortisation), Compound Interest, Simple Interest, FD,
 RD, GST (GST 2.0 slabs), Percentage, Discount, Split Bill/Tip, Age, Date, Unit Converter, Basic
 Calculator, BMI, Calorie, Ideal Weight. Plus search that calculates, favourites, history, shortcuts,
 share as link/image, light/dark, offline, no ads. Not built yet: SIP/lumpsum/step-up, loan

@@ -146,4 +146,43 @@ class CalculatorEditorTest {
         val sciKeys = CalculatorLayouts.scientific.flatten().toSet()
         CalculatorLayouts.basic.flatten().forEach { assertEquals(true, it in sciKeys) }
     }
+
+    // ---- carried results (issue #12) --------------------------------------------------------
+
+    /** Evaluates [expr] the way the calculator does after "=": the carried value replaces its text. */
+    private fun evalCarried(expr: String, carried: EvalResult.Success): String {
+        val text = CalculatorEditor.toExpressionText(carried.formatted())
+        val exact = CalculatorEditor.withCarriedValue(expr, text, carried.value)
+        return (ExpressionEvaluator.evaluate(exact) as EvalResult.Success).formatted()
+    }
+
+    private fun eval(expr: String) = ExpressionEvaluator.evaluate(expr) as EvalResult.Success
+
+    @Test
+    fun chainedResult_keepsFullPrecision() {
+        val third = eval("1÷3")
+        assertEquals("0.3333333333", third.formatted())
+        assertEquals("1", evalCarried("0.3333333333×3", third))
+
+        val big = eval("12345678901+1")
+        assertEquals("1.23456789E10", big.formatted())
+        assertEquals("2", evalCarried("1.23456789E10−12345678900", big))
+
+        val negative = eval("−2÷3")
+        assertEquals("−0.6666666667", CalculatorEditor.toExpressionText(negative.formatted()))
+        assertEquals("−2", CalculatorEditor.toExpressionText(evalCarried("−0.6666666667×3", negative)))
+    }
+
+    @Test
+    fun carriedValue_onlyAppliesWhileTheNumberIsUntouched() {
+        val text = "0.3333333333"
+        assertEquals(true, CalculatorEditor.startsWithCarried("0.3333333333", text))
+        assertEquals(true, CalculatorEditor.startsWithCarried("0.3333333333×3", text))
+        // Typed more digits onto the number, or deleted some: it's a different number now.
+        assertEquals(false, CalculatorEditor.startsWithCarried("0.33333333331", text))
+        assertEquals(false, CalculatorEditor.startsWithCarried("0.333333333", text))
+        assertEquals(false, CalculatorEditor.startsWithCarried("", text))
+        val third = eval("1÷3")
+        assertEquals("0.333333333×3", CalculatorEditor.withCarriedValue("0.333333333×3", text, third.value))
+    }
 }
