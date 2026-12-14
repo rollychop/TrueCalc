@@ -7,12 +7,15 @@ import kotlin.math.pow
 class RecurringDepositCalcTest {
 
     /**
-     * Independent reference: each installment j (1 = last, N = first) grows for j installment
-     * periods, i.e. (1 + r/n)^(n * j / ppy).
+     * Independent reference: installment k (k = 0 … N−1) is paid at k/ppy years and compounds until
+     * maturity at [years], i.e. grows by (1 + r/n)^(n × (years − k/ppy)). Only whole installments
+     * are paid.
      */
     private fun referenceMaturity(installment: Double, pct: Double, years: Double, ppy: Int, n: Int): Double {
-        val count = (years * ppy).toInt()
-        return (1..count).sumOf { j -> installment * (1 + pct / 100 / n).pow(n.toDouble() * j / ppy) }
+        val count = Math.floor(years * ppy + 1e-9).toInt()
+        return (0 until count).sumOf { k ->
+            installment * (1 + pct / 100 / n).pow(n * (years - k.toDouble() / ppy))
+        }
     }
 
     @Test
@@ -57,6 +60,34 @@ class RecurringDepositCalcTest {
             1_000.0, 5.0, 1.5, RecurringInterval.YEARLY, CompoundingFrequency.Annually
         )
         assertEquals(1_000.0, result.principal, 0.0)
+        // The one installment compounds for the full 1.5 years: no interest on money never paid.
+        assertEquals(1_000.0 * 1.05.pow(1.5), result.amount, 1e-9)
+    }
+
+    /** Issue #10: tenures that end part-way through an installment period overstated maturity. */
+    @Test
+    fun partialPeriods_onlyPayInterestOnDepositedInstallments() {
+        data class Case(val interval: RecurringInterval, val ppy: Int, val years: Double, val expected: Double)
+        val cases = listOf(
+            Case(RecurringInterval.QUARTERLY, 4, 7 / 12.0, 20_647.0),
+            Case(RecurringInterval.HALF_YEARLY, 2, 9 / 12.0, 10_534.0),
+            Case(RecurringInterval.YEARLY, 1, 1.5, 11_097.0),
+            Case(RecurringInterval.MONTHLY, 12, 1.1, 135_559.0), // 13 installments, maturity at 13.2 months,
+        )
+        for (c in cases) {
+            val result = RecurringDepositCalc.calculate(10_000.0, 7.0, c.years, c.interval, CompoundingFrequency.Quarterly)
+            assertEquals(c.toString(), referenceMaturity(10_000.0, 7.0, c.years, c.ppy, 4), result.amount, 1e-6)
+            assertEquals(c.toString(), c.expected, result.amount, 1.0)
+        }
+    }
+
+    @Test
+    fun zeroRate_returnsTotalInvested() {
+        val result = RecurringDepositCalc.calculate(
+            1_000.0, 0.0, 2.0, RecurringInterval.MONTHLY, CompoundingFrequency.Quarterly
+        )
+        assertEquals(24_000.0, result.amount, 0.0)
+        assertEquals(0.0, result.interest, 0.0)
     }
 
     @Test
