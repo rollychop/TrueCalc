@@ -205,4 +205,26 @@ class DateCalcTest {
         DateUnit.entries.forEach { assertEquals(it, DateUnit.fromKey(it.key)) }
         assertEquals(DateUnit.Days, DateUnit.fromKey(null))
     }
+
+    // ---- restored dates (issue #13) ---------------------------------------------------------
+
+    @Test
+    fun parseRestoredDate_rejectsMalformedAndExtremeDates() {
+        assertEquals(LocalDate.of(2000, 1, 1), DateCalc.parseRestoredDate("2000-01-01"))
+        assertNull(DateCalc.parseRestoredDate(null))
+        assertNull(DateCalc.parseRestoredDate(""))
+        assertNull(DateCalc.parseRestoredDate("not-a-date"))
+        assertNull(DateCalc.parseRestoredDate("+999999999-06-01"))
+        assertNull(DateCalc.parseRestoredDate("-999999999-01-01"))
+        assertNull(DateCalc.parseRestoredDate("+10000-01-01"))
+    }
+
+    @Test
+    fun ageAndDateMaths_workAcrossTheWholeSupportedRange() {
+        val first = LocalDate.of(DateCalc.SUPPORTED_YEARS.first, 1, 1)
+        val last = LocalDate.of(DateCalc.SUPPORTED_YEARS.last, 12, 31)
+        AgeCalc.calculate(first, last)
+        AgeCalc.calculate(LocalDate.of(2000, 2, 29), last)
+        DateCalc.between(first, last, includeEndDate = true)
+    }
 }

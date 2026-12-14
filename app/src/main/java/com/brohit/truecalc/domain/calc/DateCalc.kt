@@ -53,6 +53,24 @@ data class DateDifference(
 object DateCalc {
 
     /**
+     * Years a date restored from history or a shared link may have. Wider than the date picker
+     * (1900–2100) so nothing reasonable is rejected, narrow enough that the calculations can't
+     * overflow `LocalDate` (a crafted link with year +999999999 used to crash the Age tool).
+     */
+    val SUPPORTED_YEARS: IntRange = 1..9999
+
+    /** [text] as an ISO date (yyyy-MM-dd) within [SUPPORTED_YEARS], or null. */
+    fun parseRestoredDate(text: String?): LocalDate? {
+        if (text.isNullOrBlank()) return null
+        val date = try {
+            LocalDate.parse(text.trim())
+        } catch (_: java.time.format.DateTimeParseException) {
+            return null
+        }
+        return date.takeIf { it.year in SUPPORTED_YEARS }
+    }
+
+    /**
      * Difference between two dates. By default the end date is not counted (1 → 2 Jan is 1 day);
      * with [includeEndDate] it is (1 → 2 Jan is 2 days, both days counted). Working days are
      * Monday to Friday within the same counted span; public holidays are not considered.

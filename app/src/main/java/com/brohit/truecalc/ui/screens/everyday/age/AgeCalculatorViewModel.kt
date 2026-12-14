@@ -10,6 +10,7 @@ import androidx.navigation.toRoute
 import com.brohit.truecalc.domain.HistoryManager
 import com.brohit.truecalc.domain.calc.AgeCalc
 import com.brohit.truecalc.domain.calc.CalcFormat
+import com.brohit.truecalc.domain.calc.DateCalc
 import com.brohit.truecalc.ui.components.tool.BreakdownRow
 import com.brohit.truecalc.ui.components.tool.toToolText
 import com.brohit.truecalc.ui.navigation.Route
@@ -23,6 +24,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.serialization.json.Json
+import java.time.DateTimeException
 import java.time.DayOfWeek
 import java.time.LocalDate
 import androidx.annotation.PluralsRes
@@ -44,8 +46,8 @@ class AgeCalculatorViewModel @Inject constructor(
         if (!restorationJson.isNullOrEmpty()) {
             try {
                 val data = Json.decodeFromString<Map<String, String>>(restorationJson)
-                data["dob"]?.takeIf { it.isNotBlank() }?.let { inputState.dateOfBirth = LocalDate.parse(it) }
-                data["asOf"]?.takeIf { it.isNotBlank() }?.let { inputState.asOf = LocalDate.parse(it) }
+                DateCalc.parseRestoredDate(data["dob"])?.let { inputState.dateOfBirth = it }
+                DateCalc.parseRestoredDate(data["asOf"])?.let { inputState.asOf = it }
             } catch (e: Exception) {
                 // Ignore malformed history
             }
@@ -58,7 +60,14 @@ class AgeCalculatorViewModel @Inject constructor(
     val state: StateFlow<AgeResultState> =
         snapshotFlow { inputState.dateOfBirth to inputState.asOf }
             .mapLatest { (dob, asOf) ->
-                val result = calculate(dob, asOf)
+                // Never let an unexpected date edge case crash the app (issue #13).
+                val result = try {
+                    calculate(dob, asOf)
+                } catch (_: DateTimeException) {
+                    AgeResultState(emptyText = strings.get(R.string.dc_out_of_range))
+                } catch (_: ArithmeticException) {
+                    AgeResultState(emptyText = strings.get(R.string.dc_out_of_range))
+                }
                 if (dob != null && result.headline != null) log(dob, asOf, result)
                 result
             }
