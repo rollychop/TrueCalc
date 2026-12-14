@@ -119,11 +119,11 @@ fun CompoundInterestContent(
     }
 
     if (type != CalculationType.SIMPLE) {
-        val frequencyTitle =
-            if (type == CalculationType.FIXED) stringResource(R.string.ci_payout_freq_title) else stringResource(R.string.ci_compounding_freq_title)
+        // Fixed deposits here are cumulative: the frequency is how often interest compounds, not a payout.
+        val frequencyTitle = stringResource(R.string.ci_compounding_freq_title)
         MoreOptions(
             summary = stringResource(
-                if (type == CalculationType.FIXED) R.string.ci_summary_payout else R.string.ci_summary_compounding,
+                R.string.ci_summary_compounding,
                 stringResource(inputState.compoundingFrequency.getLabelFor(type)),
             ),
         ) {
@@ -184,6 +184,11 @@ fun CompoundInterestContent(
         CalculationType.SIMPLE -> ToolInfo(
             formula = stringResource(R.string.ci_simple_formula),
             notes = stringResource(R.string.ci_simple_notes),
+        )
+
+        CalculationType.FIXED -> ToolInfo(
+            formula = stringResource(R.string.ci_compound_formula),
+            notes = stringResource(R.string.ci_compound_notes) + "\n\n" + stringResource(R.string.ci_fd_cumulative_note),
         )
 
         else -> ToolInfo(

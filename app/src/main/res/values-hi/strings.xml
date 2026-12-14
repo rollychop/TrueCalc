@@ -252,9 +252,7 @@
     <string name="ci_deposit_amount">जमा राशि</string>
     <string name="ci_principal_amount">मूलधन राशि</string>
     <string name="ci_time_period">समय अवधि</string>
-    <string name="ci_payout_freq_title">ब्याज भुगतान की आवृत्ति</string>
     <string name="ci_compounding_freq_title">चक्रवृद्धि की आवृत्ति</string>
-    <string name="ci_summary_payout">%1$s भुगतान</string>
     <string name="ci_summary_compounding">%1$s चक्रवृद्धि</string>
     <string name="ci_maturity_amount">परिपक्वता राशि</string>
     <string name="ci_final_amount">अंतिम राशि</string>
@@ -266,6 +264,8 @@
     <string name="ci_simple_notes">P मूलधन है, R सालाना दर ÷ 100 है और T साल में समय है (महीने ÷ 12)। ब्याज सिर्फ़ मूलधन पर मिलता है।</string>
     <string name="ci_compound_formula">A = P × (1 + R/n)^(n × T)</string>
     <string name="ci_compound_notes">P मूलधन है, R सालाना दर ÷ 100 है, n साल में कितनी बार ब्याज जुड़ता है, और T साल में समय है (महीने ÷ 12)। ब्याज = A − P।</string>
+    <string name="label_compounding">चक्रवृद्धि</string>
+    <string name="ci_fd_cumulative_note">यह संचयी (क्यूम्युलेटिव) FD है: ब्याज जमा राशि में जुड़ता रहता है और परिपक्वता पर मिलता है। मासिक या तिमाही भुगतान वाली FD में बैंक ब्याज कमाते ही दे देता है, इसलिए कुल ब्याज कम होता है और परिपक्वता पर सिर्फ़ जमा राशि वापस मिलती है।</string>
     <string name="ci_growth_over_time">समय के साथ बढ़त</string>
     <string name="ci_invested">निवेश</string>
     <string name="ci_value">मूल्य</string>
@@ -287,15 +287,12 @@
     <string name="ci_share_freq_months">%1$s: %2$s, %3$s%% की दर से (%4$s) %5$s महीने में बढ़कर %6$s हो जाता है (ब्याज %7$s) — TrueCalc से</string>
     <string name="rd_installment_amount">किस्त की राशि</string>
     <string name="rd_installment_freq">किस्त की आवृत्ति</string>
-    <string name="rd_summary_payout">%1$s ब्याज भुगतान</string>
-    <string name="rd_interest_payout">ब्याज भुगतान</string>
     <string name="rd_empty">परिपक्वता राशि देखने के लिए किस्त, दर और समय भरें</string>
     <string name="rd_formula">M = I × ((1 + R/n)^(n × T) − 1) ÷ (1 − (1 + R/n)^(−n/p))</string>
-    <string name="rd_notes">I किस्त है, R सालाना दर ÷ 100 है, n साल में ब्याज भुगतान की संख्या है, p साल में किस्तों की संख्या है और T साल में समय है। हर किस्त परिपक्वता तक चक्रवृद्धि ब्याज कमाती है।</string>
+    <string name="rd_notes">I किस्त है, R सालाना दर ÷ 100 है, n साल में कितनी बार ब्याज जुड़ता है, p साल में किस्तों की संख्या है और T साल में समय है। हर किस्त परिपक्वता तक चक्रवृद्धि ब्याज कमाती है; अगर अवधि किसी किस्त की अवधि के बीच में खत्म होती है, तो सिर्फ़ जमा की गई किस्तें गिनी जाती हैं।</string>
     <string name="rd_invested_and_interest">निवेश और ब्याज</string>
     <string name="label_installment">किस्त</string>
     <string name="label_interval">अंतराल</string>
-    <string name="label_payout">भुगतान</string>
     <string name="rd_share_years">रिकरिंग डिपॉज़िट: %1$s %2$s, %3$s%% की दर से %4$s साल में बढ़कर %5$s हो जाता है (निवेश %6$s, ब्याज %7$s) — TrueCalc से</string>
     <string name="rd_share_months">रिकरिंग डिपॉज़िट: %1$s %2$s, %3$s%% की दर से %4$s महीने में बढ़कर %5$s हो जाता है (निवेश %6$s, ब्याज %7$s) — TrueCalc से</string>
     <string name="label_maturity_amount">परिपक्वता राशि</string>

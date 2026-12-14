@@ -253,9 +253,7 @@
     <string name="ci_deposit_amount">Deposit amount</string>
     <string name="ci_principal_amount">Principal amount</string>
     <string name="ci_time_period">Time period</string>
-    <string name="ci_payout_freq_title">Interest payout frequency</string>
     <string name="ci_compounding_freq_title">Compounding frequency</string>
-    <string name="ci_summary_payout">%1$s payout</string>
     <string name="ci_summary_compounding">%1$s compounding</string>
     <string name="ci_maturity_amount">Maturity amount</string>
     <string name="ci_final_amount">Final amount</string>
@@ -267,6 +265,8 @@
     <string name="ci_simple_notes">P is the principal, R the annual rate ÷ 100 and T the time in years (months ÷ 12). Interest is earned only on the principal.</string>
     <string name="ci_compound_formula">A = P × (1 + R/n)^(n × T)</string>
     <string name="ci_compound_notes">P is the principal, R the annual rate ÷ 100, n how many times a year interest is compounded and T the time in years (months ÷ 12). Interest = A − P.</string>
+    <string name="label_compounding">Compounding</string>
+    <string name="ci_fd_cumulative_note">This is a cumulative FD: interest is added to the deposit and paid at maturity. In a monthly or quarterly payout FD the bank pays the interest out as it is earned, so you get less interest in total and only the deposit back at maturity.</string>
     <string name="ci_growth_over_time">Growth over time</string>
     <string name="ci_invested">Invested</string>
     <string name="ci_value">Value</string>
@@ -288,15 +288,12 @@
     <string name="ci_share_freq_months">%1$s: %2$s at %3$s%% (%4$s) for %5$s months grows to %6$s (interest %7$s) — via TrueCalc</string>
     <string name="rd_installment_amount">Installment amount</string>
     <string name="rd_installment_freq">Installment frequency</string>
-    <string name="rd_summary_payout">%1$s interest payout</string>
-    <string name="rd_interest_payout">Interest payout</string>
     <string name="rd_empty">Enter installment, rate and time to see the maturity amount</string>
     <string name="rd_formula">M = I × ((1 + R/n)^(n × T) − 1) ÷ (1 − (1 + R/n)^(−n/p))</string>
-    <string name="rd_notes">I is the installment, R the annual rate ÷ 100, n the interest payouts per year, p the installments per year and T the time in years. Each installment earns compound interest until maturity.</string>
+    <string name="rd_notes">I is the installment, R the annual rate ÷ 100, n how many times a year interest is compounded, p the installments per year and T the time in years. Each installment earns compound interest until maturity; a tenure that ends part-way through an installment period counts only the installments actually paid.</string>
     <string name="rd_invested_and_interest">Invested and interest</string>
     <string name="label_installment">Installment</string>
     <string name="label_interval">Interval</string>
-    <string name="label_payout">Payout</string>
     <string name="rd_share_years">Recurring deposit: %1$s %2$s at %3$s%% for %4$s years matures to %5$s (invested %6$s, interest %7$s) — via TrueCalc</string>
     <string name="rd_share_months">Recurring deposit: %1$s %2$s at %3$s%% for %4$s months matures to %5$s (invested %6$s, interest %7$s) — via TrueCalc</string>
     <string name="label_maturity_amount">Maturity amount</string>
