@@ -16,7 +16,7 @@
 {"query": "FD 2 lakh 7% 5 yrs", "expected": [{"name": "calculate_fixed_deposit", "arguments": {"principal": 200000, "annual_rate": 7, "time": 5}}]}
 {"query": "fixed deposit of 5,00,000 at 7.25% for 3 years maturity", "expected": [{"name": "calculate_fixed_deposit", "arguments": {"principal": 500000, "annual_rate": 7.25, "time": 3}}]}
 {"query": "how much will my 1 lakh FD at 6.8% become in 15 months", "expected": [{"name": "calculate_fixed_deposit", "arguments": {"principal": 100000, "annual_rate": 6.8, "time": 15, "time_unit": "months"}}]}
-{"query": "fd 10 lakh 7.5 percent monthly payout compounding monthly 2 years", "expected": [{"name": "calculate_fixed_deposit", "arguments": {"principal": 1000000, "annual_rate": 7.5, "time": 2, "compounding": "Monthly"}}]}
+{"query": "fd 10 lakh 7.5 percent compounding monthly 2 years", "expected": [{"name": "calculate_fixed_deposit", "arguments": {"principal": 1000000, "annual_rate": 7.5, "time": 2, "compounding": "Monthly"}}]}
 {"query": "RD 5000 per month 7% 5 years", "expected": [{"name": "calculate_recurring_deposit", "arguments": {"installment": 5000, "annual_rate": 7, "time": 5}}]}
 {"query": "how much interest on 10k rd monthly 3 years at 6.5%", "expected": [{"name": "calculate_recurring_deposit", "arguments": {"installment": 10000, "annual_rate": 6.5, "time": 3}}]}
 {"query": "recurring deposit 2000 rupees every month for 24 months at 7.1%", "expected": [{"name": "calculate_recurring_deposit", "arguments": {"installment": 2000, "annual_rate": 7.1, "time": 24, "time_unit": "months"}}]}
@@ -59,3 +59,21 @@
 {"query": "which mutual fund is best", "expected": []}
 {"query": "sip 10000 12% 10y", "expected": [{"name": "calculate_sip", "arguments": {"amount": 10000, "annual_return": 12, "years": 10}}]}
 {"query": "1 lakh lumpsum 12% 10 years", "expected": [{"name": "calculate_sip", "arguments": {"mode": "LUMPSUM", "amount": 100000, "annual_return": 12, "years": 10}}]}
+{"query": "emi 30 lakh 8.5% 20 years 5 lakh down payment", "expected": []}
+{"query": "emi 5 lakh 10% 2 years 6 months", "expected": []}
+{"query": "loan 5 lakh 12% 3 years and 4 years", "expected": []}
+{"query": "emi 20 lakh 9% for 15 years vs 20 years", "expected": []}
+{"query": "loan 10 lakh 9% 5 years 2% processing fee", "expected": []}
+{"query": "invest 5000 monthly 12% 10 years", "expected": [{"name": "calculate_sip", "arguments": {"mode": "SIP", "amount": 5000, "annual_return": 12, "years": 10}}]}
+{"query": "investing 5000 every month at 12% for 10 years", "expected": [{"name": "calculate_sip", "arguments": {"mode": "SIP", "amount": 5000, "annual_return": 12, "years": 10}}]}
+{"query": "invest 1 lakh at 12% for 10 years", "expected": [{"name": "calculate_compound_interest", "arguments": {"principal": 100000, "annual_rate": 12, "time": 10, "compounding": "Annually"}}]}
+{"query": "invest 5000 every quarter 12% 10 years", "expected": []}
+{"query": "emi 1 lakh 1% per month 12 months", "expected": []}
+{"query": "loan 50000 2% monthly interest 1 year", "expected": []}
+{"query": "1180 with 18% gst included", "expected": [{"name": "calculate_gst", "arguments": {"amount": 1180, "rate": 18, "mode": "remove"}}]}
+{"query": "1180 incl of 18% gst", "expected": [{"name": "calculate_gst", "arguments": {"amount": 1180, "rate": 18, "mode": "remove"}}]}
+{"query": "1180 gst included", "expected": []}
+{"query": "1000 with gst", "expected": []}
+{"query": "gst on 1000", "expected": []}
+{"query": "fd 1 lakh 7% 5 years monthly payout", "expected": []}
+{"query": "fd 10 lakh 7.5 percent monthly payout compounding monthly 2 years", "expected": []}

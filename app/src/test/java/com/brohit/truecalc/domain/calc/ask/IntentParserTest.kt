@@ -127,6 +127,85 @@ class IntentParserTest {
         assertEquals("87", Assistant.answers("12*7+3", today).single().answer)
     }
 
+    /** #44: when the parser refuses, only plain arithmetic may still answer, never a guessed EMI. */
+    @Test
+    fun refusedLoanQueriesGetNoFallbackAnswer() {
+        listOf(
+            "emi 30 lakh 8.5% 20 years 5 lakh down payment",
+            "emi 5 lakh 10% 2 years 6 months",
+            "loan 5 lakh 12% 3 years and 4 years",
+            "emi 20 lakh 9% for 15 years vs 20 years",
+            "loan 10 lakh 9% 5 years 2% processing fee",
+        ).forEach { query ->
+            refused(query)
+            assertTrue("no answer for '$query'", Assistant.answers(query, today).isEmpty())
+        }
+    }
+
+    /** #45: a monthly amount invested is a SIP, never monthly compounding of a lump sum. */
+    @Test
+    fun monthlyInvestingIsASip() {
+        for (query in listOf("invest 5000 monthly 12% 10 years", "investing 5000 every month at 12% for 10 years")) {
+            val call = one(query)
+            assertEquals(query, ToolNames.SIP, call.name)
+            assertEquals("SIP", call.arguments["mode"])
+            assertEquals("5000", call.arguments["amount"])
+        }
+        assertEquals(ToolNames.COMPOUND_INTEREST, one("invest 1 lakh 12% 10 years").name)
+        assertEquals("Monthly", one("invest 50000 at 12% compounded monthly for 10 years").arguments["compounding"])
+        refused("invest 5000 every quarter 12% 10 years")
+        refused("invest 5000 monthly 12% compounded monthly 10 years")
+    }
+
+    /** #46: EMI rates are annual; a rate per month is refused, like simple interest does. */
+    @Test
+    fun emiRefusesARatePerMonth() {
+        refused("emi 1 lakh 1% per month 12 months")
+        refused("emi 1 lakh 1% monthly 12 months")
+        refused("loan 50000 2% monthly interest 1 year")
+        refused("loan 5 lakh 12% 3 years quarterly")
+        assertEquals("12", one("emi 1 lakh 12% 12 months").arguments["annual_rate"])
+    }
+
+    /** #47: "included", "inc", "incl of" and Hinglish "sahit" / "mila ke" remove GST; no rate, no answer. */
+    @Test
+    fun gstIncludedRemovesAndNeedsARate() {
+        for (query in listOf("1180 with 18% gst included", "1180 incl of 18% gst", "1180 inc 18% gst", "1180 gst sahit 18%", "1180 18% gst mila ke")) {
+            val call = one(query)
+            assertEquals(query, "remove", call.arguments["mode"])
+            assertEquals(query, "18", call.arguments["rate"])
+        }
+        assertEquals("₹1,000 before GST", one("1180 with 18% gst included").toQuickAnswer(today)!!.answer)
+        refused("1180 gst included")
+        refused("1000 with gst")
+        refused("gst on 1000")
+    }
+
+    /** #13: dates outside years 1..9999 (or a result outside them) give no answer and never throw. */
+    @Test
+    fun extremeDatesAreRefused() {
+        listOf(
+            "age born 1 jan 99999", "born 0000-01-01", "add 999999999 years to today",
+            "99999 days after 9999-12-31", "10 years before 0001-01-01",
+            "days between 1 jan 1 and 1 jan 999999", "days between 0000-01-01 and 2026-01-01",
+        ).forEach { query ->
+            refused(query)
+            assertTrue(query, Assistant.answers(query, today).isEmpty())
+        }
+        assertEquals(null, ToolCall(ToolNames.AGE, mapOf("date_of_birth" to "+99999-01-01")).toQuickAnswer(today))
+        assertEquals(null, ToolCall(ToolNames.DATES, mapOf("mode" to "add", "start_date" to "9999-12-31", "amount" to "999999999", "unit" to "years")).toQuickAnswer(today))
+        assertEquals("365 days", one("days between 2025-01-01 and 2026-01-01").toQuickAnswer(today)!!.answer)
+    }
+
+    /** #11: payout FDs aren't modelled; the FD card labels the frequency as compounding. */
+    @Test
+    fun fdPayoutRefusedAndFrequencyIsCompounding() {
+        refused("fd 1 lakh 7% 5 years monthly payout")
+        refused("fd 1 lakh 7% 5 years interest every month")
+        val answer = one("fd 1 lakh 7% 5 years compounded monthly").toQuickAnswer(today)!!
+        assertTrue(answer.understood.toString(), "Compounding" to "monthly" in answer.understood)
+    }
+
     @Test
     fun toolNamesMatchRegistry() {
         val tools = Json.parseToJsonElement(

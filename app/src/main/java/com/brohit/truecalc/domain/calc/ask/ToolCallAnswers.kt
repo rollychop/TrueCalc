@@ -46,8 +46,9 @@ object Assistant {
         val calls = IntentParser.parse(query, today)
         val answers = calls.mapNotNull { it.toQuickAnswer(today, labels) }
         if (answers.size == calls.size && answers.isNotEmpty()) return answers
-        // Shapes outside tools.json (arithmetic like 12*7+3).
-        return listOfNotNull(QuickAnswers.answer(query))
+        // Only plain arithmetic ("12*7+3") is outside tools.json. Never fall back to looser
+        // matching for words the parser refused: it would guess ("emi … 5 lakh down payment").
+        return listOfNotNull(QuickAnswers.arithmetic(query))
     }
 }
 
@@ -323,8 +324,9 @@ fun ToolCall.toQuickAnswer(today: LocalDate = LocalDate.now(), labels: AskLabels
                 QuickAnswers.conversionAnswer(QuickAnswers.Conversion(a.getValue("value"), category, from, to), labels)
             }
             ToolNames.AGE -> {
-                val dob = LocalDate.parse(a.getValue("date_of_birth"))
-                val asOf = a["as_of"]?.let(LocalDate::parse) ?: today
+                // Dates outside DateCalc.SUPPORTED_YEARS (e.g. from a model) give no answer.
+                val dob = DateCalc.parseRestoredDate(a.getValue("date_of_birth")) ?: return null
+                val asOf = a["as_of"]?.let { DateCalc.parseRestoredDate(it) ?: return null } ?: today
                 val result = AgeCalc.calculate(dob, asOf) ?: return null
                 QuickAnswer(
                     toolId = id,
@@ -375,7 +377,7 @@ private fun ToolCall.interestAnswer(id: String, labels: AskLabels): QuickAnswer?
         answer = if (name == ToolNames.SIMPLE_INTEREST) text(AskText.INT_A_SIMPLE, money(result.interest)) else text(AskText.INT_A_MATURITY, money(result.amount)),
         understood = listOfNotNull(
             text(AskText.L_AMOUNT) to money(principal), text(AskText.L_RATE) to "$rate%", text(AskText.L_TIME) to term,
-            frequency?.let { text(if (name == ToolNames.FIXED_DEPOSIT) AskText.L_PAYOUT else AskText.L_COMPOUNDING) to frequencyText(it) },
+            frequency?.let { text(AskText.L_COMPOUNDING) to frequencyText(it) },
         ),
     )
 }
@@ -408,12 +410,13 @@ private fun ToolCall.percentageAnswer(id: String, labels: AskLabels): QuickAnswe
 
 private fun ToolCall.datesAnswer(id: String, labels: AskLabels): QuickAnswer? = with(labels) {
     val a = arguments
-    val start = LocalDate.parse(a.getValue("start_date"))
+    val start = DateCalc.parseRestoredDate(a.getValue("start_date")) ?: return null
     if (a["mode"] == "add") {
         val amount = a.getValue("amount")
         val unit = DateUnit.fromKey(a["unit"])
         val subtract = a["subtract"] == "true"
         val result = DateCalc.add(start, amount.toLong(), unit, subtract)
+        if (result.year !in DateCalc.SUPPORTED_YEARS) return null
         QuickAnswer(
             toolId = id,
             inputs = mapOf(
@@ -428,7 +431,7 @@ private fun ToolCall.datesAnswer(id: String, labels: AskLabels): QuickAnswer? = 
             ),
         )
     } else {
-        val end = LocalDate.parse(a.getValue("end_date"))
+        val end = DateCalc.parseRestoredDate(a.getValue("end_date")) ?: return null
         val diff = DateCalc.between(start, end, a["include_end_date"] == "true")
         QuickAnswer(
             toolId = id,

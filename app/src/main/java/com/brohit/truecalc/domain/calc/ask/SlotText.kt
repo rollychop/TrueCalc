@@ -1,5 +1,6 @@
 package com.brohit.truecalc.domain.calc.ask
 
+import com.brohit.truecalc.domain.calc.DateCalc
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -100,8 +101,10 @@ internal object Dates {
         iso.containsMatchIn(text) || dayFirst.containsMatchIn(text) ||
             dayMonthName.containsMatchIn(text) || monthNameDay.containsMatchIn(text)
 
+    /** The date, or null when invalid or outside [DateCalc.SUPPORTED_YEARS] (year 0000). */
     private fun of(year: String, month: String, day: String): LocalDate? =
         runCatching { LocalDate.of(year.toInt(), month.toInt(), day.toInt()) }.getOrNull()
+            ?.takeIf { it.year in DateCalc.SUPPORTED_YEARS }
 
     fun iso(date: LocalDate): String = date.format(DateTimeFormatter.ISO_LOCAL_DATE)
 }
