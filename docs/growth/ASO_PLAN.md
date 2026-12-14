@@ -62,7 +62,7 @@ TrueCalc एक तेज़, बिना विज्ञापन वाला
 • टाइप करते समय सुझाव, हर सुझाव के साथ जवाब
 
 फ़ाइनेंस कैलकुलेटर
-• EMI कैलकुलेटर: होम, कार और पर्सनल लोन की मासिक EMI, डाउन पेमेंट, प्रोसेसिंग फ़ीस और स्टैम्प ड्यूटी के साथ
+• EMI कैलकुलेटर: होम, कार और पर्सनल लोन की मासिक EMI, प्रोसेसिंग फ़ीस, स्टैम्प ड्यूटी और दूसरे शुल्कों के साथ
 • चक्रवृद्धि ब्याज (कंपाउंड इंटरेस्ट) और साधारण ब्याज
 • FD कैलकुलेटर: मैच्योरिटी राशि और ब्याज
 • RD कैलकुलेटर: मासिक जमा और मैच्योरिटी
@@ -123,7 +123,7 @@ ASK, DON'T TAP
 • Finds tools even with typos: "intrest" finds Compound Interest
 
 LOAN AND EMI
-• EMI calculator for home, car and personal loans, with down payment, processing fee and stamp duty
+• EMI calculator for home, car and personal loans, with processing fee, stamp duty and other charges
 • Prepayment: add a lump sum or extra monthly payment, then see interest saved and the new tenure or EMI
 • Total interest, total payment and a full amortisation schedule
 

@@ -33,7 +33,7 @@ Search "emi 25l 9% 20y", "2500 + 18% gst", "what is 5% of 100" or "5 km to mi". 
 
 LOAN AND EMI CALCULATOR
 • Monthly EMI for home loan, car loan and personal loan
-• Down payment, processing fee and stamp duty
+• Processing fee, stamp duty and other charges
 • Total interest, total payment and a full amortisation schedule
 • Understands lakh and crore: 25l, 1.2cr
 

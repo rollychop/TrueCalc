@@ -24,7 +24,7 @@ SEARCH THAT CALCULATES
 • Finds tools even with typos ("intrest" finds Compound Interest)
 
 LOAN CALCULATORS
-• EMI calculator: monthly EMI for a home loan, car loan or personal loan, with down payment, processing fee and stamp duty, plus total interest and an amortisation breakdown
+• EMI calculator: monthly EMI for a home loan, car loan or personal loan, with processing fee, stamp duty and other charges, plus total interest and an amortisation breakdown
 • EMI prepayment: see how much interest a part-payment saves, and choose a shorter tenure or a lower EMI. Try "home loan 25 lakh 9% 20 years prepay 2 lakh after 1 year"
 
 SIP AND SAVINGS CALCULATORS
