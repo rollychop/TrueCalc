@@ -7,17 +7,30 @@ package com.brohit.truecalc.common
 object NumberInput {
 
     /**
-     * Keeps digits and (if [allowDecimal]) one '.', mapping ',' to '.'; with [allowNegative] a '-'
-     * (or '−') typed first is kept as a leading minus. At most [maxDecimals] digits after the point.
-     * Returns null when the edit should be rejected (a second point, or too many decimals).
+     * Keeps digits and (if [allowDecimal]) one '.'; with [allowNegative] a '-' (or '−') typed first
+     * is kept as a leading minus. At most [maxDecimals] digits after the point. Returns null when
+     * the edit should be rejected (a second point, or too many decimals).
+     *
+     * Commas in grouped amounts pasted from a bill or bank SMS ("1,500", "1,25,000", "12,500.50")
+     * are thousands/lakh separators and are dropped. Any other comma is a decimal comma
+     * ("12,5" → "12.5"), and so is a comma typed by itself: [previous] is the field's text before
+     * this edit, and an edit that only adds one comma to it is a typed decimal comma. Where the
+     * device uses a decimal comma ([decimalComma]), a single comma is always a decimal comma, so a
+     * German "1,500" stays 1.5.
      */
     fun filter(
         raw: String,
         allowDecimal: Boolean,
         allowNegative: Boolean = false,
         maxDecimals: Int = Int.MAX_VALUE,
+        previous: String = "",
+        decimalComma: Boolean = false,
     ): String? {
-        val normalized = raw.replace(',', '.').replace('−', '-')
+        val signed = raw.replace('−', '-')
+        val typedComma = raw.length == previous.length + 1 && raw.count { it == ',' } == 1 &&
+            raw.replace(",", "") == previous
+        val grouped = !typedComma && isGrouped(signed, decimalComma)
+        val normalized = if (grouped) signed.replace(",", "") else signed.replace(',', '.')
         val negative = allowNegative && normalized.startsWith("-")
         val kept = normalized.filter { it.isDigit() || (allowDecimal && it == '.') }
         if (kept.count { it == '.' } > 1) return null
@@ -25,6 +38,22 @@ object NumberInput {
         if (dot >= 0 && kept.length - dot - 1 > maxDecimals) return null
         return if (negative) "-$kept" else kept
     }
+
+    /**
+     * True when [text] (currency symbols and spaces aside) is a number whose commas group digits:
+     * international "1,234,567" or Indian "12,34,567", optionally with a '.' decimal part. The last
+     * group must have three digits, so a decimal comma like "12,50" is not mistaken for grouping,
+     * and the first can't start with 0 ("0,125" is a decimal). With [decimalComma], one comma and
+     * no point is a decimal too.
+     */
+    private fun isGrouped(text: String, decimalComma: Boolean): Boolean {
+        val core = text.filter { it.isDigit() || it == ',' || it == '.' }
+        if (decimalComma && core.count { it == ',' } == 1 && '.' !in core) return false
+        return INTERNATIONAL_GROUPED.matches(core) || INDIAN_GROUPED.matches(core)
+    }
+
+    private val INTERNATIONAL_GROUPED = Regex("""[1-9]\d{0,2}(,\d{3})+(\.\d*)?""")
+    private val INDIAN_GROUPED = Regex("""[1-9]\d?(,\d{2})*,\d{3}(\.\d*)?""")
 
     /** Adds or removes the leading '-' ("" → "-", "-" → "", "5" → "-5", "-5" → "5"). */
     fun toggleSign(text: String): String = if (text.startsWith("-")) text.drop(1) else "-$text"

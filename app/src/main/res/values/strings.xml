@@ -179,6 +179,8 @@
     <string name="notifications_open_settings">Open notification settings</string>
     <string name="notifications_allow">Allow notifications</string>
     <string name="settings_data">Data</string>
+    <string name="settings_usage_stats">Share usage stats</string>
+    <string name="settings_usage_stats_sub">Helps improve TrueCalc. Never includes your calculations.</string>
     <string name="settings_clear_pinned">Clear pinned tools</string>
     <string name="settings_clear_pinned_sub">Unpin every tool on Home</string>
     <string name="settings_clear_history">Clear history</string>
@@ -309,7 +311,7 @@
     <string name="bmi_for_height">For your height</string>
     <string name="bmi_healthy_weight">Healthy weight</string>
     <string name="bmi_formula">BMI = weight (kg) ÷ height (m)²</string>
-    <string name="bmi_notes">Under 18.5 is underweight, 18.5 to 24.9 normal, 24.9 to 29.9 overweight and 29.9 or more obese. BMI doesn\'t account for muscle mass, age or build.</string>
+    <string name="bmi_notes">Under 18.5 is underweight, 18.5 to 24.9 normal, 25 to 29.9 overweight and 30 or more obese. BMI doesn\'t account for muscle mass, age or build.</string>
     <string name="bmi_underweight">Underweight</string>
     <string name="bmi_normal">Normal weight</string>
     <string name="bmi_overweight">Overweight</string>
@@ -348,14 +350,16 @@
     <string name="fmt_years_age">%1$s years</string>
     <string name="iw_ideal">Ideal body weight</string>
     <string name="iw_caption">Devine formula</string>
+    <string name="iw_caption_bmi">Healthy BMI range. The formulas start at 5 ft.</string>
     <string name="iw_empty">Enter your height to see your ideal weight</string>
     <string name="iw_compare">Compare formulas</string>
     <string name="iw_formula_header">Formula</string>
     <string name="iw_healthy_bmi">Healthy BMI (%1$s – %2$s)</string>
     <string name="iw_formula">Men: 50 kg + 2.3 kg × (inches over 5 ft)\nWomen: 45.5 kg + 2.3 kg × (inches over 5 ft)</string>
-    <string name="iw_notes">Height is converted from cm to inches (÷ 2.54). Heights under 5 ft use the base weight. Robinson, Miller and Hamwi use other base weights and slopes and are shown for comparison. It\'s an estimate that doesn\'t account for build or muscle mass.</string>
+    <string name="iw_notes">Height is converted from cm to inches (÷ 2.54). The formulas start at 5 ft (152.4 cm); below that, the weight range for a healthy BMI is shown instead. Robinson, Miller and Hamwi use other base weights and slopes and are shown for comparison. It\'s an estimate that doesn\'t account for build or muscle mass.</string>
     <string name="iw_label">Ideal Weight</string>
     <string name="iw_share">My ideal body weight is %1$s kg at %2$s cm — via TrueCalc</string>
+    <string name="iw_share_bmi">A healthy weight for my height of %2$s cm is %1$s kg — via TrueCalc</string>
     <string name="label_mode">Mode</string>
     <string name="label_direction">Direction</string>
     <string name="label_price">Price</string>

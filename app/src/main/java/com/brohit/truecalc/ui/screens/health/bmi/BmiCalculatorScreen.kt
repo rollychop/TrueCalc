@@ -108,9 +108,6 @@ fun BmiCalculatorContent(
 private const val BMI_SCALE_MIN = 12.0
 private const val BMI_SCALE_MAX = 40.0
 
-/** Upper bound of the overweight band; matches [BmiCalc.categoryOf]. */
-private const val OVERWEIGHT_MAX = 29.9
-
 /** Chart colour for a category, shared by the gauge bands and the label dot. */
 @Composable
 private fun categoryColor(category: BmiCategory): Color {
@@ -127,9 +124,9 @@ private fun categoryColor(category: BmiCategory): Color {
 @Composable
 private fun bmiBands(): List<GaugeBand> = listOf(
     GaugeBand(stringResource(R.string.bmi_underweight), BMI_SCALE_MIN, BmiCalc.HEALTHY_MIN, categoryColor(BmiCategory.Underweight)),
-    GaugeBand(stringResource(R.string.bmi_band_healthy), BmiCalc.HEALTHY_MIN, BmiCalc.HEALTHY_MAX, categoryColor(BmiCategory.Normal)),
-    GaugeBand(stringResource(R.string.bmi_overweight), BmiCalc.HEALTHY_MAX, OVERWEIGHT_MAX, categoryColor(BmiCategory.Overweight)),
-    GaugeBand(stringResource(R.string.bmi_band_obese), OVERWEIGHT_MAX, BMI_SCALE_MAX, categoryColor(BmiCategory.Obesity)),
+    GaugeBand(stringResource(R.string.bmi_band_healthy), BmiCalc.HEALTHY_MIN, BmiCalc.OVERWEIGHT_MIN, categoryColor(BmiCategory.Normal)),
+    GaugeBand(stringResource(R.string.bmi_overweight), BmiCalc.OVERWEIGHT_MIN, BmiCalc.OBESITY_MIN, categoryColor(BmiCategory.Overweight)),
+    GaugeBand(stringResource(R.string.bmi_band_obese), BmiCalc.OBESITY_MIN, BMI_SCALE_MAX, categoryColor(BmiCategory.Obesity)),
 )
 
 /** Calm category label: a colour dot matching the gauge band, then the name. */

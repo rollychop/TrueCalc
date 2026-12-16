@@ -55,7 +55,48 @@ class EmiCalcTest {
         assertEquals(121_200.0, result.totalPaid, 1e-9)
         assertEquals(0.0, result.totalInterest, 0.0)
         assertEquals(1_200.0, result.totalCharges, 0.0)
-        assertEquals(0.0, result.effectiveInterestRate, 0.0)
+        assertTrue(result.effectiveInterestRate > 0.0)
+    }
+
+    @Test
+    fun zeroRate_withoutCharges_hasZeroEffectiveRate() {
+        assertEquals(0.0, EmiCalc.calculate(120_000.0, 0.0, 12).effectiveInterestRate, 0.0)
+    }
+
+    @Test
+    fun noCostEmi_withProcessingFee_showsItsRealRate() {
+        // Issue #15: ₹1,00,000 at 0% for 12 months with a ₹2,000 fee.
+        val result = EmiCalc.calculate(100_000.0, 0.0, 12, listOf(EmiCharge(2_000.0, false)))
+        assertEquals(8_500.0, result.monthlyPayment, 1e-9)
+        assertEquals(3.67, result.effectiveInterestRate, 0.01)
+        assertRepaysPrincipal(100_000.0, 12, result.monthlyPayment, result.effectiveInterestRate)
+    }
+
+    @Test
+    fun effectiveRate_isSolvedForLargeLoansAndLowRates() {
+        // Issue #20: these used to come back as NaN.
+        val big = EmiCalc.calculate(1e9, 8.5, 60, listOf(EmiCharge(1.0, true)))
+        assertTrue(big.effectiveInterestRate.isFinite())
+        assertTrue(big.effectiveInterestRate > 8.5)
+        assertRepaysPrincipal(1e9, 60, big.monthlyPayment, big.effectiveInterestRate)
+
+        val lowRate = EmiCalc.calculate(1e7, 1.0, 120)
+        assertEquals(1.0, lowRate.effectiveInterestRate, 1e-6)
+
+        for (principal in listOf(1e4, 1e6, 1e8, 1e10, 1e12)) {
+            for (rate in listOf(0.01, 0.5, 1.0, 9.0, 24.0, 99.0)) {
+                for (months in listOf(1, 6, 60, 360)) {
+                    val r = EmiCalc.calculate(principal, rate, months, listOf(EmiCharge(1.0, true)))
+                    assertTrue("$principal $rate $months", r.effectiveInterestRate.isFinite())
+                }
+            }
+        }
+    }
+
+    private fun assertRepaysPrincipal(principal: Double, months: Int, emi: Double, annualRate: Double) {
+        val r = annualRate / 1200
+        val presentValue = emi * (1 - Math.pow(1 + r, -months.toDouble())) / r
+        assertEquals(principal, presentValue, principal * 1e-6)
     }
 
     @Test

@@ -27,9 +27,13 @@ object BmiCalc {
         return calculate(w, h)
     }
 
-    /** Lower and upper bound of the normal BMI band used by [categoryOf]. */
+    /** Lower and upper bound of the normal BMI band, as shown to users (WHO: 18.5–24.9). */
     const val HEALTHY_MIN = 18.5
     const val HEALTHY_MAX = 24.9
+
+    /** WHO cut-offs: overweight from 25, obesity from 30. Used by [categoryOf]. */
+    const val OVERWEIGHT_MIN = 25.0
+    const val OBESITY_MIN = 30.0
 
     /**
      * Body weight (kg) range that keeps BMI within [HEALTHY_MIN]..[HEALTHY_MAX] for a height;
@@ -42,11 +46,11 @@ object BmiCalc {
         return (HEALTHY_MIN * squared)..(HEALTHY_MAX * squared)
     }
 
-    /** Thresholds as in the original app: <18.5, <24.9, <29.9, else obesity. */
+    /** WHO categories: under 18.5, 18.5 to under 25, 25 to under 30, 30 and over. */
     fun categoryOf(bmi: Double): BmiCategory = when {
         bmi < HEALTHY_MIN -> BmiCategory.Underweight
-        bmi < HEALTHY_MAX -> BmiCategory.Normal
-        bmi < 29.9 -> BmiCategory.Overweight
+        bmi < OVERWEIGHT_MIN -> BmiCategory.Normal
+        bmi < OBESITY_MIN -> BmiCategory.Overweight
         else -> BmiCategory.Obesity
     }
 }

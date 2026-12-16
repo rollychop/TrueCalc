@@ -25,4 +25,8 @@ class AppAnalyticsImpl(appContext: Context) : AppAnalytics {
             "tool" to (toolId ?: "none"),
         ))
     }
+
+    override fun setCollectionEnabled(enabled: Boolean) {
+        analytics.setAnalyticsCollectionEnabled(enabled)
+    }
 }

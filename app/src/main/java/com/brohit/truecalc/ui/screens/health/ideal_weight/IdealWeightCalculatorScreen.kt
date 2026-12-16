@@ -70,7 +70,11 @@ fun IdealWeightCalculatorContent(
     ResultHero(
         label = stringResource(R.string.iw_ideal),
         value = if (hasResult) "${state.idealWeight} kg" else null,
-        caption = if (hasResult) stringResource(R.string.iw_caption) else null,
+        caption = when {
+            !hasResult -> null
+            state.belowFormulaRange -> stringResource(R.string.iw_caption_bmi)
+            else -> stringResource(R.string.iw_caption)
+        },
         emptyText = stringResource(R.string.iw_empty),
     )
 
@@ -103,7 +107,7 @@ private fun IdealWeightCalculatorContentPreview() {
         IdealWeightCalculatorContent(
             inputState = inputState,
             state = IdealWeightResultState(
-                idealWeight = "74.99",
+                idealWeight = "75.0",
                 formulas = listOf(
                     "Devine (1974)" to "75.0",
                     "Robinson (1983)" to "72.6",

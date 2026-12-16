@@ -19,6 +19,7 @@ class SettingsRepository @Inject constructor(
     private object PreferencesKeys {
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
+        val USAGE_STATS = booleanPreferencesKey("usage_stats")
     }
 
     val themeMode: Flow<ThemeMode> = dataStore.data.map { preferences ->
@@ -32,6 +33,17 @@ class SettingsRepository @Inject constructor(
 
     val isDynamicColorEnabled: Flow<Boolean> = dataStore.data.map { preferences ->
         preferences[PreferencesKeys.DYNAMIC_COLOR] ?: false
+    }
+
+    /** "Share usage stats" in Settings; on unless the user turned it off. */
+    val isUsageStatsEnabled: Flow<Boolean> = dataStore.data.map { preferences ->
+        preferences[PreferencesKeys.USAGE_STATS] ?: true
+    }
+
+    suspend fun setUsageStatsEnabled(enabled: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[PreferencesKeys.USAGE_STATS] = enabled
+        }
     }
 
     suspend fun setThemeMode(mode: ThemeMode) {

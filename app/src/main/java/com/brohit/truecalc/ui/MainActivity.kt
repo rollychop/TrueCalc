@@ -36,6 +36,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.brohit.truecalc.domain.ReviewPromptTracker
+import com.brohit.truecalc.domain.UpdatePromptPolicy
 import com.google.android.play.core.review.ReviewManagerFactory
 import com.google.android.play.core.ktx.launchReview
 import com.google.android.play.core.ktx.requestReview
@@ -49,6 +50,9 @@ class MainActivity : AppCompatActivity() {
     companion object {
         private const val TAG = "MainActivity"
         const val UPDATE_REQUEST_CODE = 101
+
+        private const val UPDATE_PREFS = "app_update"
+        private const val KEY_DECLINED_AT = "declined_at"
     }
 
     private lateinit var appUpdateManager: AppUpdateManager
@@ -66,6 +70,12 @@ class MainActivity : AppCompatActivity() {
     ) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
             Toast.makeText(this, R.string.update_downloading, Toast.LENGTH_SHORT).show()
+        } else if (result.resultCode == Activity.RESULT_CANCELED) {
+            // "No thanks" (or dismissed): don't ask again for a while. A failed update isn't a
+            // decline, so it may ask again on the next launch.
+            getSharedPreferences(UPDATE_PREFS, MODE_PRIVATE).edit()
+                .putLong(KEY_DECLINED_AT, System.currentTimeMillis())
+                .apply()
         }
     }
 
@@ -111,7 +121,8 @@ class MainActivity : AppCompatActivity() {
         setContent {
             MainAppScreen(launchedViaLink = launchedViaLink)
         }
-        checkForAppUpdate()
+        // Only on a fresh launch: not again on rotation, language or theme changes (#19).
+        if (savedInstanceState == null) checkForAppUpdate()
         setUpReviewPrompt(isNewSession = savedInstanceState == null)
         // No notification prompt at launch: users allow notifications from Settings.
     }
@@ -158,6 +169,7 @@ class MainActivity : AppCompatActivity() {
         appUpdateInfoTask.addOnSuccessListener { appUpdateInfo ->
             if (appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE
                 && appUpdateInfo.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)
+                && !isUpdatePromptSnoozed()
             ) {
                 try {
                     appUpdateManager.startUpdateFlowForResult(
@@ -174,6 +186,12 @@ class MainActivity : AppCompatActivity() {
             }
         }
     }
+
+    /** True within a week of the user declining the update prompt (see [UpdatePromptPolicy]). */
+    private fun isUpdatePromptSnoozed(): Boolean = UpdatePromptPolicy.isSnoozed(
+        declinedAt = getSharedPreferences(UPDATE_PREFS, MODE_PRIVATE).getLong(KEY_DECLINED_AT, 0L),
+        now = System.currentTimeMillis(),
+    )
 
     /** Counts sessions and launches the Play review flow when [ReviewPromptTracker] says it is due. */
     private fun setUpReviewPrompt(isNewSession: Boolean) {

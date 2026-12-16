@@ -10,4 +10,7 @@ interface AppAnalytics {
      * tool answered it, never the query text.
      */
     fun logAsk(answered: Boolean, toolId: String?)
+
+    /** Turns usage statistics on or off; Firebase remembers the choice across launches. */
+    fun setCollectionEnabled(enabled: Boolean)
 }

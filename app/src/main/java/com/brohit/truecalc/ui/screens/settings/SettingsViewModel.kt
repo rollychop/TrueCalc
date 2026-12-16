@@ -23,7 +23,7 @@ class SettingsViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val favoritesRepository: FavoritesRepository,
     private val usageRepository: UsageRepository,
-    private val historyRepository: HistoryRepository
+    private val historyRepository: HistoryRepository,
 ) : ViewModel() {
 
     private val _eventChannel = Channel<SettingsEvent>()
@@ -34,6 +34,16 @@ class SettingsViewModel @Inject constructor(
 
     val isDynamicColorEnabled: StateFlow<Boolean> = settingsRepository.isDynamicColorEnabled
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+
+    val isUsageStatsEnabled: StateFlow<Boolean> = settingsRepository.isUsageStatsEnabled
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
+
+    /** Saves the choice; [com.brohit.truecalc.domain.UsageStatsSync] applies it to Firebase (#18). */
+    fun setUsageStatsEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            settingsRepository.setUsageStatsEnabled(enabled)
+        }
+    }
 
     fun setThemeMode(mode: ThemeMode) {
         viewModelScope.launch {

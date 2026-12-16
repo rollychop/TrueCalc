@@ -54,7 +54,8 @@ class EmiCalculatorInputState {
     val interestRate = TextFieldState(
         validator = {
             val rate = it.toDoubleOrNull()
-            rate != null && rate in 0.01..999.0
+            // 0% is a valid "no-cost EMI" (#15).
+            rate != null && rate in 0.0..999.0
         },
         maxChar = 6
     )
@@ -158,7 +159,8 @@ data class EmiCalculatorState(
     val totalPaid: String = tp.toFixed2INR()
     val totalInterest: String = ti.toFixed2INR()
     val totalCharges: String = tc.toFixed2INR()
-    val effectiveInterestRate: String = eir.toFixed2() + "%"
+    /** "—" when the effective rate couldn't be solved, never "NaN%" (#20). */
+    val effectiveInterestRate: String = if (eir.isFinite()) eir.toFixed2() + "%" else "—"
 }
 
 data class EmiInput(

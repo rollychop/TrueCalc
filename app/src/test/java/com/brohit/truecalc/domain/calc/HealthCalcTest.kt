@@ -1,7 +1,9 @@
 package com.brohit.truecalc.domain.calc
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HealthCalcTest {
@@ -16,12 +18,18 @@ class HealthCalcTest {
     }
 
     @Test
-    fun bmi_categoryThresholds_matchOriginal() {
+    fun bmi_categoryThresholds_matchWho() {
         assertEquals(BmiCategory.Underweight, BmiCalc.categoryOf(18.49))
         assertEquals(BmiCategory.Normal, BmiCalc.categoryOf(18.5))
-        assertEquals(BmiCategory.Normal, BmiCalc.categoryOf(24.89))
-        assertEquals(BmiCategory.Overweight, BmiCalc.categoryOf(24.9))
-        assertEquals(BmiCategory.Obesity, BmiCalc.categoryOf(29.9))
+        assertEquals(BmiCategory.Normal, BmiCalc.categoryOf(24.9))
+        assertEquals(BmiCategory.Normal, BmiCalc.categoryOf(24.99))
+        assertEquals(BmiCategory.Overweight, BmiCalc.categoryOf(25.0))
+        assertEquals(BmiCategory.Overweight, BmiCalc.categoryOf(29.9))
+        assertEquals(BmiCategory.Overweight, BmiCalc.categoryOf(29.99))
+        assertEquals(BmiCategory.Obesity, BmiCalc.categoryOf(30.0))
+        // Issue #16 repro: 72 kg / 170 cm is 24.91, Normal; 86.5 kg / 170 cm is 29.93, Overweight.
+        assertEquals(BmiCategory.Normal, BmiCalc.calculate(72.0, 170.0)!!.category)
+        assertEquals(BmiCategory.Overweight, BmiCalc.calculate(86.5, 170.0)!!.category)
     }
 
     @Test
@@ -73,11 +81,31 @@ class HealthCalcTest {
     fun idealWeight_devine() {
         // 180 cm = 70.866 in -> 10.866 in over 5 ft
         val expectedExtra = 180 / 2.54 - 60
-        assertEquals(50 + 2.3 * expectedExtra, IdealWeightCalc.calculate(180.0, Gender.Male), 1e-9)
-        assertEquals(45.5 + 2.3 * expectedExtra, IdealWeightCalc.calculate(180.0, Gender.Female), 1e-9)
-        // Below 5 ft is clamped to the base weight.
-        assertEquals(50.0, IdealWeightCalc.calculate(150.0, Gender.Male), 0.0)
-        assertEquals(45.5, IdealWeightCalc.calculate("150", Gender.Female)!!, 0.0)
+        assertEquals(50 + 2.3 * expectedExtra, IdealWeightCalc.calculate(180.0, Gender.Male)!!, 1e-9)
+        assertEquals(45.5 + 2.3 * expectedExtra, IdealWeightCalc.calculate(180.0, Gender.Female)!!, 1e-9)
+        // Exactly 5 ft gives the base weight.
+        assertEquals(50.0, IdealWeightCalc.calculate(152.4, Gender.Male)!!, 1e-9)
         assertNull(IdealWeightCalc.calculate("", Gender.Male))
+    }
+
+    @Test
+    fun idealWeight_underFiveFeet_hasNoFormulaResult() {
+        // Issue #17: these all used to give the 5 ft result.
+        for (height in listOf(150.0, 140.0, 120.0)) {
+            assertNull(IdealWeightCalc.calculate(height, Gender.Female))
+            assertTrue(IdealWeightCalc.compare(height, Gender.Female).isEmpty())
+            assertTrue(IdealWeightCalc.isBelowFormulaRange(height))
+        }
+        assertNull(IdealWeightCalc.calculate("150", Gender.Female))
+        assertEquals(4, IdealWeightCalc.compare(160.0, Gender.Female).size)
+        assertFalse(IdealWeightCalc.isBelowFormulaRange(160.0))
+    }
+
+    @Test
+    fun idealWeight_implausibleHeight_hasNoResult() {
+        for (height in listOf(0.0, 1.0, 99.0, 251.0, 1000.0)) {
+            assertNull(IdealWeightCalc.calculate(height, Gender.Male))
+            assertFalse(IdealWeightCalc.isBelowFormulaRange(height))
+        }
     }
 }
