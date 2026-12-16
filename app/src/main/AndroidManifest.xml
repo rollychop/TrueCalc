@@ -5,6 +5,10 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- A calculator has no use for the Advertising ID: keep Firebase's merged permission out (#18). -->
+    <uses-permission
+        android:name="com.google.android.gms.permission.AD_ID"
+        tools:node="remove" />
 
     <application
         android:name=".TrueCalcApp"
@@ -18,6 +22,10 @@
         android:theme="@style/Theme.TrueCalc"
         android:localeConfig="@xml/locales_config"
         tools:targetApi="31">
+        <!-- Firebase Analytics must not collect the Advertising ID (#18). -->
+        <meta-data
+            android:name="google_analytics_adid_collection_enabled"
+            android:value="false" />
         <activity
             android:name=".ui.MainActivity"
             android:exported="true"

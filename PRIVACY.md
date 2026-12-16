@@ -15,11 +15,17 @@ stores and what it sends. TrueCalc has no accounts: you never sign up or log in.
 
 ## Data sent off your device
 
-- **Firebase Analytics (Google):** anonymous usage events, such as which tools are opened, plus
-  basic device and app information (app version, OS version, approximate country). It is not
-  linked to your name, email or any account, and calculation inputs and results are not sent.
-- **Firebase Cloud Messaging (Google):** a device token so the app can receive notifications,
-  for example about updates. Notifications are only shown if you allow them.
+- **Firebase Analytics (Google):** usage events that Firebase records automatically, such as
+  the app being opened and how long it's used, plus whether a question typed into Ask was
+  understood and which tool answered it (never the text you typed). It also sends basic device
+  and app information (device model, OS version, app version, approximate country). These events
+  are tied to an app-instance ID, a random identifier Firebase creates when the app is
+  installed. It is not linked to your name, email or any account, the app doesn't collect your
+  Advertising ID, and calculation inputs and results are never sent. You can turn this off in
+  Settings > Share anonymous usage stats.
+- **Firebase Cloud Messaging (Google):** a device token (a random identifier for this install)
+  so the app can receive notifications, for example about updates. Notifications are only shown
+  if you allow them.
 - **GitHub API:** the app may check GitHub's public releases API to find out whether a newer
   version of TrueCalc is available. This request includes no personal data beyond what any web
   request carries (such as your IP address, handled by GitHub).

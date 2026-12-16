@@ -178,6 +178,8 @@
     <string name="notifications_open_settings">नोटिफ़िकेशन सेटिंग्स खोलें</string>
     <string name="notifications_allow">नोटिफ़िकेशन की अनुमति दें</string>
     <string name="settings_data">डेटा</string>
+    <string name="settings_usage_stats">गुमनाम इस्तेमाल के आँकड़े भेजें</string>
+    <string name="settings_usage_stats_sub">TrueCalc को बेहतर बनाने में मदद करता है। इसमें आपकी गणनाएँ कभी शामिल नहीं होतीं।</string>
     <string name="settings_clear_pinned">पिन किए गए टूल हटाएँ</string>
     <string name="settings_clear_pinned_sub">होम पर सभी टूल अनपिन करें</string>
     <string name="settings_clear_history">इतिहास साफ़ करें</string>

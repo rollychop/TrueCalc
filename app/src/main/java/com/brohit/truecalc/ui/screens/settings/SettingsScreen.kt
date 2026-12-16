@@ -60,6 +60,7 @@ fun SettingsScreen(
     val resources = androidx.compose.ui.platform.LocalResources.current
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val isDynamicColorEnabled by viewModel.isDynamicColorEnabled.collectAsStateWithLifecycle()
+    val isUsageStatsEnabled by viewModel.isUsageStatsEnabled.collectAsStateWithLifecycle()
 
     var language by remember { mutableStateOf(AppLanguage.current()) }
     var showClearFavoritesDialog by rememberSaveable { mutableStateOf(false) }
@@ -157,6 +158,13 @@ fun SettingsScreen(
             }
 
             SettingsGroup(title = stringResource(R.string.settings_data)) {
+                SettingsSwitchItem(
+                    title = stringResource(R.string.settings_usage_stats),
+                    subtitle = stringResource(R.string.settings_usage_stats_sub),
+                    checked = isUsageStatsEnabled,
+                    onCheckedChange = { viewModel.setUsageStatsEnabled(it) }
+                )
+                TcDivider()
                 SettingsClickableItem(
                     title = stringResource(R.string.settings_clear_pinned),
                     subtitle = stringResource(R.string.settings_clear_pinned_sub),
