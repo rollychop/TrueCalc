@@ -93,15 +93,23 @@ class IdealWeightCalculatorViewModel @Inject constructor(
         gender: String
     ): IdealWeightResultState {
         val sex = Gender.fromLabel(gender)
-        val idealWeight = IdealWeightCalc.calculate(heightText, sex)
-            ?: return IdealWeightResultState()
-        val value = "%.2f".format(idealWeight)
-        val heightCm = heightText.toDoubleOrNull()
-        val formulas = heightCm?.let { cm ->
-            IdealWeightCalc.compare(cm, sex).map { (formula, kg) -> formula.label to "%.1f".format(kg) }
-        }.orEmpty()
-        val healthy = heightCm?.let { BmiCalc.healthyWeightRange(it) }
+        val heightCm = heightText.toDoubleOrNull() ?: return IdealWeightResultState()
+        val healthy = BmiCalc.healthyWeightRange(heightCm)
             ?.let { "%.1f – %.1f".format(it.start, it.endInclusive) }
+        // The formulas stop at 5 ft: below that, the healthy BMI weight range is the answer (#17).
+        if (IdealWeightCalc.isBelowFormulaRange(heightCm) && healthy != null) {
+            return IdealWeightResultState(
+                idealWeight = healthy,
+                shareText = strings.get(R.string.iw_share, healthy, heightText),
+                healthyRange = healthy,
+                belowFormulaRange = true,
+            )
+        }
+        val idealWeight = IdealWeightCalc.calculate(heightCm, sex) ?: return IdealWeightResultState()
+        // One decimal: the formulas are estimates, two would suggest false precision.
+        val value = "%.1f".format(idealWeight)
+        val formulas = IdealWeightCalc.compare(heightCm, sex)
+            .map { (formula, kg) -> formula.label to "%.1f".format(kg) }
         return IdealWeightResultState(
             idealWeight = value,
             shareText = strings.get(R.string.iw_share, value, heightText),

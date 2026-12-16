@@ -1,21 +1,30 @@
 package com.brohit.truecalc.domain.calc
 
-/** Devine ideal body weight, extracted verbatim from `IdealWeightCalculatorViewModel`. */
+/**
+ * Ideal body weight formulas (Devine and others). They are defined from 5 ft (152.4 cm) up: below
+ * that they give no result, and callers show the healthy BMI weight range instead (#17).
+ */
 object IdealWeightCalc {
 
     private const val CM_PER_INCH = 2.54
     private const val BASE_HEIGHT_INCHES = 60.0 // 5 ft
 
-    /** 50 kg (men) / 45.5 kg (women) + 2.3 kg per inch over 5 ft; heights under 5 ft get the base. */
-    fun calculate(heightCm: Double, gender: Gender): Double {
-        val heightInches = heightCm / CM_PER_INCH
-        val extraInches = (heightInches - BASE_HEIGHT_INCHES).coerceAtLeast(0.0)
-        return if (gender == Gender.Male) {
-            50.0 + (2.3 * extraInches)
-        } else {
-            45.5 + (2.3 * extraInches)
-        }
-    }
+    /** Shortest height the formulas apply to: 5 ft. */
+    const val MIN_FORMULA_HEIGHT_CM = BASE_HEIGHT_INCHES * CM_PER_INCH
+
+    /** Heights outside this range (cm) are treated as typing mistakes and give no result at all. */
+    val VALID_HEIGHT_CM = 100.0..250.0
+
+    /** True when [heightCm] is a plausible adult height but under 5 ft, where the formulas stop. */
+    fun isBelowFormulaRange(heightCm: Double): Boolean =
+        heightCm in VALID_HEIGHT_CM && heightCm < MIN_FORMULA_HEIGHT_CM
+
+    /**
+     * Devine: 50 kg (men) / 45.5 kg (women) + 2.3 kg per inch over 5 ft. Null under 5 ft or for an
+     * implausible height.
+     */
+    fun calculate(heightCm: Double, gender: Gender): Double? =
+        calculate(heightCm, gender, Formula.Devine)
 
     /** Base kg at 5 ft and kg per inch over 5 ft, for men and women. */
     enum class Formula(
@@ -31,9 +40,10 @@ object IdealWeightCalc {
         Hamwi("Hamwi (1964)", 48.0, 2.7, 45.5, 2.2),
     }
 
-    /** Ideal weight (kg) by [formula]; heights under 5 ft get the base weight. */
-    fun calculate(heightCm: Double, gender: Gender, formula: Formula): Double {
-        val extraInches = (heightCm / CM_PER_INCH - BASE_HEIGHT_INCHES).coerceAtLeast(0.0)
+    /** Ideal weight (kg) by [formula]; null under 5 ft or for an implausible height. */
+    fun calculate(heightCm: Double, gender: Gender, formula: Formula): Double? {
+        if (heightCm !in VALID_HEIGHT_CM || heightCm < MIN_FORMULA_HEIGHT_CM) return null
+        val extraInches = heightCm / CM_PER_INCH - BASE_HEIGHT_INCHES
         return if (gender == Gender.Male) {
             formula.maleBase + formula.malePerInch * extraInches
         } else {
@@ -41,11 +51,11 @@ object IdealWeightCalc {
         }
     }
 
-    /** Every [Formula] for a height, in declaration order. */
+    /** Every [Formula] for a height, in declaration order; empty where the formulas don't apply. */
     fun compare(heightCm: Double, gender: Gender): List<Pair<Formula, Double>> =
-        Formula.entries.map { it to calculate(heightCm, gender, it) }
+        Formula.entries.mapNotNull { formula -> calculate(heightCm, gender, formula)?.let { formula to it } }
 
-    /** Text-field entry point; null if height doesn't parse. */
+    /** Text-field entry point; null if height doesn't parse or the formulas don't apply. */
     fun calculate(height: String, gender: Gender): Double? =
         height.toDoubleOrNull()?.let { calculate(it, gender) }
 }
