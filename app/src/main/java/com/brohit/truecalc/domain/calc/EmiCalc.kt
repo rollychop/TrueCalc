@@ -77,12 +77,19 @@ object EmiCalc {
         val totalLoanAmount = principal + totalFixedCharges
 
         if (nominalRate == 0.0) {
+            val emi = totalLoanAmount / termMonths
+            // "No-cost EMI": with charges the loan still costs something, so solve for that rate (#15).
+            val eir = if (totalFixedCharges > 0.0) {
+                MathUtils.calculateInterestRate(principal, termMonths, emi) ?: Double.NaN
+            } else {
+                0.0
+            }
             return EmiResult(
-                monthlyPayment = totalLoanAmount / termMonths,
+                monthlyPayment = emi,
                 totalPaid = totalLoanAmount,
                 totalInterest = 0.0,
                 totalCharges = totalFixedCharges,
-                effectiveInterestRate = 0.0,
+                effectiveInterestRate = eir,
             )
         }
 
