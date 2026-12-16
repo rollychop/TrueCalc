@@ -7,9 +7,13 @@ package com.brohit.truecalc.common
 object NumberInput {
 
     /**
-     * Keeps digits and (if [allowDecimal]) one '.', mapping ',' to '.'; with [allowNegative] a '-'
-     * (or '−') typed first is kept as a leading minus. At most [maxDecimals] digits after the point.
-     * Returns null when the edit should be rejected (a second point, or too many decimals).
+     * Keeps digits and (if [allowDecimal]) one '.'; with [allowNegative] a '-' (or '−') typed first
+     * is kept as a leading minus. At most [maxDecimals] digits after the point. Returns null when
+     * the edit should be rejected (a second point, or too many decimals).
+     *
+     * Commas in grouped amounts, as pasted from a bill or bank SMS ("1,500", "1,25,000",
+     * "12,500.50"), are thousands/lakh separators and are dropped. Any other comma is a decimal
+     * comma ("12,5" → "12.5").
      */
     fun filter(
         raw: String,
@@ -17,7 +21,8 @@ object NumberInput {
         allowNegative: Boolean = false,
         maxDecimals: Int = Int.MAX_VALUE,
     ): String? {
-        val normalized = raw.replace(',', '.').replace('−', '-')
+        val signed = raw.replace('−', '-')
+        val normalized = if (isGrouped(signed)) signed.replace(",", "") else signed.replace(',', '.')
         val negative = allowNegative && normalized.startsWith("-")
         val kept = normalized.filter { it.isDigit() || (allowDecimal && it == '.') }
         if (kept.count { it == '.' } > 1) return null
@@ -25,6 +30,19 @@ object NumberInput {
         if (dot >= 0 && kept.length - dot - 1 > maxDecimals) return null
         return if (negative) "-$kept" else kept
     }
+
+    /**
+     * True when [text] (currency symbols and spaces aside) is a number whose commas group digits:
+     * international "1,234,567" or Indian "12,34,567", optionally with a '.' decimal part. The last
+     * group must have three digits, so a decimal comma like "12,50" is not mistaken for grouping.
+     */
+    private fun isGrouped(text: String): Boolean {
+        val core = text.filter { it.isDigit() || it == ',' || it == '.' }
+        return INTERNATIONAL_GROUPED.matches(core) || INDIAN_GROUPED.matches(core)
+    }
+
+    private val INTERNATIONAL_GROUPED = Regex("""\d{1,3}(,\d{3})+(\.\d*)?""")
+    private val INDIAN_GROUPED = Regex("""\d{1,2}(,\d{2})*,\d{3}(\.\d*)?""")
 
     /** Adds or removes the leading '-' ("" → "-", "-" → "", "5" → "-5", "-5" → "5"). */
     fun toggleSign(text: String): String = if (text.startsWith("-")) text.drop(1) else "-$text"

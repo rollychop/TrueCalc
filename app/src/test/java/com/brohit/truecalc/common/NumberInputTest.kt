@@ -19,6 +19,19 @@ class NumberInputTest {
     }
 
     @Test
+    fun filter_pastedGroupedAmounts() {
+        assertEquals("1500", NumberInput.filter("1,500", allowDecimal = true))
+        assertEquals("125000", NumberInput.filter("1,25,000", allowDecimal = true))
+        assertEquals("1234567", NumberInput.filter("1,234,567", allowDecimal = false))
+        assertEquals("12500.50", NumberInput.filter("12,500.50", allowDecimal = true, maxDecimals = 2))
+        assertEquals("12500", NumberInput.filter("₹ 12,500", allowDecimal = true, maxDecimals = 2))
+        assertEquals("-1500", NumberInput.filter("-1,500", allowDecimal = true, allowNegative = true))
+        // A comma that doesn't group three digits is a decimal comma.
+        assertEquals("1.5", NumberInput.filter("1,5", allowDecimal = true))
+        assertEquals("12.50", NumberInput.filter("12,50", allowDecimal = true, maxDecimals = 2))
+    }
+
+    @Test
     fun filter_maxDecimals() {
         assertEquals("10.25", NumberInput.filter("10.25", allowDecimal = true, maxDecimals = 2))
         assertEquals("10.", NumberInput.filter("10.", allowDecimal = true, maxDecimals = 2))
