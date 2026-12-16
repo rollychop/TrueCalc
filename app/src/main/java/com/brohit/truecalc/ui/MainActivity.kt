@@ -49,6 +49,11 @@ class MainActivity : AppCompatActivity() {
     companion object {
         private const val TAG = "MainActivity"
         const val UPDATE_REQUEST_CODE = 101
+
+        /** After "No thanks" on the update prompt, wait this long before asking again (#19). */
+        private const val UPDATE_PROMPT_SNOOZE_MS = 7L * 24 * 60 * 60 * 1000
+        private const val UPDATE_PREFS = "app_update"
+        private const val KEY_DECLINED_AT = "declined_at"
     }
 
     private lateinit var appUpdateManager: AppUpdateManager
@@ -66,6 +71,11 @@ class MainActivity : AppCompatActivity() {
     ) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
             Toast.makeText(this, R.string.update_downloading, Toast.LENGTH_SHORT).show()
+        } else {
+            // Declined (or dismissed): don't ask again for a while.
+            getSharedPreferences(UPDATE_PREFS, MODE_PRIVATE).edit()
+                .putLong(KEY_DECLINED_AT, System.currentTimeMillis())
+                .apply()
         }
     }
 
@@ -111,7 +121,8 @@ class MainActivity : AppCompatActivity() {
         setContent {
             MainAppScreen(launchedViaLink = launchedViaLink)
         }
-        checkForAppUpdate()
+        // Only on a fresh launch: not again on rotation, language or theme changes (#19).
+        if (savedInstanceState == null) checkForAppUpdate()
         setUpReviewPrompt(isNewSession = savedInstanceState == null)
         // No notification prompt at launch: users allow notifications from Settings.
     }
@@ -158,6 +169,7 @@ class MainActivity : AppCompatActivity() {
         appUpdateInfoTask.addOnSuccessListener { appUpdateInfo ->
             if (appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE
                 && appUpdateInfo.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)
+                && !isUpdatePromptSnoozed()
             ) {
                 try {
                     appUpdateManager.startUpdateFlowForResult(
@@ -173,6 +185,13 @@ class MainActivity : AppCompatActivity() {
                 notifyUpdateDownloaded()
             }
         }
+    }
+
+    /** True within [UPDATE_PROMPT_SNOOZE_MS] of the user declining the update prompt. */
+    private fun isUpdatePromptSnoozed(): Boolean {
+        val declinedAt = getSharedPreferences(UPDATE_PREFS, MODE_PRIVATE).getLong(KEY_DECLINED_AT, 0L)
+        val elapsed = System.currentTimeMillis() - declinedAt
+        return declinedAt > 0L && elapsed in 0 until UPDATE_PROMPT_SNOOZE_MS
     }
 
     /** Counts sessions and launches the Play review flow when [ReviewPromptTracker] says it is due. */
