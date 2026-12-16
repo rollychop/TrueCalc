@@ -13,6 +13,8 @@ class UsageStatsSyncTest {
 
     private class FakeAnalytics : AppAnalytics {
         val collection = mutableListOf<Boolean>()
+        override fun logAppOpen() = Unit
+        override fun logScreenView(screenName: String) = Unit
         override fun logAsk(answered: Boolean, toolId: String?) = Unit
         override fun setCollectionEnabled(enabled: Boolean) { collection.add(enabled) }
     }
