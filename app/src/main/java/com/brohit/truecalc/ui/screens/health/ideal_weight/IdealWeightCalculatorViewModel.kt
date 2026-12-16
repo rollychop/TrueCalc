@@ -79,7 +79,9 @@ class IdealWeightCalculatorViewModel @Inject constructor(
                 strings.get(R.string.health_gender) to strings.get(Gender.fromLabel(gender).labelRes())
             ),
             results = mapOf(
-                strings.get(R.string.iw_label) to "${result.idealWeight} kg"
+                // Under 5 ft the result is the healthy BMI weight range, not an ideal weight (#17).
+                strings.get(if (result.belowFormulaRange) R.string.bmi_healthy_weight else R.string.iw_label) to
+                    "${result.idealWeight} kg"
             ),
             restorationInputs = mapOf(
                 "height" to height,
@@ -100,7 +102,7 @@ class IdealWeightCalculatorViewModel @Inject constructor(
         if (IdealWeightCalc.isBelowFormulaRange(heightCm) && healthy != null) {
             return IdealWeightResultState(
                 idealWeight = healthy,
-                shareText = strings.get(R.string.iw_share, healthy, heightText),
+                shareText = strings.get(R.string.iw_share_bmi, healthy, heightText),
                 healthyRange = healthy,
                 belowFormulaRange = true,
             )

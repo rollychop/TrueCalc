@@ -359,6 +359,7 @@
     <string name="iw_notes">Height is converted from cm to inches (÷ 2.54). The formulas start at 5 ft (152.4 cm); below that, the weight range for a healthy BMI is shown instead. Robinson, Miller and Hamwi use other base weights and slopes and are shown for comparison. It\'s an estimate that doesn\'t account for build or muscle mass.</string>
     <string name="iw_label">Ideal Weight</string>
     <string name="iw_share">My ideal body weight is %1$s kg at %2$s cm — via TrueCalc</string>
+    <string name="iw_share_bmi">A healthy weight for my height of %2$s cm is %1$s kg — via TrueCalc</string>
     <string name="label_mode">Mode</string>
     <string name="label_direction">Direction</string>
     <string name="label_price">Price</string>

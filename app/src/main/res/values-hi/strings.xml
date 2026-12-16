@@ -358,6 +358,7 @@
     <string name="iw_notes">लंबाई को cm से इंच में बदला जाता है (÷ 2.54)। फ़ॉर्मूले 5 फ़ीट (152.4 cm) से शुरू होते हैं; इससे कम लंबाई पर सेहतमंद BMI वाली वज़न सीमा दिखाई जाती है। रॉबिन्सन, मिलर और हैमवी अलग बेस वज़न और ढलान इस्तेमाल करते हैं और तुलना के लिए दिखाए गए हैं। यह एक अनुमान है, जिसमें कद-काठी या मांसपेशियों का हिसाब नहीं होता।</string>
     <string name="iw_label">आदर्श वज़न</string>
     <string name="iw_share">मेरी लंबाई %2$s cm के लिए आदर्श वज़न %1$s kg है — TrueCalc से</string>
+    <string name="iw_share_bmi">मेरी लंबाई %2$s cm के लिए सेहतमंद वज़न %1$s kg है — TrueCalc से</string>
     <string name="label_mode">मोड</string>
     <string name="label_direction">दिशा</string>
     <string name="label_price">कीमत</string>
