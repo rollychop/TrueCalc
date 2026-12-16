@@ -43,6 +43,10 @@ fun ToolScreen(
     val context = androidx.compose.ui.platform.LocalContext.current
     val shortcutIcon = com.brohit.truecalc.ui.tools.ToolShortcuts.rememberIcon(tool)
     com.brohit.truecalc.ui.tools.ReportToolUsed(tool)
+    // Leaving the tool saves its last result now instead of after the debounce (#51).
+    androidx.compose.runtime.DisposableEffect(route) {
+        onDispose { shareLinkViewModel.flushHistory(route) }
+    }
     val isFavorite by remember(route) { favoritesViewModel.isFavorite(route) }
         .collectAsStateWithLifecycle(initialValue = false)
 
@@ -64,6 +68,7 @@ fun ToolScreen(
             }
         },
         onHistory = {
+            shareLinkViewModel.flushHistory(route)
             navigator.navigate(Route.HistoryScreen(toolRouteFilter = Json.encodeToString(route)))
         },
         onReset = onReset,
@@ -85,8 +90,12 @@ class ShareLinkViewModel @javax.inject.Inject constructor(
     /** Share link for the tool's current result; sharing counts as a completed calculation. */
     fun linkFor(tool: ToolSpec): String? {
         appScope.launch { reviewPromptTracker.calculationCompleted() }
+        historyManager.flush(tool.route)
         return com.brohit.truecalc.ui.navigation.toolLinkFor(tool.id, historyManager.latestInputs(tool.route))
     }
+
+    /** Saves this tool's waiting History entry now (see [com.brohit.truecalc.domain.HistoryManager.flush]). */
+    fun flushHistory(route: Route) = historyManager.flush(route)
 
     /** The user left the tool (screen popped): a safe moment to ask for a review if one is due. */
     override fun onCleared() {

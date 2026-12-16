@@ -190,6 +190,8 @@ class CalculatorViewModel @Inject constructor(
                 "scientific" to scientific.toString(),
                 "angle" to angleUnit.name,
             ),
+            // Each "=" is an explicit result: save it now, so quick sums aren't dropped (#51).
+            immediate = true,
         )
     }
 
