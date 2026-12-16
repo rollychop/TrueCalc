@@ -29,6 +29,25 @@ class NumberInputTest {
         // A comma that doesn't group three digits is a decimal comma.
         assertEquals("1.5", NumberInput.filter("1,5", allowDecimal = true))
         assertEquals("12.50", NumberInput.filter("12,50", allowDecimal = true, maxDecimals = 2))
+        // A leading 0 group is never grouping: "0,125" is a decimal.
+        assertEquals("0.125", NumberInput.filter("0,125", allowDecimal = true))
+        // Pasting over the whole field still reads the grouping.
+        assertEquals("1500", NumberInput.filter("1,500", allowDecimal = true, previous = "98765"))
+    }
+
+    @Test
+    fun filter_typedComma_isADecimalComma() {
+        // Typing a comma before three digits ("1|125") makes 1.125, not 1125.
+        assertEquals("1.125", NumberInput.filter("1,125", allowDecimal = true, previous = "1125"))
+        assertEquals("12.", NumberInput.filter("12,", allowDecimal = true, previous = "12"))
+    }
+
+    @Test
+    fun filter_decimalCommaLocale_keepsASingleCommaAsDecimal() {
+        // #14: on a de-DE device "1,500" is 1.5; grouping with two commas or a point still works.
+        assertEquals("1.500", NumberInput.filter("1,500", allowDecimal = true, decimalComma = true))
+        assertEquals("125000", NumberInput.filter("1,25,000", allowDecimal = true, decimalComma = true))
+        assertEquals("1500.50", NumberInput.filter("1,500.50", allowDecimal = true, decimalComma = true))
     }
 
     @Test

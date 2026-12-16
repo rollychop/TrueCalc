@@ -175,7 +175,11 @@ fun NumberField(
         BasicTextField(
             value = state.text,
             onValueChange = { raw ->
-                val filtered = NumberInput.filter(raw, allowDecimal, signToggle, maxDecimals)
+                val filtered = NumberInput.filter(
+                    raw, allowDecimal, signToggle, maxDecimals,
+                    previous = state.text,
+                    decimalComma = java.text.DecimalFormatSymbols.getInstance().decimalSeparator == ',',
+                )
                 if (filtered != null) state.updateText(filtered)
             },
             modifier = Modifier
