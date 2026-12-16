@@ -36,6 +36,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.brohit.truecalc.domain.ReviewPromptTracker
+import com.brohit.truecalc.domain.UpdatePromptPolicy
 import com.google.android.play.core.review.ReviewManagerFactory
 import com.google.android.play.core.ktx.launchReview
 import com.google.android.play.core.ktx.requestReview
@@ -50,8 +51,6 @@ class MainActivity : AppCompatActivity() {
         private const val TAG = "MainActivity"
         const val UPDATE_REQUEST_CODE = 101
 
-        /** After "No thanks" on the update prompt, wait this long before asking again (#19). */
-        private const val UPDATE_PROMPT_SNOOZE_MS = 7L * 24 * 60 * 60 * 1000
         private const val UPDATE_PREFS = "app_update"
         private const val KEY_DECLINED_AT = "declined_at"
     }
@@ -71,8 +70,9 @@ class MainActivity : AppCompatActivity() {
     ) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
             Toast.makeText(this, R.string.update_downloading, Toast.LENGTH_SHORT).show()
-        } else {
-            // Declined (or dismissed): don't ask again for a while.
+        } else if (result.resultCode == Activity.RESULT_CANCELED) {
+            // "No thanks" (or dismissed): don't ask again for a while. A failed update isn't a
+            // decline, so it may ask again on the next launch.
             getSharedPreferences(UPDATE_PREFS, MODE_PRIVATE).edit()
                 .putLong(KEY_DECLINED_AT, System.currentTimeMillis())
                 .apply()
@@ -187,12 +187,11 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** True within [UPDATE_PROMPT_SNOOZE_MS] of the user declining the update prompt. */
-    private fun isUpdatePromptSnoozed(): Boolean {
-        val declinedAt = getSharedPreferences(UPDATE_PREFS, MODE_PRIVATE).getLong(KEY_DECLINED_AT, 0L)
-        val elapsed = System.currentTimeMillis() - declinedAt
-        return declinedAt > 0L && elapsed in 0 until UPDATE_PROMPT_SNOOZE_MS
-    }
+    /** True within a week of the user declining the update prompt (see [UpdatePromptPolicy]). */
+    private fun isUpdatePromptSnoozed(): Boolean = UpdatePromptPolicy.isSnoozed(
+        declinedAt = getSharedPreferences(UPDATE_PREFS, MODE_PRIVATE).getLong(KEY_DECLINED_AT, 0L),
+        now = System.currentTimeMillis(),
+    )
 
     /** Counts sessions and launches the Play review flow when [ReviewPromptTracker] says it is due. */
     private fun setUpReviewPrompt(isNewSession: Boolean) {
