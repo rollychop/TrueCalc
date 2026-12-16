@@ -43,10 +43,10 @@ fun ToolScreen(
     val context = androidx.compose.ui.platform.LocalContext.current
     val shortcutIcon = com.brohit.truecalc.ui.tools.ToolShortcuts.rememberIcon(tool)
     com.brohit.truecalc.ui.tools.ReportToolUsed(tool)
-    // Leaving the tool saves its last result now instead of after the debounce (#51).
-    androidx.compose.runtime.DisposableEffect(route) {
-        onDispose { shareLinkViewModel.flushHistory(route) }
-    }
+    // Leaving the tool saves its last result now instead of after the debounce (#51). The
+    // ViewModel does it when it's cleared, so rotation or a theme/language change doesn't save a
+    // half-typed result.
+    androidx.compose.runtime.SideEffect { shareLinkViewModel.bind(route) }
     val isFavorite by remember(route) { favoritesViewModel.isFavorite(route) }
         .collectAsStateWithLifecycle(initialValue = false)
 
@@ -94,11 +94,22 @@ class ShareLinkViewModel @javax.inject.Inject constructor(
         return com.brohit.truecalc.ui.navigation.toolLinkFor(tool.id, historyManager.latestInputs(tool.route))
     }
 
+    /** The tool this screen shows; its waiting History entry is saved when the screen is popped. */
+    private var route: Route? = null
+
+    fun bind(route: Route) {
+        this.route = route
+    }
+
     /** Saves this tool's waiting History entry now (see [com.brohit.truecalc.domain.HistoryManager.flush]). */
     fun flushHistory(route: Route) = historyManager.flush(route)
 
-    /** The user left the tool (screen popped): a safe moment to ask for a review if one is due. */
+    /**
+     * The user left the tool (screen popped, not a configuration change): save its waiting History
+     * entry, and it's a safe moment to ask for a review if one is due.
+     */
     override fun onCleared() {
+        route?.let(historyManager::flush)
         appScope.launch { reviewPromptTracker.toolClosed() }
     }
 }
