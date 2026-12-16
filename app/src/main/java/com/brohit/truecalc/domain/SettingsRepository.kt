@@ -35,7 +35,7 @@ class SettingsRepository @Inject constructor(
         preferences[PreferencesKeys.DYNAMIC_COLOR] ?: false
     }
 
-    /** "Share anonymous usage stats" in Settings; on unless the user turned it off. */
+    /** "Share usage stats" in Settings; on unless the user turned it off. */
     val isUsageStatsEnabled: Flow<Boolean> = dataStore.data.map { preferences ->
         preferences[PreferencesKeys.USAGE_STATS] ?: true
     }

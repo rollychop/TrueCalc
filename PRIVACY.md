@@ -22,7 +22,7 @@ stores and what it sends. TrueCalc has no accounts: you never sign up or log in.
   are tied to an app-instance ID, a random identifier Firebase creates when the app is
   installed. It is not linked to your name, email or any account, the app doesn't collect your
   Advertising ID, and calculation inputs and results are never sent. You can turn this off in
-  Settings > Share anonymous usage stats.
+  Settings > Share usage stats.
 - **Firebase Cloud Messaging (Google):** a device token (a random identifier for this install)
   so the app can receive notifications, for example about updates. Notifications are only shown
   if you allow them.

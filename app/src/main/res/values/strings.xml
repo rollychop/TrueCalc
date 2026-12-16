@@ -179,7 +179,7 @@
     <string name="notifications_open_settings">Open notification settings</string>
     <string name="notifications_allow">Allow notifications</string>
     <string name="settings_data">Data</string>
-    <string name="settings_usage_stats">Share anonymous usage stats</string>
+    <string name="settings_usage_stats">Share usage stats</string>
     <string name="settings_usage_stats_sub">Helps improve TrueCalc. Never includes your calculations.</string>
     <string name="settings_clear_pinned">Clear pinned tools</string>
     <string name="settings_clear_pinned_sub">Unpin every tool on Home</string>
