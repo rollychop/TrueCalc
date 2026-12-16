@@ -309,7 +309,7 @@
     <string name="bmi_for_height">For your height</string>
     <string name="bmi_healthy_weight">Healthy weight</string>
     <string name="bmi_formula">BMI = weight (kg) ÷ height (m)²</string>
-    <string name="bmi_notes">Under 18.5 is underweight, 18.5 to 24.9 normal, 24.9 to 29.9 overweight and 29.9 or more obese. BMI doesn\'t account for muscle mass, age or build.</string>
+    <string name="bmi_notes">Under 18.5 is underweight, 18.5 to 24.9 normal, 25 to 29.9 overweight and 30 or more obese. BMI doesn\'t account for muscle mass, age or build.</string>
     <string name="bmi_underweight">Underweight</string>
     <string name="bmi_normal">Normal weight</string>
     <string name="bmi_overweight">Overweight</string>

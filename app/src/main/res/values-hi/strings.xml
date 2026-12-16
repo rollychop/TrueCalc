@@ -308,7 +308,7 @@
     <string name="bmi_for_height">आपकी लंबाई के लिए</string>
     <string name="bmi_healthy_weight">सेहतमंद वज़न</string>
     <string name="bmi_formula">BMI = वज़न (kg) ÷ लंबाई (m)²</string>
-    <string name="bmi_notes">18.5 से कम होने पर वज़न कम माना जाता है, 18.5 से 24.9 सामान्य, 24.9 से 29.9 ज़्यादा वज़न और 29.9 या उससे ज़्यादा मोटापा। BMI में मांसपेशियों, उम्र या कद-काठी का हिसाब नहीं होता।</string>
+    <string name="bmi_notes">18.5 से कम होने पर वज़न कम माना जाता है, 18.5 से 24.9 सामान्य, 25 से 29.9 ज़्यादा वज़न और 30 या उससे ज़्यादा मोटापा। BMI में मांसपेशियों, उम्र या कद-काठी का हिसाब नहीं होता।</string>
     <string name="bmi_underweight">कम वज़न</string>
     <string name="bmi_normal">सामान्य वज़न</string>
     <string name="bmi_overweight">ज़्यादा वज़न</string>

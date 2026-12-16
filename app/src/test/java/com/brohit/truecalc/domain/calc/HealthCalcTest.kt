@@ -16,12 +16,18 @@ class HealthCalcTest {
     }
 
     @Test
-    fun bmi_categoryThresholds_matchOriginal() {
+    fun bmi_categoryThresholds_matchWho() {
         assertEquals(BmiCategory.Underweight, BmiCalc.categoryOf(18.49))
         assertEquals(BmiCategory.Normal, BmiCalc.categoryOf(18.5))
-        assertEquals(BmiCategory.Normal, BmiCalc.categoryOf(24.89))
-        assertEquals(BmiCategory.Overweight, BmiCalc.categoryOf(24.9))
-        assertEquals(BmiCategory.Obesity, BmiCalc.categoryOf(29.9))
+        assertEquals(BmiCategory.Normal, BmiCalc.categoryOf(24.9))
+        assertEquals(BmiCategory.Normal, BmiCalc.categoryOf(24.99))
+        assertEquals(BmiCategory.Overweight, BmiCalc.categoryOf(25.0))
+        assertEquals(BmiCategory.Overweight, BmiCalc.categoryOf(29.9))
+        assertEquals(BmiCategory.Overweight, BmiCalc.categoryOf(29.99))
+        assertEquals(BmiCategory.Obesity, BmiCalc.categoryOf(30.0))
+        // Issue #16 repro: 72 kg / 170 cm is 24.91, Normal; 86.5 kg / 170 cm is 29.93, Overweight.
+        assertEquals(BmiCategory.Normal, BmiCalc.calculate(72.0, 170.0)!!.category)
+        assertEquals(BmiCategory.Overweight, BmiCalc.calculate(86.5, 170.0)!!.category)
     }
 
     @Test
